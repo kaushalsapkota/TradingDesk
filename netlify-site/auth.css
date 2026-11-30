@@ -1,0 +1,52 @@
+/* Sign-in screen and the "Powered by Kaushal Sapkota" footer. Same look as gate.css. */
+html.ta-wait body>*:not(#ta-auth){visibility:hidden!important}
+html.ta-locked{overflow:hidden}
+html.ta-locked body>*:not(#ta-auth):not(script){display:none!important}
+
+#ta-auth{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  background:radial-gradient(1100px 600px at 80% -10%,rgba(198,166,106,.16),transparent 60%),radial-gradient(900px 700px at -10% 110%,rgba(54,201,149,.08),transparent 60%),#080A0D;
+  color:#F0EDE5;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#ta-auth .ta-grid{position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.ta-card{position:relative;width:min(440px,100%);background:rgba(17,21,27,.82);border:1px solid rgba(198,166,106,.22);border-radius:22px;padding:28px 26px 20px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+.ta-mark{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.ta-mark svg{flex:none}
+.ta-mark small{display:block;color:#6B7480;font:600 11px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.ta-mark b{display:block;font:800 17px/1.2 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.ta-card h1{font:800 clamp(24px,6vw,29px)/1.15 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.ta-card h1 em{font-style:normal;color:#C6A66A}
+.ta-lead{color:#A7AFBA;margin:0 0 16px}
+.ta-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #2A3440;border-radius:12px;margin:0 0 14px;background:rgba(0,0,0,.25)}
+.ta-tabs button{border:0;border-radius:9px;padding:9px 8px;background:transparent;color:#A7AFBA;font:700 13.5px/1 Manrope,Inter,sans-serif;cursor:pointer}
+.ta-tabs button[aria-selected="true"]{background:rgba(198,166,106,.16);color:#F0EDE5;box-shadow:inset 0 0 0 1px rgba(198,166,106,.35)}
+#ta-form{display:grid;gap:6px}
+#ta-form label{color:#A7AFBA;font:600 12.5px/1.3 Inter,sans-serif;margin-top:6px}
+#ta-form input{width:100%;box-sizing:border-box;border:1px solid #2A3440;background:rgba(0,0,0,.35);color:#F0EDE5;border-radius:11px;padding:12px 13px;font:15px/1.2 Inter,sans-serif;outline:none;transition:border-color .15s}
+#ta-form input:focus{border-color:#C6A66A;box-shadow:0 0 0 3px rgba(198,166,106,.18)}
+.ta-pw{position:relative}
+.ta-pw input{padding-right:64px!important}
+.ta-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#C6A66A;font:700 12px/1 Inter,sans-serif;padding:8px;cursor:pointer}
+.ta-primary{margin-top:12px;width:100%;border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(180deg,#D7BB82,#C6A66A);color:#14110A;font:800 15px/1 Manrope,Inter,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(198,166,106,.22)}
+.ta-primary:disabled,.ta-google:disabled{opacity:.6;cursor:progress}
+.ta-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #2A3440;border-radius:12px;padding:12px 16px;background:#F5F3EE;color:#1A1D22;font:700 14.5px/1 Inter,sans-serif;cursor:pointer}
+.ta-or{display:flex;align-items:center;gap:10px;color:#6B7480;font:600 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 4px}
+.ta-or:before,.ta-or:after{content:"";flex:1;height:1px;background:#2A3440}
+.ta-msg{min-height:20px;margin-top:10px;font-size:13.5px;color:#A7AFBA}
+.ta-msg.bad{color:#EF6875}
+.ta-msg.ok{color:#36C995}
+.ta-alt{margin:4px 0 0;font-size:13.5px}
+.ta-alt a,.ta-legal a{color:#C6A66A;text-decoration:none}
+.ta-alt a:hover,.ta-legal a:hover{text-decoration:underline}
+.ta-legal{display:flex;gap:14px;justify-content:center;margin:16px 0 0;font-size:12.5px}
+.ta-by{text-align:center;margin:10px 0 0;color:#6B7480;font-size:12px;letter-spacing:.02em}
+.ta-by b{color:#C6A66A;font-weight:700}
+
+/* footer inside the Desk */
+#ta-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));margin:0;
+  border-top:1px solid rgba(198,166,106,.16);background:#080A0D;color:#6B7480;font:500 12.5px/1.4 Inter,sans-serif}
+#ta-foot b{color:#C6A66A;font-weight:700}
+#ta-foot .ta-who{display:flex;align-items:center;gap:10px;color:#A7AFBA}
+#ta-foot .ta-who b{color:#F0EDE5}
+#ta-foot button{border:1px solid #2A3440;background:transparent;color:#C6A66A;border-radius:999px;padding:5px 12px;font:700 12px/1 Inter,sans-serif;cursor:pointer}
+#ta-foot button:hover{border-color:#C6A66A}
+#ta-foot .ta-pb{margin-left:auto}
