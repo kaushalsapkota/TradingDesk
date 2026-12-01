@@ -49,6 +49,7 @@
       </div>
     </aside>`;
 
+  const START_HASH = location.hash; // read before the Desk's router rewrites unknown addresses like #signup
   let mode = "unknown"; // full | preview | locked
   const cached = TDL.config;
   const tokenNow = !!TDL.licToken();
@@ -68,7 +69,7 @@
   }
 
   function showUnlock(c, note) {
-    if (c.accounts) return showAccount(c, note);
+    if (c.accounts) return note ? showAccount(c, note) : landingOr(c);
     mode = "locked";
     html.classList.add("tdl-gated");
     html.classList.remove("tdl-boot");
@@ -226,6 +227,7 @@
         ${fp.enabled ? `<div class="tdl-sep">Not ready yet?</div><div class="tdl-row"><button class="tdl-btn" id="tdl-preview" type="button">Try the free preview</button></div>` : ""}`}
         <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
       </main>`);
+    if (step !== "plan" && c.accounts) { const card = g.querySelector(".tdl-card"), bk = document.createElement("button"); bk.type = "button"; bk.className = "tdl-linkbtn ld-back"; bk.textContent = "Back to home"; bk.addEventListener("click", () => showLanding(c)); if (card) card.prepend(bk); }
     const msg = g.querySelector("#tdl-msg"), say = (t, cls) => { if (msg) { msg.className = "tdl-msg " + (cls || ""); msg.textContent = t; } };
     g.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => showAccount(c, "", b.dataset.step)));
     const pv = g.querySelector("#tdl-preview");
@@ -388,7 +390,7 @@
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-tdl-unlock]");
-    if (t && TDL.config) { e.preventDefault(); showUnlock(TDL.config); }
+    if (t && TDL.config) { e.preventDefault(); if (TDL.config.accounts) showAccount(TDL.config, "", acctTok() ? "plan" : "up"); else showUnlock(TDL.config); }
   });
 
   /* ---------------- sync status + dialog ---------------- */
@@ -522,6 +524,86 @@
   }
   TDL.openAccount = openDialog;
 
+  /* ---------------- public landing page (signed-out visitors) ----------------
+     Everything on it is the Desk's own content: real features, real price settings, real sources. */
+  const LAND_FAQ = [
+    ["Is this financial advice?", "No. The Desk is general education. It explains how markets, candles, risk and prop firm rules work, and never tells you to buy or sell. Every scenario comes with the level that would prove it wrong."],
+    ["What do I get for free?", "The free preview opens the first lessons and the course pages so you can try the teaching style. Membership unlocks every lesson, live prices and news, the AI research team, the trainer, the journal and sync."],
+    ["Where does the market data come from?", "Yahoo Finance, Nasdaq, the CFTC, the Fed, the RBA, the ECB, Coinbase and TradingView. Each number shows its source and the Sydney time it was read. Futures quotes can be delayed by about 10 minutes."],
+    ["Can I cancel any time?", "Yes. Manage subscription in your account opens Stripe's billing page, where you can cancel, change your card or download invoices. You keep access until the end of the period you paid for."],
+    ["Does it work on my phone?", "Yes. The Desk is built for phone and laptop, keeps your progress in sync, and lessons keep playing when you switch apps while the narration is on."],
+    ["I'm a complete beginner. Is that OK?", "That is who it is for. The path starts with what a candle is and builds one step at a time to market structure, risk and a written trading plan."],
+  ];
+  function showLanding(c) {
+    mode = "locked";
+    html.classList.add("tdl-gated"); html.classList.remove("tdl-boot");
+    let g = document.getElementById("tdl-gate");
+    if (!g) { g = document.createElement("div"); g.id = "tdl-gate"; document.body.appendChild(g); }
+    const fp = c.freePreview || {}, price = c.priceLabel ? esc(c.priceLabel) : "Monthly plan";
+    const feats = [
+      ["Narrated video lessons", "94 lessons with natural narration, captions, chapters and quizzes, from your first candle to a prop firm plan.", '<path d="M4 5h12v10H4z"/><path d="m9 8 3 2-3 2z"/>'],
+      ["AI research team", "Specialist agents read real candles, news and Fed odds, then a lead analyst writes scenarios with invalidation levels. Every number links to its source.", '<circle cx="10" cy="7" r="3"/><path d="M4 17c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5"/>'],
+      ["Market Intelligence", "Market pulse, money flow, options, volatility, crypto and gold, central bank news and the economic calendar in one place.", '<path d="M3 15l4-5 3 3 6-7"/><path d="M13 6h3v3"/>'],
+      ["Trainer with a bot", "Simulated charts stream candle by candle and pause when a setup forms. Trade against the Trend Rider bot and log every result.", '<rect x="4" y="8" width="3" height="7" rx="1"/><rect x="9" y="5" width="3" height="10" rx="1"/><rect x="14" y="9" width="3" height="6" rx="1"/>'],
+      ["Journal and risk tools", "Position size from your stop, R multiples, drawdown and an equity curve, so you see what actually works for you.", '<path d="M5 3h8l3 3v11H5z"/><path d="M8 9h6M8 12h6"/>'],
+      ["Phone and laptop, in sync", "Progress, flashcards, notes and journal follow you between devices. Sydney time and US$ everywhere.", '<rect x="3" y="4" width="10" height="9" rx="1.5"/><rect x="13" y="8" width="5" height="9" rx="1.2"/>'],
+    ];
+    g.innerHTML = `<div class="tdl-land">
+      <header class="ld-nav"><div class="ld-wrap ld-navin"><a class="ld-brand" href="#top">${MARK(30)}<b>Kaushal's Trading Desk</b></a>
+        <nav class="ld-links" aria-label="Page sections"><a href="#ld-features">Features</a><a href="#ld-how">How it works</a><a href="#ld-pricing">Pricing</a><a href="#ld-faq">FAQ</a></nav>
+        <span class="ld-act"><button class="tdl-btn ld-ghost" type="button" data-ld="in">Sign in</button><button class="tdl-btn gold" type="button" data-ld="up">Get started</button></span></div></header>
+      <section class="ld-hero" id="top"><div class="ld-wrap ld-herogrid">
+        <div class="ld-copy"><span class="tdl-eyebrow">US futures · prop firm path · Sydney time</span>
+          <h1>Learn to trade <em>one candle</em> at a time.</h1>
+          <p>Narrated lessons, an AI research team on real market data, a trainer that streams charts and a journal that keeps you honest. Built for beginners trading NQ, ES and gold.</p>
+          <div class="ld-ctas"><button class="tdl-btn gold ld-big" type="button" data-ld="up">Create your account</button>${fp.enabled ? `<button class="tdl-btn ld-big" type="button" data-ld="preview">Try the free preview</button>` : ""}</div>
+          <p class="ld-fine">${price}${c.trialDays ? ` · ${esc(c.trialDays)}-day free trial` : ""} · cancel any time · general education, not financial advice</p></div>
+        <div class="ld-shot"><div class="tdl-frame">${SHOW_SVG}<span class="tdl-tag">Illustration</span></div>
+          <figure class="ld-photo"><img src="/landing/desk-today.jpg" alt="The Today page of the Desk with live prices, the next lesson and the learning path" width="1400" height="875" loading="eager"></figure></div></div></section>
+      <section class="ld-strip" aria-label="Data sources"><div class="ld-wrap"><span>Market data from</span><b>Yahoo Finance</b><b>Nasdaq</b><b>CFTC</b><b>Federal Reserve</b><b>RBA</b><b>ECB</b><b>Coinbase</b><b>TradingView</b></div></section>
+      <section class="ld-sec" id="ld-features"><div class="ld-wrap"><span class="tdl-eyebrow">What's inside</span><h2>One calm place to learn, practise and plan.</h2>
+        <div class="ld-feats">${feats.map(([t, d, ic], i) => `<article class="ld-feat" style="--i:${i}"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><h3>${t}</h3><p>${d}</p></article>`).join("")}</div></div></section>
+      <section class="ld-sec ld-alt" id="ld-how"><div class="ld-wrap ld-howgrid">
+        <div><span class="tdl-eyebrow">How it works</span><h2>From first candle to a written plan.</h2>
+          <ol class="ld-steps"><li><b>Create your account</b><span>Sign up with email or Google. Your progress saves to your account.</span></li>
+            <li><b>Follow the path</b><span>11 modules in order. Each lesson is short, narrated and ends with a quick check.</span></li>
+            <li><b>Practise and review</b><span>Trade the trainer, ask the AI team about real charts, and journal every trade in R.</span></li></ol></div>
+        <figure class="ld-photo ld-tilt"><img src="/landing/desk-lesson.jpg" alt="A lesson page with the video player, chapters and the live price strip" width="1400" height="875" loading="lazy"></figure></div></section>
+      <section class="ld-sec" id="ld-pricing"><div class="ld-wrap"><span class="tdl-eyebrow">Pricing</span><h2>Start free. Upgrade when it clicks.</h2>
+        <div class="ld-plans">
+          <article class="ld-plan"><h3>Free preview</h3><p class="ld-price">US$0</p><ul><li>${fp.enabled ? esc(fp.lessons) : "First"} narrated lessons</li><li>Course pages and flashcards</li><li>No card needed</li></ul>${fp.enabled ? `<button class="tdl-btn block" type="button" data-ld="preview">Try the free preview</button>` : `<button class="tdl-btn block" type="button" data-ld="up">Create a free account</button>`}</article>
+          <article class="ld-plan ld-pro">${c.offer ? `<span class="tdl-offer-tag ld-badge">${esc(c.offer.label)}</span>` : `<span class="tdl-offer-tag ld-badge">Most popular</span>`}<h3>Member</h3><p class="ld-price">${price}</p>
+            <ul><li>All 94 lessons and the full path</li><li>Live prices, news, odds and calendar</li><li>AI research team and AI coach</li><li>Trainer, journal, sync and invoices</li></ul>
+            <button class="tdl-btn gold block" type="button" data-ld="up">${c.trialDays ? `Start your ${esc(c.trialDays)}-day free trial` : "Become a member"}</button><p class="ld-fine">Billed securely by Stripe. Cancel any time.</p></article></div></div></section>
+      <section class="ld-sec ld-alt" id="ld-faq"><div class="ld-wrap ld-faqwrap"><span class="tdl-eyebrow">Questions</span><h2>Frequently asked</h2>
+        <div class="ld-faq">${LAND_FAQ.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}</div></div></section>
+      <section class="ld-cta"><div class="ld-wrap"><h2>Your next trade starts with understanding one candle.</h2><button class="tdl-btn gold ld-big" type="button" data-ld="up">Create your account</button></div></section>
+      <footer class="ld-foot"><div class="ld-wrap"><span>${MARK(22)} Kaushal's Trading Desk</span><span>General education only. Not financial advice.</span><span class="ld-legal">${legalLinks(c)}</span></div></footer>
+    </div>`;
+    g.scrollTop = 0;
+    g.querySelectorAll("[data-ld]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.ld;
+      if (k === "preview") { LS.set("tdl_mode", "preview"); location.reload(); return; }
+      showAccount(c, "", k === "up" ? "up" : "in");
+      const s = document.getElementById("tdl-gate"); if (s) s.scrollTop = 0;
+    }));
+    g.querySelectorAll('.ld-nav a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault(); const t = a.getAttribute("href") === "#top" ? g.querySelector(".ld-hero") : g.querySelector(a.getAttribute("href"));
+      if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }));
+    /* reveal sections as they scroll in (they are visible without JS and for reduced motion) */
+    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { root: g, threshold: 0.12 });
+      g.querySelectorAll(".ld-sec, .ld-cta").forEach((s) => { s.classList.add("ld-rv"); io.observe(s); });
+    }
+    const nav = g.querySelector(".ld-nav");
+    g.addEventListener("scroll", () => nav && nav.classList.toggle("sc", g.scrollTop > 12), { passive: true });
+  }
+  // first visit shows the landing page; "Sign in" (or a link to #signin) goes straight to the form
+  const wantsForm = () => /^#(signin|signup)$/.test(START_HASH);
+  const landingOr = (c, step) => (wantsForm() ? showAccount(c, "", START_HASH === "#signup" ? "up" : step || "in") : showLanding(c));
+  TDL.landing = () => showLanding(TDL.config || {});
+
   /* ---------------- boot with Clerk ----------------
      Clerk is the source of truth for who is signed in; the site's own tokens only say what
      they've paid for. Signing out of Clerk (here or from Clerk's profile) locks the Desk again. */
@@ -545,7 +627,7 @@
     let C;
     try { C = await loadClerk(c); }
     catch (e) { return previewOk() ? startPreview(c) : showAccount(c, e.message, "in"); }
-    if (!C.user) { LS.del("tdl_acct"); LS.del("tdl_lic"); return previewOk() ? startPreview(c) : showAccount(c, "", "in"); }
+    if (!C.user) { LS.del("tdl_acct"); LS.del("tdl_lic"); return previewOk() ? startPreview(c) : landingOr(c); }
     if (checkout) return acctTok() ? afterCheckout(c) : clerkExchange(C).then(() => afterCheckout(c), () => showAccount(c, "", "in"));
     try {
       const j = sameClerkUser(C) ? await acctMe(false) : await clerkExchange(C);
@@ -569,7 +651,7 @@
       if (c.accounts && /[?&]checkout=success\b/.test(location.search) && acctTok()) return afterCheckout(c);
       if (c.accounts && !TDL.licToken() && acctTok()) {
         acctMe(false).then((j) => { if (j && j.lic) location.reload(); else if (LS.get("tdl_mode") === "preview" && c.freePreview && c.freePreview.enabled) startPreview(c); else showAccount(c, /[?&]checkout=cancelled\b/.test(location.search) ? "Checkout was cancelled. Nothing was charged." : "", "plan"); },
-          () => showAccount(c, "", acctTok() ? "plan" : "in"));
+          () => (acctTok() ? showAccount(c, "", "plan") : landingOr(c)));
         return;
       }
       if (TDL.licToken()) { mode = "full"; html.classList.remove("tdl-boot"); renewSoon(); return; }
