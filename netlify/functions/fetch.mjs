@@ -12,6 +12,9 @@ const allowed = () => new Set([...DEFAULT_HOSTS, ...env("FETCH_EXTRA_HOSTS").spl
 const cache = new Map(); // url -> {at, status, body}
 const TTL = +env("FETCH_CACHE_SECONDS", "20") * 1000; // short: the page auto-refreshes prices every 30 s
 const MAX_BYTES = 3_000_000;
+const STALE_MS = 5 * 60_000; // when a source refuses, the last good answer (up to 5 min old) keeps the page filled
+const COOLDOWN_MS = 30_000; // after a 429, leave that host alone for 30 s
+const cooldown = new Map(); // host -> ms until which we don't call it
 
 export default async (req, context) => {
   if (req.method !== "GET") return err(405, "bad_request", "GET only");
@@ -36,16 +39,31 @@ export default async (req, context) => {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return new Response(hit.body, { status: 200, headers: { "content-type": "application/json", "x-cache": "hit", ...cacheHeaders } });
 
+  // When a source is limiting us, don't hammer it: serve the last good answer (if recent) or back off.
+  const host = target.hostname.toLowerCase();
+  const stale = () => (hit && Date.now() - hit.at < STALE_MS
+    ? new Response(hit.body, { status: 200, headers: { "content-type": "application/json", "x-cache": "stale", "x-data-age": String(Math.round((Date.now() - hit.at) / 1000)), ...cacheHeaders } })
+    : null);
+  if ((cooldown.get(host) || 0) > Date.now()) return stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
+
+  // Yahoo serves the same data from two hosts that are limited separately
+  const tries = [key];
+  if (/^query[12]\.finance\.yahoo\.com$/.test(host)) { const alt = new URL(key); alt.hostname = host.startsWith("query1") ? "query2.finance.yahoo.com" : "query1.finance.yahoo.com"; tries.push(alt.toString()); }
   let res, text;
-  try {
-    res = await fetchWithTimeout(key, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[target.hostname.toLowerCase()] || {}) }, redirect: "follow" }, 15000);
-    if (res.url && !allowed().has(new URL(res.url).hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
-    text = await readCapped(res, MAX_BYTES);
-  } catch (e) {
-    return err(e && e.status === 502 ? 502 : 504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
+  for (const u of tries) {
+    try {
+      res = await fetchWithTimeout(u, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "follow" }, 15000);
+      if (res.url && !allowed().has(new URL(res.url).hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
+      text = await readCapped(res, MAX_BYTES);
+    } catch (e) {
+      res = null;
+      continue;
+    }
+    if (res.status !== 429 && res.status < 500) break;
   }
-  if (res.status === 429) return err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
-  if (!res.ok) return err(502, "tool_error", `The data source returned HTTP ${res.status}.`, { upstreamStatus: res.status, detail: text.slice(0, 300) });
+  if (!res) return stale() || err(504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
+  if (res.status === 429) { cooldown.set(host, Date.now() + COOLDOWN_MS); return stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 }); }
+  if (!res.ok) return (res.status >= 500 && stale()) || err(502, "tool_error", `The data source returned HTTP ${res.status}.`, { upstreamStatus: res.status, detail: text.slice(0, 300) });
   let data;
   try { data = JSON.parse(text); } catch { return err(502, "tool_error", "The data source didn't return JSON."); }
   const body = JSON.stringify({ results: [data] });
