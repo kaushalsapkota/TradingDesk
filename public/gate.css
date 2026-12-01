@@ -3,7 +3,7 @@
 :root{--tdl-bg:#080A0D;--tdl-panel:rgba(17,21,27,.78);--tdl-line:rgba(198,166,106,.22);--tdl-line2:#2A3440;--tdl-ink:#F0EDE5;--tdl-muted:#A7AFBA;--tdl-faint:#6B7480;--tdl-gold:#C6A66A;--tdl-gold-ink:#14110A;--tdl-up:#36C995;--tdl-down:#EF6875}
 html.tdl-boot body>*:not(#tdl-gate):not(#tdl-dialog){visibility:hidden!important}
 html.tdl-gated{overflow:hidden}
-html.tdl-gated body>*:not(#tdl-gate):not(#tdl-dialog):not(script){display:none!important}
+html.tdl-gated body>*:not(#tdl-gate):not(#tdl-dialog):not(script):not(#clerk-components):not(.cl-rootBox){display:none!important}
 html.tdl-noai a[href="#coach"],html.tdl-noai [data-k="coach"]{display:none!important}
 
 #tdl-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
@@ -89,3 +89,7 @@ html.tdl-locked #app>:not(.tdl-lockcard){display:none!important}
 .tdl-card{animation:tdlIn .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes tdlIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tdl-card{animation:none}}
+
+/* Clerk sign-in form inside the gate card */
+.tdl-clerk{min-height:220px;margin:6px 0 4px}
+.tdl-clerk .cl-rootBox,.tdl-clerk .cl-cardBox{width:100%;max-width:100%}

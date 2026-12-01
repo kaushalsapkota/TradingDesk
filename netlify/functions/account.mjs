@@ -6,6 +6,7 @@
 import { env, json, err, rateLimit, limited, clientIp, readJson, secret, verifyToken, bearer } from "../lib/common.mjs";
 import { storeAvailable } from "../lib/store.mjs";
 import { normEmail, validEmail, userKey, hashPassword, checkPassword, getUser, updateUser, issueTokens, publicUser, refreshFromStripe } from "../lib/users.mjs";
+import { clerkEnabled, verifyClerkToken, clerkUser, siteOrigins } from "../lib/clerk.mjs";
 
 const reply = (u) => json({ user: publicUser(u), ...issueTokens(u) });
 
@@ -18,6 +19,37 @@ export default async (req, context) => {
   let body;
   try { body = await readJson(req, 8000); } catch { return err(400, "bad_request", "Bad request"); }
   const action = String(body.action || "");
+
+  // Clerk sign-in: exchange a Clerk session token for this site's account and licence tokens.
+  if (action === "clerk") {
+    if (!clerkEnabled()) return err(404, "not_enabled", "Clerk isn't switched on for this site.");
+    const rl = rateLimit("acct-clerk|" + ip, 30, 10 * 60_000);
+    if (!rl.ok) return limited(rl);
+    let claims;
+    try { claims = await verifyClerkToken(bearer(req), siteOrigins(req)); }
+    catch (e) { return err(e.status || 503, "busy", "Couldn't check your sign-in just now. Try again."); }
+    if (!claims) return err(401, "not_signed_in", "Please sign in again.");
+    let cu;
+    try { cu = await clerkUser(claims.sub); }
+    catch (e) { return err(e.status === 500 ? 500 : 503, e.status === 500 ? "misconfigured" : "busy", e.status === 500 ? "The site owner still needs to set CLERK_SECRET_KEY." : "Couldn't load your account just now. Try again."); }
+    if (!cu) return err(401, "not_signed_in", "Please sign in again.");
+    if (!cu.verified || !validEmail(cu.email)) return err(403, "email_unverified", "Verify your email address with the sign-in screen first.");
+    const key = userKey(cu.email);
+    let rec = null;
+    try {
+      await updateUser(key, (cur) => {
+        // same verified email = same member (keeps any Stripe subscription they already have)
+        rec = cur ? { ...cur, clerkId: cu.id, name: cur.name || cu.name } : { id: key.slice(6, 30), email: cu.email, name: cu.name, clerkId: cu.id, created: Math.floor(Date.now() / 1000), sub: null };
+        return rec;
+      });
+    } catch { return err(503, "busy", "Couldn't open your account just now. Try again."); }
+    let fresh = rec;
+    try { fresh = (await refreshFromStripe(rec)) || rec; } catch {}
+    return reply(fresh);
+  }
+
+  if ((action === "signup" || action === "login" || action === "password") && clerkEnabled())
+    return err(410, "use_clerk", "Sign in with the sign-in screen on the site.");
 
   if (action === "signup" || action === "login") {
     const rl = rateLimit("acct|" + ip, action === "signup" ? 8 : 15, 10 * 60_000);

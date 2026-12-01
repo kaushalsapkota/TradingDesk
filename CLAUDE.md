@@ -7,7 +7,7 @@ An educational trading course and market desk for beginners trading US futures (
 - `source/`: the Desk app itself. `orig.html` is the original page and is never edited. Each feature is a module layered on top (`v5*.js`, `v6*.js`, `v7*.js`, `v8*.js` plus matching `.css`). `sh source/rebuild.sh` (or `npm run desk`) assembles them into `source/desk.html`. Later modules override earlier ones by wrapping globals (`VIEWS`, `AFTER`, `render`, `sceneFor`, `Player`, `zEnsure` …).
 - `public/`: the deployable site. `node build.mjs source/desk.html` turns the Desk into `public/index.html` and adds the PWA, gate and runtime shim.
 - `public/runtime-shim.js`: gives the Desk the `window.claude.use(...)` capabilities (db, user, mcp, sample, downloads) on its own website, backed by `/api/*`.
-- `public/gate.js`: sign in, sign up, the Stripe subscription screens, the free preview and the account dialog.
+- `public/gate.js`: sign in, sign up, the Stripe subscription screens, the free preview and the account dialog. With `CLERK_PUBLISHABLE_KEY` set, sign-in uses Clerk's components (`loadClerk`, `clerkBoot`) and trades the Clerk token for the site's tokens at `/api/account {action:"clerk"}` (`netlify/lib/clerk.mjs` verifies it).
 - `netlify/functions/*.mjs`: the API (`config`, `fetch`, `rss`, `ai`, `sync`, `license`, `account`, `billing`, `stripe-webhook`). `api/*.mjs` are thin Vercel wrappers around the same handlers.
 - `public/audio/`: recorded narration (female voice `af_heart`, Kokoro TTS), one mp3 per lesson, plus `manifest.json` with each chapter's start time and length. Regenerate with `source/tts_gen.py` after changing captions.
 

@@ -1,6 +1,7 @@
 // GET /api/config — public, non-secret settings the page needs before it loads.
 import { env, envBool, envInt, json, licenseRequired, secret } from "../lib/common.mjs";
 import { storeAvailable } from "../lib/store.mjs";
+import { clerkEnabled, clerkPublishableKey, clerkSecretKey, frontendApi } from "../lib/clerk.mjs";
 
 export function publicConfig() {
   const provider = env("LICENSE_PROVIDER", "none").toLowerCase();
@@ -9,8 +10,10 @@ export function publicConfig() {
     productName: env("PRODUCT_NAME", "Kaushal's Trading Desk"),
     requireLicense: licenseRequired(),
     licenseProvider: provider,
-    misconfigured: licenseRequired() && (!secret() || !["lemonsqueezy", "gumroad", "dev", "stripe"].includes(provider) || (provider === "stripe" && !(env("STRIPE_SECRET_KEY") && env("STRIPE_PRICE_ID") && storeAvailable()))),
+    misconfigured: licenseRequired() && (!secret() || !["lemonsqueezy", "gumroad", "dev", "stripe"].includes(provider) || (provider === "stripe" && !(env("STRIPE_SECRET_KEY") && env("STRIPE_PRICE_ID") && storeAvailable())) || (clerkEnabled() && (!clerkSecretKey() || !frontendApi()))),
     accounts: provider === "stripe",
+    // Clerk sign-in (public key only; the secret key stays on the server)
+    clerk: clerkEnabled() ? { publishableKey: clerkPublishableKey(), frontendApi: frontendApi() } : null,
     trialDays: envInt("TRIAL_DAYS", 0),
     buyUrl: env("BUY_URL", ""),
     priceLabel: env("PRICE_LABEL", ""),

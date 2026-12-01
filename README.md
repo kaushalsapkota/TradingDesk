@@ -165,6 +165,24 @@ Learners create an account (email and password), pay monthly through Stripe Chec
 
 Cancelled or unpaid subscriptions lose access within a day (licence tokens are short-lived and renew from the account). `node test/billing.mjs` checks the whole flow with Stripe mocked.
 
+#### Sign-in with Clerk (replaces the built-in email + password)
+
+When `CLERK_PUBLISHABLE_KEY` is set, the sign-in and sign-up screens use [Clerk](https://clerk.com): email codes, password reset, Google and other social logins, bot protection and "Sign-in & security" settings, all styled to match the Desk. The built-in password sign-up is switched off. Stripe works exactly as above: after Clerk signs someone in, the server checks Clerk's token, opens (or reuses) the account for that verified email, and the subscription is tied to it.
+
+1. **Clerk Dashboard > your application > API keys:** copy the **publishable key** (`pk_test_...` or `pk_live_...`) and the **secret key** (`sk_test_...` / `sk_live_...`).
+2. **Clerk Dashboard > Configure > User & authentication:** choose how people sign in (email, Google, ...). Keep **email address** on: memberships are matched by verified email.
+3. **Clerk Dashboard > Configure > Domains / Paths:** add your site address (for production instances, Clerk walks you through the DNS records).
+4. Add to the environment variables, then redeploy:
+
+| Variable | Example |
+|---|---|
+| `CLERK_PUBLISHABLE_KEY` | `pk_live_...` (public) |
+| `CLERK_SECRET_KEY` | `sk_live_...` (secret: server only) |
+| `SITE_URL` | `https://your-domain.com` (Clerk tokens from other sites are rejected) |
+| `ALLOWED_ORIGINS` | optional: extra addresses, e.g. a preview URL |
+
+`node test/clerk.mjs` checks the token checks (signature, expiry, wrong app, wrong site, unverified email) with Clerk simulated.
+
 ### Lemon Squeezy (one-off licence keys; merchant of record, handles GST)
 
 1. Create a store, then **Products > New product**. Set the price (for example A$49, single payment).

@@ -112,6 +112,42 @@
     try { const j = await acctApi("/api/account", { action: "me", recheck: !!recheck }, a.acct); keepTokens(j); return j; }
     catch (e) { if (e.status === 401) { LS.del("tdl_acct"); LS.del("tdl_lic"); } throw e; }
   }
+  /* ---------------- Clerk sign-in (when the site sets CLERK_PUBLISHABLE_KEY) ----------------
+     Clerk's own form signs people in (email, Google, password reset, verification codes).
+     We then trade the Clerk session token for this site's account + licence tokens at
+     /api/account {action:"clerk"}, so Stripe, sync and the data endpoints work as before. */
+  const CLERK_LOOK = {
+    variables: { colorPrimary: "#C6A66A", colorText: "#F0EDE5", colorTextSecondary: "#A7AFBA", colorBackground: "#11151B", colorInputBackground: "#0B0E12", colorInputText: "#F0EDE5", colorNeutral: "#F0EDE5", colorDanger: "#EF6875", colorSuccess: "#36C995", borderRadius: "12px", fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+    elements: { card: { boxShadow: "none", background: "transparent", border: "0", padding: "0" }, rootBox: { width: "100%" }, cardBox: { width: "100%", boxShadow: "none", border: "0", background: "transparent" }, headerTitle: { display: "none" }, headerSubtitle: { display: "none" }, logoBox: { display: "none" }, formButtonPrimary: { color: "#14110A", fontWeight: 700 }, footer: { background: "transparent" } },
+  };
+  let clerkP = null;
+  function loadClerk(c) {
+    if (clerkP) return clerkP;
+    clerkP = new Promise((res, rej) => {
+      if (window.Clerk && typeof window.Clerk.load === "function") return res(window.Clerk);
+      const s = document.createElement("script");
+      s.src = `https://${c.clerk.frontendApi}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.setAttribute("data-clerk-publishable-key", c.clerk.publishableKey);
+      s.onload = () => (window.Clerk ? res(window.Clerk) : rej(new Error("The sign-in service didn't start.")));
+      s.onerror = () => rej(new Error("Couldn't load the sign-in service. Check your connection and try again."));
+      document.head.appendChild(s);
+    }).then(async (C) => { if (!C.loaded) await C.load({ appearance: CLERK_LOOK }); return C; });
+    clerkP.catch(() => { clerkP = null; });
+    return clerkP;
+  }
+  async function clerkExchange(C) {
+    const tok = C.session && (await C.session.getToken());
+    if (!tok) throw Object.assign(new Error("Please sign in again."), { status: 401 });
+    const j = await acctApi("/api/account", { action: "clerk" }, tok);
+    keepTokens(j);
+    return j;
+  }
+  async function signOutAll(c) {
+    LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode");
+    if (c && c.clerk) { try { const C = await loadClerk(c); await C.signOut(); } catch (e) {} }
+  }
   const priceTxt = (c) => (c.priceLabel ? esc(c.priceLabel) : "Monthly plan") + (c.trialDays ? ` · ${esc(c.trialDays)}-day free trial` : "");
   function showAccount(c, note, step) {
     mode = "locked";
@@ -141,7 +177,8 @@
         ${c.misconfigured ? `<div class="tdl-warn">This site isn't fully set up yet. The owner needs to finish the payment settings.</div>` : ""}
         ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
         <div class="tdl-tabs" role="tablist"><button type="button" role="tab" data-step="in" aria-selected="${step !== "up"}">Sign in</button><button type="button" role="tab" data-step="up" aria-selected="${step === "up"}">Create account</button></div>
-        <form id="tdl-form" novalidate>
+        ${c.clerk ? `<div id="tdl-clerk" class="tdl-clerk" aria-busy="true"><p class="tdl-msg">Loading secure sign-in…</p></div>
+        <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? "After you sign up, choose your plan: " + priceTxt(c) + "." : ""}</p>` : `<form id="tdl-form" novalidate>
           ${step === "up" ? `<label class="tdl-label" for="tdl-name">Name</label><input class="tdl-input" id="tdl-name" autocomplete="name" maxlength="80">` : ""}
           <label class="tdl-label" for="tdl-email">Email</label>
           <input class="tdl-input" id="tdl-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
@@ -149,7 +186,7 @@
           <input class="tdl-input" id="tdl-pw" type="password" autocomplete="${step === "up" ? "new-password" : "current-password"}" minlength="8" required>
           <div class="tdl-row"><button class="tdl-btn gold block" id="tdl-go" type="submit">${step === "up" ? "Create account" : "Sign in"}</button></div>
           <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? "At least 8 characters. Then choose your plan: " + priceTxt(c) + "." : ""}</p>
-        </form>
+        </form>`}
         ${fp.enabled ? `<div class="tdl-sep">Not ready yet?</div><div class="tdl-row"><button class="tdl-btn" id="tdl-preview" type="button">Try the free preview</button></div>` : ""}`}
         <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
       </main>`);
@@ -158,7 +195,31 @@
     const pv = g.querySelector("#tdl-preview");
     if (pv) pv.addEventListener("click", () => { LS.set("tdl_mode", "preview"); location.reload(); });
     const out = g.querySelector("#tdl-out");
-    if (out) out.addEventListener("click", () => { LS.del("tdl_acct"); LS.del("tdl_lic"); showAccount(c, "", "in"); });
+    if (out) out.addEventListener("click", async () => { out.disabled = true; await signOutAll(c); showAccount(c, "", "in"); });
+    const slot = g.querySelector("#tdl-clerk");
+    if (slot) {
+      let done = false;
+      const proceed = async (C) => {
+        if (done) return;
+        done = true;
+        say("Opening your account…");
+        try {
+          const j = await clerkExchange(C);
+          if (j.lic) { say("Welcome. Opening the Desk…", "ok"); LS.del("tdl_mode"); setTimeout(() => location.reload(), 300); return; }
+          showAccount(c, "", "plan");
+        } catch (er) { done = false; say(er.message, "bad"); }
+      };
+      loadClerk(c).then((C) => {
+        if (!document.body.contains(slot)) return;
+        if (C.user) return proceed(C);
+        slot.innerHTML = "";
+        slot.removeAttribute("aria-busy");
+        const back = location.origin + location.pathname;
+        const opts = { routing: "virtual", forceRedirectUrl: back, signUpForceRedirectUrl: back, signInForceRedirectUrl: back, appearance: CLERK_LOOK };
+        if (step === "up") C.mountSignUp(slot, opts); else C.mountSignIn(slot, opts);
+        const off = C.addListener(({ user }) => { if (user && document.body.contains(slot)) { try { off && off(); } catch (e) {} proceed(C); } });
+      }, (er) => { slot.removeAttribute("aria-busy"); slot.innerHTML = ""; say(er.message, "bad"); });
+    }
     const form = g.querySelector("#tdl-form");
     if (form) {
       setTimeout(() => { try { g.querySelector(step === "up" ? "#tdl-name" : "#tdl-email").focus({ preventScroll: true }); } catch (e) {} }, 60);
@@ -181,7 +242,7 @@
       try { const j = await acctApi("/api/billing", { action: "checkout" }, acctTok() && acctTok().acct); location.href = j.url; }
       catch (er) {
         if (er.code === "already_paid") { await acctMe(true).catch(() => {}); location.reload(); return; }
-        if (er.status === 401) { LS.del("tdl_acct"); return showAccount(c, "Please sign in again.", "in"); }
+        if (er.status === 401) { await signOutAll(c); return showAccount(c, "Please sign in again.", "in"); }
         say(er.message, "bad"); sub.disabled = false;
       }
     });
@@ -198,7 +259,8 @@
   }
   TDL.account = { me: acctMe, token: () => (acctTok() || {}).acct || null,
     portal: async () => { const j = await acctApi("/api/billing", { action: "portal" }, acctTok().acct); location.href = j.url; },
-    signOut: () => { LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); location.reload(); } };
+    signOut: async () => { await signOutAll(TDL.config); location.reload(); },
+    profile: async () => { const C = await loadClerk(TDL.config); C.openUserProfile({ appearance: CLERK_LOOK }); } };
 
   async function activate(key) {
     const res = await fetch("/api/license", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key }) });
@@ -327,7 +389,7 @@
     const end = p && p.periodEnd ? new Date(p.periodEnd * 1000).toLocaleDateString() : "";
     return `<p>Signed in as <b>${esc(a.email)}</b></p>
       <p><span class="tdl-status ${u.paid ? "on" : "err"}"><i></i>${esc(st)}</span>${end ? ` ${p.cancelAtPeriodEnd ? "ends" : "renews"} ${esc(end)}` : ""}</p>
-      <div class="tdl-row">${u.paid || (p && p.status !== "canceled") ? `<button class="tdl-btn gold" type="button" data-acct-portal>Manage subscription</button>` : `<button class="tdl-btn gold" type="button" data-tdl-unlock>Subscribe</button>`}<button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>`;
+      <div class="tdl-row">${u.paid || (p && p.status !== "canceled") ? `<button class="tdl-btn gold" type="button" data-acct-portal>Manage subscription</button>` : `<button class="tdl-btn gold" type="button" data-tdl-unlock>Subscribe</button>`}${c.clerk ? `<button class="tdl-btn" type="button" data-acct-profile>Sign-in &amp; security</button>` : ""}<button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>`;
   }
   function openDialog() {
     const c = TDL.config || {};
@@ -381,12 +443,49 @@
       if (t.closest("[data-sync-now]")) { say("Syncing…"); await TDL.sync.now(); const st = TDL.sync.state(); say(st.status === "error" ? st.error || "Sync failed." : "Up to date.", st.status === "error" ? "bad" : "ok"); return; }
       if (t.closest("[data-sync-out]")) { await TDL.sync.signOut(); say("Sync is off on this device. Your progress stays here."); setTimeout(() => location.reload(), 700); return; }
       if (t.closest("[data-acct-portal]")) { say("Opening the billing portal…"); try { await TDL.account.portal(); } catch (er) { say(er.message || "Couldn't open billing.", "bad"); } return; }
+      if (t.closest("[data-acct-profile]")) { close(); try { await TDL.account.profile(); } catch (er) {} return; }
       if (t.closest("[data-acct-out]")) { TDL.account.signOut(); return; }
       if (t.closest("[data-lic-out]")) { LS.del("tdl_lic"); LS.del("tdl_mode"); location.reload(); }
     });
     document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
   }
   TDL.openAccount = openDialog;
+
+  /* ---------------- boot with Clerk ----------------
+     Clerk is the source of truth for who is signed in; the site's own tokens only say what
+     they've paid for. Signing out of Clerk (here or from Clerk's profile) locks the Desk again. */
+  // the site tokens on this device belong to the person signed in to Clerk (not an earlier user)
+  function sameClerkUser(C) {
+    const a = acctTok(), e = C.user && C.user.primaryEmailAddress && C.user.primaryEmailAddress.emailAddress;
+    return !!(a && e && String(a.email || "").toLowerCase() === String(e).toLowerCase());
+  }
+  async function clerkBoot(c) {
+    const previewOk = () => LS.get("tdl_mode") === "preview" && c.freePreview && c.freePreview.enabled;
+    const checkout = /[?&]checkout=success\b/.test(location.search);
+    if (TDL.licToken() && acctTok() && !checkout) {
+      // paid and signed in on this device: open straight away, confirm with Clerk in the background
+      mode = "full"; html.classList.remove("tdl-boot"); renewSoon();
+      loadClerk(c).then(async (C) => {
+        if (!C.user) { await signOutAll(c); location.reload(); return; }
+        if (!sameClerkUser(C)) { LS.del("tdl_acct"); LS.del("tdl_lic"); location.reload(); }
+      }, () => {});
+      return;
+    }
+    let C;
+    try { C = await loadClerk(c); }
+    catch (e) { return previewOk() ? startPreview(c) : showAccount(c, e.message, "in"); }
+    if (!C.user) { LS.del("tdl_acct"); LS.del("tdl_lic"); return previewOk() ? startPreview(c) : showAccount(c, "", "in"); }
+    if (checkout) return acctTok() ? afterCheckout(c) : clerkExchange(C).then(() => afterCheckout(c), () => showAccount(c, "", "in"));
+    try {
+      const j = sameClerkUser(C) ? await acctMe(false) : await clerkExchange(C);
+      if (j && j.lic) { location.reload(); return; }
+    } catch (e) {
+      if (e.status === 401) { await signOutAll(c); return showAccount(c, "Please sign in again.", "in"); }
+      return showAccount(c, e.message, "plan");
+    }
+    if (previewOk()) return startPreview(c);
+    showAccount(c, /[?&]checkout=cancelled\b/.test(location.search) ? "Checkout was cancelled. Nothing was charged." : "", "plan");
+  }
 
   /* ---------------- boot ---------------- */
   onReady(() => {
@@ -395,6 +494,7 @@
       if (!c) { html.classList.remove("tdl-boot"); mode = "full"; return; } // static hosting without the API: just run
       html.classList.toggle("tdl-noai", !(c.ai && c.ai.enabled));
       if (!c.requireLicense) { mode = "full"; html.classList.remove("tdl-boot"); return; }
+      if (c.accounts && c.clerk) return clerkBoot(c);
       if (c.accounts && /[?&]checkout=success\b/.test(location.search) && acctTok()) return afterCheckout(c);
       if (c.accounts && !TDL.licToken() && acctTok()) {
         acctMe(false).then((j) => { if (j && j.lic) location.reload(); else if (LS.get("tdl_mode") === "preview" && c.freePreview && c.freePreview.enabled) startPreview(c); else showAccount(c, /[?&]checkout=cancelled\b/.test(location.search) ? "Checkout was cancelled. Nothing was charged." : "", "plan"); },
