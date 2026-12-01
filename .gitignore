@@ -6,5 +6,5 @@ test/shots/
 .dev-store/
 source/desk.html
 source/Kaushals-Trading-Desk.html
-source/audio/
+source/audio
 __pycache__/
