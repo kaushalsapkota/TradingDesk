@@ -11,7 +11,7 @@
 //   4. rewrites user-facing copy that only made sense inside Claude (Zapier connector, "open in the Claude app")
 //   5. writes public/sw.js with a cache version tied to this build
 // Settings come from environment variables (or .env when present): PRODUCT_NAME, SITE_URL, PRODUCT_DESCRIPTION.
-import { readFileSync, writeFileSync, existsSync, copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, copyFileSync, mkdirSync, readdirSync, statSync, realpathSync } from "node:fs";
 import { cpSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -43,7 +43,9 @@ if (input) {
 {
   const cands = [process.env.AUDIO_DIR, input && path.join(path.dirname(path.resolve(input)), "audio"), "/home/claude/desk/audio"].filter(Boolean);
   const from = cands.find((d) => existsSync(d) && statSync(d).isDirectory());
-  if (from) {
+  const same = from && existsSync(path.join(PUB, "audio")) && realpathSync(from) === realpathSync(path.join(PUB, "audio"));
+  if (same) console.log("audio: already in public/audio");
+  else if (from) {
     let n = 0;
     rmSync(path.join(PUB, "audio"), { recursive: true, force: true }); // drop clips removed from the source
     cpSync(from, path.join(PUB, "audio"), { recursive: true, filter: (f) => { if (statSync(f).isDirectory()) return true; const ok = f.endsWith(".mp3"); if (ok) n++; return ok; } });

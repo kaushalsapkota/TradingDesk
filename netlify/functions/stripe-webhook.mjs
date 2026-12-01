@@ -7,6 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { env, json, err } from "../lib/common.mjs";
 import { getJSON } from "../lib/store.mjs";
 import { updateUser, subFromStripe, stripe } from "../lib/users.mjs";
+import { alertOwner } from "../lib/alert.mjs";
 
 export function verifyStripeSignature(raw, header, secret, toleranceSec = 300, nowSec = Math.floor(Date.now() / 1000)) {
   if (!header || !secret) return false;
@@ -55,9 +56,11 @@ export default async (req) => {
     } else if (ev.type === "invoice.payment_failed" && o && o.subscription) {
       const key = await keyForCustomer(o.customer);
       if (key) { const s = await stripe("GET", "subscriptions/" + o.subscription); await updateUser(key, (cur) => (cur ? { ...cur, sub: subFromStripe(s) } : null)); }
+      await alertOwner({ level: "warning", title: "A member's payment failed", detail: `Invoice ${o.number || o.id}, US$${((o.amount_due || 0) / 100).toFixed(2)}. Stripe will retry; they keep access for the grace period.`, key: "payfail|" + o.id });
     }
   } catch (e) {
     console.error("stripe webhook", ev.type, e.message);
+    await alertOwner({ level: "critical", title: "Stripe webhook failed", detail: `${ev.type}: ${e.message}. Paid members may not be unlocked until Stripe retries.`, key: "hook|" + ev.type });
     return err(500, "retry", "Temporary error; Stripe will retry");
   }
   return json({ received: true });

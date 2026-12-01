@@ -58,9 +58,35 @@
     if (t) h.authorization = "Bearer " + t;
     return h;
   };
+  /* problems on the live site go to /api/report, which forwards the serious ones to the owner's Telegram.
+     At most 4 reports per page load, and each distinct message once. */
+  const sentReports = new Set();
+  TDL.report = function (kind, message) {
+    try {
+      const m = String(message || "").slice(0, 300), k = kind + "|" + m;
+      if (!m || sentReports.has(k) || sentReports.size >= 4 || location.protocol === "file:") return;
+      sentReports.add(k);
+      const body = JSON.stringify({ kind, message: m, page: location.href });
+      if (navigator.sendBeacon && navigator.sendBeacon("/api/report", new Blob([body], { type: "application/json" }))) return;
+      fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+    } catch (e) {}
+  };
+  window.addEventListener("error", (e) => {
+    if (!e || !e.message || /ResizeObserver loop|Script error\.?$/i.test(e.message)) return;
+    TDL.report("script", e.message + (e.filename ? " at " + String(e.filename).split("/").pop() + ":" + e.lineno : ""));
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    const r = e && e.reason;
+    if (!r || r.name === "AbortError" || (r.code && /cancelled|not_granted|rate_limited/.test(r.code))) return;
+    TDL.report("script", "Unhandled: " + (r.message || r.code || String(r)).slice(0, 200));
+  });
   TDL.api = function (path, opts) {
     opts = opts || {};
-    return fetch(path, Object.assign({}, opts, { headers: TDL.headers(opts.headers) }));
+    return fetch(path, Object.assign({}, opts, { headers: TDL.headers(opts.headers) })).then((res) => {
+      // the site's own endpoints failing (5xx) is worth knowing about; upstream limits and sign-in are not
+      if (res.status >= 500 && !/^\/api\/(report|ai)\b/.test(path)) TDL.report("api", res.status + " from " + String(path).split("?")[0]);
+      return res;
+    });
   };
   TDL.config = getJ("tdl_config");
   TDL.getConfig = function (fresh) {

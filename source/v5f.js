@@ -227,7 +227,7 @@ VIEWS.home=()=>{const np=S.settings.region==="np",curPh=PATH.find(p=>!S.done.inc
   ${shelf("next","Keep watching",`${unw.length} lessons left`,unw.filter(l=>l!==hl).slice(0,12).map(l=>vCard(l)),["All lessons","#watch"])}
   ${shelf("ttopics","New topics","Diagrams, rules and a quick quiz",TOPICS.map(tCard),["See all","#topics"])}
   <section class="core"><div class="shelf-h"><div><h2>The Core 5</h2><span>Master these before anything else</span></div></div><ol class="core-l">${CORE.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol></section>
-  <details class="acc t-more"><summary>Headlines, this device and sync</summary><div class="in"><div class="t-news" id="tNews">${homeNewsHTML()}</div>${devCardHTML()}</div></details>`;};
+  <details class="acc t-more"><summary>Headlines and sync</summary><div class="in"><div class="t-news" id="tNews">${homeNewsHTML()}</div>${devCardHTML()}</div></details>`;};
 AFTER.home=()=>{thumbsInit();};
 
 /* ---------- 10. page polish: readable ledes, page key on <html> ---------- */

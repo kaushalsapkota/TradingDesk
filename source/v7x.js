@@ -39,6 +39,7 @@
       .then(ab=>{XA.buf[k]=ab;delete XA.tries[k];return ab;}).catch(e=>{XA.tries[k]=(XA.tries[k]||0)+1;XA.fail[k]=String(e&&e.message||e);delete XA.load[k];
       if(XA.tries[k]<4)setTimeout(()=>{delete XA.fail[k];},1500*XA.tries[k]*XA.tries[k]);throw e;});
     return XA.load[k];}
+  XA.get=get;
   function stop(){if(XA.src){try{XA.src.onended=null;XA.src.stop();}catch(e){}try{XA.src.disconnect();}catch(e){}}XA.src=null;XA.cur=null;}
   function start(k,off,rate){const c=ctx(),b=XA.buf[k];if(!c||!b)return;stop();if(off<0||off>=b.duration-0.05)return;
     const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(c.destination);

@@ -39,9 +39,9 @@ async def main():
       await pg.wait_for_timeout(5000);a=await pg.evaluate(ST)
       rec(M+"then plays from the start with sound",a["playing"] and a["src"] and a["k"]==0 and not a["badge"],a)
       slow["on"]=False
-      # C. audio suspended by the phone: pause + tap for sound, then resume with sound
+      # C. audio suspended while watching: the video keeps going with a Tap for sound pill; a tap brings the sound back
       await pg.evaluate("XA.ctx.resume=()=>Promise.resolve();XA.ctx.suspend()");await pg.wait_for_timeout(1500);t=await pg.evaluate(ST)
-      rec(M+"suspended audio pauses with Tap for sound",(not t["playing"]) and "Tap for sound" in t["badge"],t)
+      rec(M+"suspended audio keeps playing with a Tap for sound pill",t["playing"] and "Tap for sound" in t["badge"],t)
       await pg.evaluate("delete XA.ctx.resume");await tap(".vw-tap");await pg.wait_for_timeout(1500);u=await pg.evaluate(ST)
       rec(M+"tap brings back sound and play",u["playing"] and u["ctx"]=="running" and u["src"] and not u["badge"],u)
       # D. no robotic voice ever

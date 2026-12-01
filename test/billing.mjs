@@ -28,6 +28,9 @@ globalThis.fetch = async (url, opts = {}) => {
   if (p === "checkout/sessions") { ST.checkout = Object.fromEntries(body); return J({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1" }); }
   if (p === "billing_portal/sessions") return J({ url: "https://billing.stripe.com/p/1" });
   if (p === "subscriptions") return J({ data: Object.values(ST.subs) });
+  if (p === "invoices") { ST.invq = u.searchParams.get("customer"); return J({ data: [
+    { id: "in_2", number: "TD-0002", created: 1764547200, status: "paid", amount_paid: 1900, amount_due: 1900, currency: "usd", hosted_invoice_url: "https://invoice.stripe.com/i/2", invoice_pdf: "https://pay.stripe.com/invoice/2/pdf" },
+    { id: "in_d", number: null, created: 1764547300, status: "draft", amount_paid: 0, amount_due: 1900, currency: "usd" }] }); }
   if (p.startsWith("subscriptions/")) return J(ST.subs[p.split("/")[1]]);
   return J({ error: { message: "unknown " + p } }, 404);
 };
@@ -99,6 +102,21 @@ ok("after cancel: not paid, no licence", r.j.user.paid === false && !r.j.lic, r.
 // portal
 r = await call(billing, { action: "portal" }, acct);
 ok("customer portal URL", r.s === 200 && /billing\.stripe\.com/.test(r.j.url), r);
+
+// invoices
+r = await call(billing, { action: "invoices" }, acct);
+ok("invoices: member's paid invoices with view and PDF links, drafts hidden", r.s === 200 && ST.invq === "cus_1" && r.j.invoices.length === 1 && r.j.invoices[0].number === "TD-0002" && r.j.invoices[0].amount === 19 && r.j.invoices[0].currency === "USD" && /pdf/.test(r.j.invoices[0].pdf), r.j);
+r = await call(billing, { action: "invoices" });
+ok("invoices need sign-in", r.s === 401, r);
+
+// launch offer: the coupon replaces promotion codes at checkout and shows on the plan screen
+process.env.OFFER_COUPON = "launch50"; process.env.OFFER_LABEL = "50% off your first month"; process.env.OFFER_ENDS = "2999-12-31";
+r = await call(billing, { action: "checkout" }, acct);
+ok("offer coupon applied at checkout", r.s === 200 && ST.checkout["discounts[0][coupon]"] === "launch50" && !("allow_promotion_codes" in ST.checkout), ST.checkout);
+ok("offer shown in config", publicConfig().offer && publicConfig().offer.label === "50% off your first month");
+process.env.OFFER_ENDS = "2000-01-01";
+ok("expired offer is not shown", publicConfig().offer === null);
+delete process.env.OFFER_COUPON;
 
 // signature helper edge cases
 ok("signature: missing header false", verifyStripeSignature("{}", null, "s") === false);

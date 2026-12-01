@@ -204,6 +204,30 @@ Refunded, disputed or cancelled purchases stop working at the next token renewal
 - **Protected by the server:** live prices, charts, news, odds, the AI coach and sync. Without a valid token they return 401.
 - **Not protected:** the lesson text and animations ship inside `index.html`. The unlock screen and preview lock stop normal use, but someone technical could read the page source. If that matters, the next step is a Netlify Edge Function that serves `index.html` only to visitors with a valid token cookie.
 
+### Launch offer (optional)
+
+Create a coupon in **Stripe > Product catalogue > Coupons** (for example 50% off, duration "once"), then set `OFFER_COUPON` to its id, `OFFER_LABEL` to the text people see (for example `50% off your first month`) and optionally `OFFER_ENDS` (`2026-12-31`, Sydney date). The plan screen shows the offer and Checkout applies it. Remove `OFFER_COUPON` to end it.
+
+---
+
+## Telegram alerts when something breaks
+
+The site tells you on Telegram when a part of it stops working: a failed health check (prices, news, Stripe, Clerk sign-in, account storage), a Stripe webhook that couldn't be processed, a member's failed payment, or errors visitors hit (checkout, sign-in, script errors). The same problem is sent once every 30 minutes, not once per visitor.
+
+1. In Telegram, message **@BotFather**, send `/newbot`, and copy the **bot token**.
+2. Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
+3. Add environment variables and redeploy:
+
+| Variable | Example |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | `123456:ABC...` (secret) |
+| `TELEGRAM_CHAT_ID` | `123456789` |
+| `HEALTH_SECRET` | 24+ random characters (secret) |
+
+4. **Watch from outside the site.** If the whole site is down, or its SSL certificate breaks, the site can't report itself. Point an outside monitor at `https://YOUR-SITE/api/health?alert=1&key=HEALTH_SECRET` every 5 to 15 minutes: it sends the Telegram message for broken parts, and the monitor itself alerts you when the request fails (site down, SSL error). Free options: UptimeRobot or cron-job.org (both can message Telegram), or a Zapier "Schedule + Webhooks GET + Telegram" Zap.
+
+`/api/health` without `alert=1` is a status page anyone can open (it shows which parts work, never keys). `node test/alerts.mjs` tests the whole flow with Telegram simulated.
+
 ---
 
 ## Custom domain

@@ -253,7 +253,10 @@ Player=function(host,sc,opt={}){
   document.addEventListener("keydown",onKey);
   /* background: pause only if the page stays hidden for a second (the Claude app can flicker visibility), resume on return */
   let hidT=0,resumeOnShow=false;
-  const onVis=()=>{if(dead)return;if(document.visibilityState==="hidden"){clearTimeout(hidT);hidT=setTimeout(()=>{if(!dead&&document.visibilityState==="hidden"&&playing){resumeOnShow=true;pause();}},1000);}
+  /* v9: like YouTube, keep playing in a background tab while the narration is actually sounding;
+     pause only when the device has cut the sound (lock screen, call), and pick up again on return */
+  const audible=()=>{try{return !!(window.XA&&XA.ctx&&XA.ctx.state==="running"&&sc.__audio&&(typeof VOICE==="undefined"||VOICE.on!==false));}catch(e){return false;}};
+  const onVis=()=>{if(dead)return;if(document.visibilityState==="hidden"){clearTimeout(hidT);hidT=setTimeout(()=>{if(!dead&&document.visibilityState==="hidden"&&playing&&!audible()){resumeOnShow=true;pause();}},1000);}
     else{clearTimeout(hidT);if(resumeOnShow){resumeOnShow=false;resume();}dirty=true;kick();}};
   document.addEventListener("visibilitychange",onVis);
   const onVoice=()=>{icon();if(playing)resync();};document.addEventListener("vv-voice",onVoice);

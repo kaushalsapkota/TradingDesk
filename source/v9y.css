@@ -1,0 +1,23 @@
+<style>
+/* ---- v9 Y: YouTube-style controls over the picture (page view); full screen keeps v7v's rules ---- */
+.player.v9y:not(.v7fs):not(.pip){position:relative}
+:is(#mainPlayer,#stPlayer,html) .player.v9y:not(.v7fs):not(.pip) > .bar{position:absolute!important;left:0!important;right:0!important;bottom:var(--v9b,0px)!important;z-index:7!important;
+  margin:0!important;border:0!important;border-radius:0!important;padding-top:28px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.38) 45%,rgba(0,0,0,.72) 100%)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:opacity .28s ease,transform .28s ease;opacity:1;transform:none}
+:is(#mainPlayer,#stPlayer,html) .player.v9y:not(.v7fs):not(.pip).isplaying:not(.act) > .bar:not(:has(:focus-visible)):not(:hover){opacity:0!important;transform:translateY(10px);pointer-events:none!important}
+/* before the first play only the big Play button shows (like YouTube's start screen) */
+:is(#mainPlayer,#stPlayer,html) .player.v9y.v9pre:not(.v7fs) > .bar{opacity:0!important;pointer-events:none!important}
+.player.v9y .bigplay{z-index:9}
+.player.v9y:not(.v7fs).isplaying:not(.act) .screen,.player.v9y:not(.v7fs).isplaying:not(.act) .screen *{cursor:none}
+/* the round play/pause in the middle follows the same rule */
+.player.v9y:not(.v7fs).isplaying:not(.act) .pv-mid:not(.on){opacity:0}
+/* chapter list now sits under the video */
+.player.v9y > .chaps{margin:0;padding:10px 12px 12px;border-top:1px solid var(--line)}
+/* "Tap for sound" while the video keeps playing: a small pill top-left, like YouTube's unmute */
+.vw-badge.vw-pill{left:14px!important;top:14px!important;transform:none!important;animation:v9pill .35s ease both}
+.vw-badge.vw-pill .vw-tap{font-size:.82rem;padding:7px 12px}
+@keyframes v9pill{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){:is(#mainPlayer,#stPlayer,html) .player.v9y > .bar{transition:none}.vw-badge.vw-pill{animation:none}}
+</style>

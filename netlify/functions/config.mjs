@@ -1,6 +1,7 @@
 // GET /api/config — public, non-secret settings the page needs before it loads.
 import { env, envBool, envInt, json, licenseRequired, secret } from "../lib/common.mjs";
 import { storeAvailable } from "../lib/store.mjs";
+import { offerActive } from "./billing.mjs";
 import { clerkEnabled, clerkPublishableKey, clerkSecretKey, frontendApi } from "../lib/clerk.mjs";
 
 export function publicConfig() {
@@ -15,6 +16,7 @@ export function publicConfig() {
     // Clerk sign-in (public key only; the secret key stays on the server)
     clerk: clerkEnabled() ? { publishableKey: clerkPublishableKey(), frontendApi: frontendApi() } : null,
     trialDays: envInt("TRIAL_DAYS", 0),
+    offer: provider === "stripe" && offerActive() ? { label: env("OFFER_LABEL", "Launch offer"), ends: env("OFFER_ENDS", "") } : null,
     buyUrl: env("BUY_URL", ""),
     priceLabel: env("PRICE_LABEL", ""),
     supportEmail: env("SUPPORT_EMAIL", ""),

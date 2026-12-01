@@ -23,6 +23,32 @@
 
   const MARK = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="15" fill="#11151B" stroke="#C6A66A" stroke-opacity=".45" stroke-width="2"/><path d="M23 12v40" stroke="#EF6875" stroke-width="3" stroke-linecap="round"/><rect x="17" y="20" width="12" height="20" rx="2.5" fill="#EF6875"/><path d="M41 9v40" stroke="#C6A66A" stroke-width="3" stroke-linecap="round"/><rect x="35" y="15" width="12" height="24" rx="2.5" fill="#C6A66A"/></svg>`;
 
+  /* Laptop sign-in: the left half shows what the Desk is (an illustration, not market data) */
+  const SHOW_C = [[62, 70, 58, 66], [66, 74, 63, 64], [64, 68, 55, 57], [57, 61, 50, 59], [59, 71, 58, 70], [70, 78, 68, 76], [76, 80, 71, 72], [72, 84, 71, 83], [83, 92, 81, 90], [90, 94, 85, 87], [87, 98, 86, 97], [97, 104, 95, 102]];
+  const SHOW_SVG = (() => {
+    const W = 520, H = 220, lo = 48, hi = 106, y = (v) => H - 14 - ((v - lo) / (hi - lo)) * (H - 28), cw = W / SHOW_C.length;
+    return `<svg class="tdl-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Illustration: candles forming an uptrend">` +
+      [0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" class="g"/>`).join("") +
+      SHOW_C.map(([o, h, l, c], i) => {
+        const x = i * cw + cw / 2, up = c >= o, top = y(Math.max(o, c)), bot = y(Math.min(o, c));
+        return `<g class="${up ? "u" : "d"}" style="--i:${i}"><line x1="${x}" x2="${x}" y1="${y(h)}" y2="${y(l)}"/><rect x="${x - cw * 0.28}" y="${top}" width="${cw * 0.56}" height="${Math.max(2, bot - top)}" rx="2"/></g>`;
+      }).join("") +
+      `<path class="trend" d="M ${cw * 0.5} ${y(59)} L ${cw * 3.5} ${y(52)} L ${cw * 6.5} ${y(73)} L ${cw * 9.5} ${y(86)} L ${cw * 11.5} ${y(100)}"/></svg>`;
+  })();
+  const SHOWCASE = `<aside class="tdl-show" aria-hidden="true">
+      <div class="tdl-show-in">
+        <span class="tdl-eyebrow">Kaushal's Trading Desk</span>
+        <h2>Read the market <em>one candle</em> at a time.</h2>
+        <p>Narrated lessons, a practice trainer, an AI research team and live markets for NQ, ES and gold, in one calm place.</p>
+        <div class="tdl-frame">${SHOW_SVG}<span class="tdl-tag">Illustration</span></div>
+        <ul class="tdl-points">
+          <li><b>94</b><span>narrated lessons with captions and quizzes</span></li>
+          <li><b>11</b><span>modules, from first candle to the prop firm path</span></li>
+          <li><b>AI</b><span>research team on real market data</span></li>
+        </ul>
+      </div>
+    </aside>`;
+
   let mode = "unknown"; // full | preview | locked
   const cached = TDL.config;
   const tokenNow = !!TDL.licToken();
@@ -34,7 +60,7 @@
   function gateShell(inner) {
     let g = document.getElementById("tdl-gate");
     if (!g) { g = document.createElement("div"); g.id = "tdl-gate"; document.body.appendChild(g); }
-    g.innerHTML = `<div class="tdl-grid"></div>${inner}`;
+    g.innerHTML = `<div class="tdl-grid"></div><div class="tdl-split">${SHOWCASE}<div class="tdl-side">${inner}</div></div>`;
     return g;
   }
   function legalLinks(c) {
@@ -116,10 +142,18 @@
      Clerk's own form signs people in (email, Google, password reset, verification codes).
      We then trade the Clerk session token for this site's account + licence tokens at
      /api/account {action:"clerk"}, so Stripe, sync and the data endpoints work as before. */
-  const CLERK_LOOK = {
-    variables: { colorPrimary: "#C6A66A", colorText: "#F0EDE5", colorTextSecondary: "#A7AFBA", colorBackground: "#11151B", colorInputBackground: "#0B0E12", colorInputText: "#F0EDE5", colorNeutral: "#F0EDE5", colorDanger: "#EF6875", colorSuccess: "#36C995", borderRadius: "12px", fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
-    elements: { card: { boxShadow: "none", background: "transparent", border: "0", padding: "0" }, rootBox: { width: "100%" }, cardBox: { width: "100%", boxShadow: "none", border: "0", background: "transparent" }, headerTitle: { display: "none" }, headerSubtitle: { display: "none" }, logoBox: { display: "none" }, formButtonPrimary: { color: "#14110A", fontWeight: 700 }, footer: { background: "transparent" } },
+  const gateDark = () => { const t = html.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
+  const clerkLook = () => {
+    const d = gateDark();
+    return {
+      variables: d
+        ? { colorPrimary: "#C6A66A", colorText: "#F0EDE5", colorTextSecondary: "#A7AFBA", colorBackground: "#11151B", colorInputBackground: "#0B0E12", colorInputText: "#F0EDE5", colorNeutral: "#F0EDE5", colorDanger: "#EF6875", colorSuccess: "#36C995", colorTextOnPrimaryBackground: "#14110A", borderRadius: "12px", fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }
+        : { colorPrimary: "#9C7B3C", colorText: "#1D232B", colorTextSecondary: "#5E6672", colorBackground: "#FFFFFF", colorInputBackground: "#FFFFFF", colorInputText: "#1D232B", colorNeutral: "#1D232B", colorDanger: "#D24B59", colorSuccess: "#13945F", colorTextOnPrimaryBackground: "#FFFFFF", borderRadius: "12px", fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+      elements: { card: { boxShadow: "none", background: "transparent", border: "0", padding: "0" }, rootBox: { width: "100%" }, cardBox: { width: "100%", boxShadow: "none", border: "0", background: "transparent" }, headerTitle: { display: "none" }, headerSubtitle: { display: "none" }, logoBox: { display: "none" }, formButtonPrimary: { fontWeight: 700 }, footer: { background: "transparent" } },
+      layout: { socialButtonsPlacement: "top" },
+    };
   };
+
   let clerkP = null;
   function loadClerk(c) {
     if (clerkP) return clerkP;
@@ -133,7 +167,7 @@
       s.onload = () => (window.Clerk ? res(window.Clerk) : rej(new Error("The sign-in service didn't start.")));
       s.onerror = () => rej(new Error("Couldn't load the sign-in service. Check your connection and try again."));
       document.head.appendChild(s);
-    }).then(async (C) => { if (!C.loaded) await C.load({ appearance: CLERK_LOOK }); return C; });
+    }).then(async (C) => { if (!C.loaded) await C.load({ appearance: clerkLook() }); return C; });
     clerkP.catch(() => { clerkP = null; });
     return clerkP;
   }
@@ -162,12 +196,14 @@
         ${step === "plan" ? `
         <h1 id="tdl-h">One plan. <em>Everything</em> unlocked.</h1>
         <p class="tdl-lead">Signed in as <b>${esc(a && a.email)}</b>. Start your membership to open every lesson, the AI research team, live markets and sync.</p>
+        ${c.offer ? `<div class="tdl-offer" role="note"><span class="tdl-offer-tag">Offer</span><b>${esc(c.offer.label)}</b>${c.offer.ends ? `<small>until ${esc(new Date(c.offer.ends + "T12:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))}</small>` : ""}<i aria-hidden="true"></i></div>` : ""}
         <div class="tdl-plan"><div><b>${priceTxt(c)}</b><small>Cancel any time from your account. Billed securely by Stripe.</small></div></div>
-        <ul class="tdl-feats">
-          <li>94 narrated video lessons in syllabus order, with quizzes and flashcards</li>
-          <li>AI research team and AI coach on real market data</li>
-          <li>Market Intelligence, trainer, journal and phone and laptop sync</li>
-        </ul>
+        <div class="tdl-compare" role="table" aria-label="Free preview compared with membership">
+          <div role="row" class="h"><span role="columnheader"></span><span role="columnheader">Free</span><span role="columnheader">Member</span></div>
+          ${[["Narrated video lessons", (c.freePreview && c.freePreview.enabled ? esc(c.freePreview.lessons) : "0"), "All 94"],
+             ["Live prices, news and odds", "", "yes"], ["AI research team and coach", "", "yes"], ["Trainer, journal and sync", "", "yes"], ["Invoices and receipts", "", "yes"]]
+            .map(([k, f, m]) => `<div role="row"><span role="cell">${k}</span><span role="cell" class="${f ? "" : "no"}">${f || "–"}</span><span role="cell" class="yes">${m === "yes" ? "✓" : m}</span></div>`).join("")}
+        </div>
         ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
         <div class="tdl-row"><button class="tdl-btn gold block" id="tdl-sub" type="button">Subscribe${c.trialDays ? " · start free trial" : ""}</button></div>
         <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite"></p>
@@ -215,10 +251,10 @@
         slot.innerHTML = "";
         slot.removeAttribute("aria-busy");
         const back = location.origin + location.pathname;
-        const opts = { routing: "virtual", forceRedirectUrl: back, signUpForceRedirectUrl: back, signInForceRedirectUrl: back, appearance: CLERK_LOOK };
+        const opts = { routing: "virtual", forceRedirectUrl: back, signUpForceRedirectUrl: back, signInForceRedirectUrl: back, appearance: clerkLook() };
         if (step === "up") C.mountSignUp(slot, opts); else C.mountSignIn(slot, opts);
         const off = C.addListener(({ user }) => { if (user && document.body.contains(slot)) { try { off && off(); } catch (e) {} proceed(C); } });
-      }, (er) => { slot.removeAttribute("aria-busy"); slot.innerHTML = ""; say(er.message, "bad"); });
+      }, (er) => { slot.removeAttribute("aria-busy"); slot.innerHTML = ""; say(er.message, "bad"); TDL.report && TDL.report("signin", "Clerk sign-in did not load: " + er.message); });
     }
     const form = g.querySelector("#tdl-form");
     if (form) {
@@ -243,24 +279,38 @@
       catch (er) {
         if (er.code === "already_paid") { await acctMe(true).catch(() => {}); location.reload(); return; }
         if (er.status === 401) { await signOutAll(c); return showAccount(c, "Please sign in again.", "in"); }
-        say(er.message, "bad"); sub.disabled = false;
+        say(er.message, "bad"); sub.disabled = false; if (er.status >= 500 || !er.status) TDL.report && TDL.report("checkout", "Subscribe failed: " + er.message);
       }
     });
   }
   async function afterCheckout(c) {
-    const g = gateShell(`<main class="tdl-card" role="dialog" aria-modal="true"><div class="tdl-mark">${MARK(42)}<div><small>Membership</small><b>${esc(c.productName || "Trading Desk")}</b></div></div>
-      <h1>Setting up your <em>membership</em>…</h1><p class="tdl-lead" id="tdl-ac">Confirming your payment with Stripe. This takes a few seconds.</p></main>`);
+    const steps = ["Payment received by Stripe", "Confirming your membership", "Unlocking every lesson and live data"];
+    const g = gateShell(`<main class="tdl-card" role="dialog" aria-modal="true" aria-labelledby="tdl-h"><div class="tdl-mark">${MARK(42)}<div><small>Membership</small><b>${esc(c.productName || "Trading Desk")}</b></div></div>
+      <h1 id="tdl-h">Setting up your <em>membership</em></h1><p class="tdl-lead">This takes a few seconds. Please keep this page open.</p>
+      <ol class="tdl-steps" role="status" aria-live="polite">${steps.map((t, i) => `<li data-s="${i}"><i aria-hidden="true"></i><span>${t}</span></li>`).join("")}</ol></main>`);
     html.classList.add("tdl-gated"); html.classList.remove("tdl-boot");
+    const mark = (i, st) => { const li = g.querySelector(`[data-s="${i}"]`); if (li) li.dataset.st = st; };
+    mark(0, "done"); mark(1, "run");
     for (let i = 0; i < 14; i++) {
-      try { const j = await acctMe(true); if (j && j.lic) { try { history.replaceState(null, "", location.pathname + "#home"); } catch (e) {} location.reload(); return; } } catch (e) {}
+      try {
+        const j = await acctMe(true);
+        if (j && j.lic) {
+          mark(1, "done"); mark(2, "run");
+          await new Promise((r) => setTimeout(r, 700)); mark(2, "done");
+          await new Promise((r) => setTimeout(r, 600));
+          try { history.replaceState(null, "", location.pathname + "#home"); } catch (e) {}
+          location.reload(); return;
+        }
+      } catch (e) {}
       await new Promise((r) => setTimeout(r, 2500));
     }
+    mark(1, "err");
     showAccount(c, "We haven't received the payment confirmation yet. If you completed checkout, wait a minute and press Subscribe again; you won't be charged twice.", "plan");
   }
   TDL.account = { me: acctMe, token: () => (acctTok() || {}).acct || null,
     portal: async () => { const j = await acctApi("/api/billing", { action: "portal" }, acctTok().acct); location.href = j.url; },
     signOut: async () => { await signOutAll(TDL.config); location.reload(); },
-    profile: async () => { const C = await loadClerk(TDL.config); C.openUserProfile({ appearance: CLERK_LOOK }); } };
+    profile: async () => { const C = await loadClerk(TDL.config); C.openUserProfile({ appearance: clerkLook() }); } };
 
   async function activate(key) {
     const res = await fetch("/api/license", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key }) });
@@ -386,10 +436,29 @@
     if (!a) return `<p>You're using the free preview.</p><div class="tdl-row"><button class="tdl-btn gold" type="button" data-tdl-unlock>Sign in or subscribe</button></div>`;
     const u = a.user || {}, p = u.plan;
     const st = p ? ({ active: "Active", trialing: "Free trial", past_due: "Payment due", canceled: "Cancelled", unpaid: "Unpaid", incomplete: "Incomplete" }[p.status] || p.status) : "No plan yet";
-    const end = p && p.periodEnd ? new Date(p.periodEnd * 1000).toLocaleDateString() : "";
+    const end = p && p.periodEnd ? new Date(p.periodEnd * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Sydney" }) : "";
     return `<p>Signed in as <b>${esc(a.email)}</b></p>
       <p><span class="tdl-status ${u.paid ? "on" : "err"}"><i></i>${esc(st)}</span>${end ? ` ${p.cancelAtPeriodEnd ? "ends" : "renews"} ${esc(end)}` : ""}</p>
+      ${a.user && a.user.plan ? `<h3>Invoices</h3><div class="tdl-inv" id="tdl-inv"><p class="tdl-msg">Loading your invoices…</p></div>` : ""}
       <div class="tdl-row">${u.paid || (p && p.status !== "canceled") ? `<button class="tdl-btn gold" type="button" data-acct-portal>Manage subscription</button>` : `<button class="tdl-btn gold" type="button" data-tdl-unlock>Subscribe</button>`}${c.clerk ? `<button class="tdl-btn" type="button" data-acct-profile>Sign-in &amp; security</button>` : ""}<button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>`;
+  }
+  /* Stripe invoices in the account dialog: number, date, status, amount, and links to the invoice and its PDF */
+  async function loadInvoices(box) {
+    const a = acctTok();
+    if (!a) return;
+    try {
+      const j = await acctApi("/api/billing", { action: "invoices" }, a.acct);
+      const list = j.invoices || [];
+      if (!list.length) { box.innerHTML = `<p class="tdl-msg">No invoices yet. Your first one appears here after your first payment.</p>`; return; }
+      const st = { paid: "Paid", open: "Due", void: "Void", uncollectible: "Unpaid" };
+      box.innerHTML = `<div class="tdl-tw"><table><caption class="tdl-sr">Your invoices</caption><thead><tr><th>Invoice</th><th>Date</th><th>Status</th><th class="n">Amount</th><th><span class="tdl-sr">Links</span></th></tr></thead><tbody>${list.map((i) => `<tr>
+        <td class="mono">${esc(i.number || i.id.slice(-8))}</td><td>${esc(new Date(i.date * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Sydney" }))}</td>
+        <td><span class="tdl-chip ${i.status === "paid" ? "ok" : "due"}">${esc(st[i.status] || i.status)}</span></td>
+        <td class="n mono">${i.currency === "USD" ? "US$" : esc(i.currency) + " "}${Number(i.amount).toFixed(2)}</td>
+        <td class="lk">${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">View</a>` : ""}${i.pdf ? `<a href="${esc(i.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+    } catch (e) {
+      box.innerHTML = `<p class="tdl-msg bad">${esc(e.message || "Couldn't load invoices.")} You can also see them in Manage subscription.</p>`;
+    }
   }
   function openDialog() {
     const c = TDL.config || {};
@@ -421,6 +490,8 @@
       <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
     </div>`;
     document.body.appendChild(d);
+    const inv = d.querySelector("#tdl-inv");
+    if (inv) loadInvoices(inv);
     const msg = d.querySelector("#tdl-dmsg");
     const say = (t, cls) => { msg.className = "tdl-msg " + (cls || ""); msg.textContent = t; };
     const close = () => d.remove();

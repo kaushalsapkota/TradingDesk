@@ -1,8 +1,20 @@
 // POST /api/billing (Authorization: Bearer <acct token>)
 //   {action:"checkout"} -> {url}  Stripe Checkout for the monthly plan (STRIPE_PRICE_ID)
 //   {action:"portal"}   -> {url}  Stripe customer portal: change card, cancel, invoices
+//   {action:"invoices"} -> {invoices:[{id, number, date, status, amount, currency, url, pdf}]}  the member's Stripe invoices
+// Optional launch offer: OFFER_COUPON (a Stripe coupon id, e.g. 50% off the first month) is applied at checkout,
+// and OFFER_LABEL / OFFER_ENDS (YYYY-MM-DD) are shown on the plan screen.
 import { env, envInt, json, err, rateLimit, limited, readJson, verifyToken, bearer } from "../lib/common.mjs";
 import { getUser, updateUser, userKey, stripe, stripeKey, isPaid } from "../lib/users.mjs";
+
+// the launch offer runs until OFFER_ENDS (inclusive, Sydney date) when OFFER_COUPON is set
+export function offerActive() {
+  if (!env("OFFER_COUPON")) return false;
+  const ends = env("OFFER_ENDS");
+  if (!ends) return true;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Sydney" });
+  return today <= ends;
+}
 
 function origin(req) {
   const site = env("SITE_URL");
@@ -24,6 +36,15 @@ export default async (req) => {
   if (!u || u.id !== t.sub) return err(401, "not_signed_in", "Please sign in again.");
   const base = origin(req);
   try {
+    if (body.action === "invoices") {
+      if (!u.stripeCustomer) return json({ invoices: [] });
+      const list = await stripe("GET", "invoices", { customer: u.stripeCustomer, limit: 24 });
+      const invoices = (list.data || []).filter((i) => i.status !== "draft").map((i) => ({
+        id: i.id, number: i.number || "", date: i.created, status: i.status, amount: (i.status === "paid" ? i.amount_paid : i.amount_due) / 100,
+        currency: String(i.currency || "usd").toUpperCase(), url: i.hosted_invoice_url || "", pdf: i.invoice_pdf || "",
+      }));
+      return json({ invoices });
+    }
     // one Stripe customer per account, created on first checkout
     let customer = u.stripeCustomer;
     if (!customer) {
@@ -43,7 +64,7 @@ export default async (req) => {
         customer,
         client_reference_id: userKey(u.email),
         line_items: [{ price: env("STRIPE_PRICE_ID"), quantity: 1 }],
-        allow_promotion_codes: "true",
+        ...(offerActive() ? { discounts: [{ coupon: env("OFFER_COUPON") }] } : { allow_promotion_codes: "true" }),
         subscription_data: { metadata: { tdl_key: userKey(u.email) }, ...(trial > 0 ? { trial_period_days: trial } : {}) },
         success_url: base + "/?checkout=success#home",
         cancel_url: base + "/?checkout=cancelled",
