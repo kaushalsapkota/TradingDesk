@@ -4,7 +4,7 @@
 import { env, json, err, rateLimit, limited, requireAccess, accessSubject, readJson, fetchWithTimeout, readCapped, UA } from "../lib/common.mjs";
 import { parseFeed } from "../lib/rss-parse.mjs";
 
-const DEFAULT_HOSTS = ["news.google.com"];
+const DEFAULT_HOSTS = ["news.google.com", "www.federalreserve.gov", "www.rba.gov.au", "www.ecb.europa.eu"];
 const allowed = () => new Set([...DEFAULT_HOSTS, ...env("RSS_EXTRA_HOSTS").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)]);
 const cache = new Map(); // feed url -> {at, items}
 const TTL = 5 * 60_000;
