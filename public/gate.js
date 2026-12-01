@@ -1,0 +1,418 @@
+/*
+ * Licence gate, free preview, and the "Sync & licence" dialog.
+ * Loaded right after runtime-shim.js and before the Desk's own scripts.
+ *
+ * The gate is a front door, not a vault: the lesson content ships inside index.html, so a
+ * determined person can read it. What is really protected is everything that costs money or
+ * needs the server (live data, news, the AI coach, cloud sync): those endpoints check the
+ * signed licence token when REQUIRE_LICENSE=true.
+ */
+(function () {
+  "use strict";
+  const TDL = window.TDL;
+  if (!TDL) return;
+  const html = document.documentElement;
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  const getJ = (k) => { try { return JSON.parse(LS.get(k) || "null"); } catch (e) { return null; } };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const onReady = (fn) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn, { once: true }) : fn());
+
+  const MARK = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="15" fill="#11151B" stroke="#C6A66A" stroke-opacity=".45" stroke-width="2"/><path d="M23 12v40" stroke="#EF6875" stroke-width="3" stroke-linecap="round"/><rect x="17" y="20" width="12" height="20" rx="2.5" fill="#EF6875"/><path d="M41 9v40" stroke="#C6A66A" stroke-width="3" stroke-linecap="round"/><rect x="35" y="15" width="12" height="24" rx="2.5" fill="#C6A66A"/></svg>`;
+
+  let mode = "unknown"; // full | preview | locked
+  const cached = TDL.config;
+  const tokenNow = !!TDL.licToken();
+  const wantsPreview = LS.get("tdl_mode") === "preview";
+  // Decide synchronously whether to hide the page while we check, so it never flashes.
+  if (!cached || (cached.requireLicense && !tokenNow && !(wantsPreview && cached.freePreview && cached.freePreview.enabled))) html.classList.add("tdl-boot");
+  if (cached && cached.ai && !cached.ai.enabled) html.classList.add("tdl-noai");
+
+  function gateShell(inner) {
+    let g = document.getElementById("tdl-gate");
+    if (!g) { g = document.createElement("div"); g.id = "tdl-gate"; document.body.appendChild(g); }
+    g.innerHTML = `<div class="tdl-grid"></div>${inner}`;
+    return g;
+  }
+  function legalLinks(c) {
+    return `<a href="/legal/disclaimer.html">Disclaimer</a><a href="/legal/terms.html">Terms</a><a href="/legal/privacy.html">Privacy</a>${c && c.supportEmail ? `<a href="mailto:${esc(c.supportEmail)}">Support</a>` : ""}`;
+  }
+
+  function showUnlock(c, note) {
+    if (c.accounts) return showAccount(c, note);
+    mode = "locked";
+    html.classList.add("tdl-gated");
+    html.classList.remove("tdl-boot");
+    const fp = c.freePreview || {};
+    const g = gateShell(`
+      <main class="tdl-card" role="dialog" aria-modal="true" aria-labelledby="tdl-h">
+        <div class="tdl-mark">${MARK(42)}<div><small>Learn · Practise · Plan</small><b>${esc(c.productName || "Trading Desk")}</b></div></div>
+        <h1 id="tdl-h">Your trading desk, <em>unlocked</em>.</h1>
+        <p class="tdl-lead">Step-by-step lessons on candles, price action, risk and funded-account rules, with a practice trainer, a journal and live market data.</p>
+        <ul class="tdl-feats">
+          <li>Animated lessons and flashcards that remember what you've learned</li>
+          <li>Trainer, journal and risk tools that sync between phone and laptop</li>
+          <li>Live prices, news and an AI coach for questions as you go</li>
+        </ul>
+        ${c.misconfigured ? `<div class="tdl-warn">This site isn't fully set up yet. The owner needs to finish the licence settings.</div>` : ""}
+        ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
+        <form id="tdl-form" novalidate>
+          <label class="tdl-label" for="tdl-key">Licence key</label>
+          <input class="tdl-input" id="tdl-key" name="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" required>
+          <div class="tdl-row"><button class="tdl-btn gold block" id="tdl-go" type="submit">Unlock the Desk</button></div>
+          <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">Your key is in the receipt email from your purchase.</p>
+        </form>
+        ${c.buyUrl || fp.enabled ? `<div class="tdl-sep">New here?</div><div class="tdl-row">
+          ${c.buyUrl ? `<a class="tdl-btn" href="${esc(c.buyUrl)}" target="_blank" rel="noopener">Buy a licence${c.priceLabel ? " · " + esc(c.priceLabel) : ""}</a>` : ""}
+          ${fp.enabled ? `<button class="tdl-btn" id="tdl-preview" type="button">Try the free preview</button>` : ""}</div>` : ""}
+        <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
+      </main>`);
+    const form = g.querySelector("#tdl-form"), msg = g.querySelector("#tdl-msg"), btn = g.querySelector("#tdl-go"), inp = g.querySelector("#tdl-key");
+    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const key = inp.value.trim();
+      if (!key) { msg.className = "tdl-msg bad"; msg.textContent = "Paste your licence key first."; return; }
+      btn.disabled = true; btn.textContent = "Checking…"; msg.className = "tdl-msg"; msg.textContent = "Checking your key…";
+      try {
+        const r = await activate(key);
+        msg.className = "tdl-msg ok"; msg.textContent = "Unlocked. Opening the Desk…";
+        LS.del("tdl_mode");
+        setTimeout(() => location.reload(), 350);
+        return r;
+      } catch (er) {
+        msg.className = "tdl-msg bad"; msg.textContent = (er && er.message) || "That key didn't work.";
+        btn.disabled = false; btn.textContent = "Unlock the Desk";
+      }
+    });
+    const pv = g.querySelector("#tdl-preview");
+    if (pv) pv.addEventListener("click", () => { LS.set("tdl_mode", "preview"); location.reload(); });
+  }
+
+
+  /* ---------------- accounts + monthly subscription (LICENSE_PROVIDER=stripe) ---------------- */
+  const acctTok = () => { const a = getJ("tdl_acct"); return a && a.acct && a.acctExp * 1000 > Date.now() ? a : null; };
+  async function acctApi(path, body, tok) {
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", ...(tok ? { authorization: "Bearer " + tok } : {}) }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || !j) throw Object.assign(new Error((j && j.error && j.error.message) || "Something went wrong (" + res.status + ")."), { status: res.status, code: j && j.error && j.error.code });
+    return j;
+  }
+  function keepTokens(j) {
+    LS.set("tdl_acct", JSON.stringify({ acct: j.acct, acctExp: j.acctExp, email: j.user && j.user.email, user: j.user }));
+    if (j.lic) LS.set("tdl_lic", JSON.stringify({ token: j.lic, exp: j.licExp, acct: true }));
+    else LS.del("tdl_lic");
+  }
+  async function acctMe(recheck) {
+    const a = acctTok();
+    if (!a) return null;
+    try { const j = await acctApi("/api/account", { action: "me", recheck: !!recheck }, a.acct); keepTokens(j); return j; }
+    catch (e) { if (e.status === 401) { LS.del("tdl_acct"); LS.del("tdl_lic"); } throw e; }
+  }
+  const priceTxt = (c) => (c.priceLabel ? esc(c.priceLabel) : "Monthly plan") + (c.trialDays ? ` · ${esc(c.trialDays)}-day free trial` : "");
+  function showAccount(c, note, step) {
+    mode = "locked";
+    html.classList.add("tdl-gated");
+    html.classList.remove("tdl-boot");
+    const a = acctTok(), fp = c.freePreview || {};
+    const signed = !!a;
+    step = step || (signed ? "plan" : "in");
+    const g = gateShell(`
+      <main class="tdl-card" role="dialog" aria-modal="true" aria-labelledby="tdl-h">
+        <div class="tdl-mark">${MARK(42)}<div><small>Learn · Practise · Plan</small><b>${esc(c.productName || "Trading Desk")}</b></div></div>
+        ${step === "plan" ? `
+        <h1 id="tdl-h">One plan. <em>Everything</em> unlocked.</h1>
+        <p class="tdl-lead">Signed in as <b>${esc(a && a.email)}</b>. Start your membership to open every lesson, the AI research team, live markets and sync.</p>
+        <div class="tdl-plan"><div><b>${priceTxt(c)}</b><small>Cancel any time from your account. Billed securely by Stripe.</small></div></div>
+        <ul class="tdl-feats">
+          <li>94 narrated video lessons in syllabus order, with quizzes and flashcards</li>
+          <li>AI research team and AI coach on real market data</li>
+          <li>Market Intelligence, trainer, journal and phone and laptop sync</li>
+        </ul>
+        ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
+        <div class="tdl-row"><button class="tdl-btn gold block" id="tdl-sub" type="button">Subscribe${c.trialDays ? " · start free trial" : ""}</button></div>
+        <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite"></p>
+        <div class="tdl-row">${fp.enabled ? `<button class="tdl-btn" id="tdl-preview" type="button">Keep exploring the free preview</button>` : ""}<button class="tdl-linkbtn" id="tdl-out" type="button">Sign out</button></div>` : `
+        <h1 id="tdl-h">${step === "up" ? "Create your <em>account</em>." : "Welcome <em>back</em>."}</h1>
+        <p class="tdl-lead">Step-by-step trading lessons with natural narration, an AI research team, live markets, a trainer and a journal, on your phone and laptop.</p>
+        ${c.misconfigured ? `<div class="tdl-warn">This site isn't fully set up yet. The owner needs to finish the payment settings.</div>` : ""}
+        ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
+        <div class="tdl-tabs" role="tablist"><button type="button" role="tab" data-step="in" aria-selected="${step !== "up"}">Sign in</button><button type="button" role="tab" data-step="up" aria-selected="${step === "up"}">Create account</button></div>
+        <form id="tdl-form" novalidate>
+          ${step === "up" ? `<label class="tdl-label" for="tdl-name">Name</label><input class="tdl-input" id="tdl-name" autocomplete="name" maxlength="80">` : ""}
+          <label class="tdl-label" for="tdl-email">Email</label>
+          <input class="tdl-input" id="tdl-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
+          <label class="tdl-label" for="tdl-pw">Password</label>
+          <input class="tdl-input" id="tdl-pw" type="password" autocomplete="${step === "up" ? "new-password" : "current-password"}" minlength="8" required>
+          <div class="tdl-row"><button class="tdl-btn gold block" id="tdl-go" type="submit">${step === "up" ? "Create account" : "Sign in"}</button></div>
+          <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? "At least 8 characters. Then choose your plan: " + priceTxt(c) + "." : ""}</p>
+        </form>
+        ${fp.enabled ? `<div class="tdl-sep">Not ready yet?</div><div class="tdl-row"><button class="tdl-btn" id="tdl-preview" type="button">Try the free preview</button></div>` : ""}`}
+        <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
+      </main>`);
+    const msg = g.querySelector("#tdl-msg"), say = (t, cls) => { if (msg) { msg.className = "tdl-msg " + (cls || ""); msg.textContent = t; } };
+    g.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => showAccount(c, "", b.dataset.step)));
+    const pv = g.querySelector("#tdl-preview");
+    if (pv) pv.addEventListener("click", () => { LS.set("tdl_mode", "preview"); location.reload(); });
+    const out = g.querySelector("#tdl-out");
+    if (out) out.addEventListener("click", () => { LS.del("tdl_acct"); LS.del("tdl_lic"); showAccount(c, "", "in"); });
+    const form = g.querySelector("#tdl-form");
+    if (form) {
+      setTimeout(() => { try { g.querySelector(step === "up" ? "#tdl-name" : "#tdl-email").focus({ preventScroll: true }); } catch (e) {} }, 60);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = g.querySelector("#tdl-go"), email = g.querySelector("#tdl-email").value.trim(), password = g.querySelector("#tdl-pw").value;
+        if (!email || !password) return say("Enter your email and password.", "bad");
+        btn.disabled = true; say(step === "up" ? "Creating your account…" : "Signing in…");
+        try {
+          const j = await acctApi("/api/account", { action: step === "up" ? "signup" : "login", email, password, name: step === "up" ? g.querySelector("#tdl-name").value : undefined });
+          keepTokens(j);
+          if (j.lic) { say("Welcome back. Opening the Desk…", "ok"); LS.del("tdl_mode"); setTimeout(() => location.reload(), 300); return; }
+          showAccount(c, "", "plan");
+        } catch (er) { say(er.message, "bad"); btn.disabled = false; }
+      });
+    }
+    const sub = g.querySelector("#tdl-sub");
+    if (sub) sub.addEventListener("click", async () => {
+      sub.disabled = true; say("Opening secure checkout…");
+      try { const j = await acctApi("/api/billing", { action: "checkout" }, acctTok() && acctTok().acct); location.href = j.url; }
+      catch (er) {
+        if (er.code === "already_paid") { await acctMe(true).catch(() => {}); location.reload(); return; }
+        if (er.status === 401) { LS.del("tdl_acct"); return showAccount(c, "Please sign in again.", "in"); }
+        say(er.message, "bad"); sub.disabled = false;
+      }
+    });
+  }
+  async function afterCheckout(c) {
+    const g = gateShell(`<main class="tdl-card" role="dialog" aria-modal="true"><div class="tdl-mark">${MARK(42)}<div><small>Membership</small><b>${esc(c.productName || "Trading Desk")}</b></div></div>
+      <h1>Setting up your <em>membership</em>…</h1><p class="tdl-lead" id="tdl-ac">Confirming your payment with Stripe. This takes a few seconds.</p></main>`);
+    html.classList.add("tdl-gated"); html.classList.remove("tdl-boot");
+    for (let i = 0; i < 14; i++) {
+      try { const j = await acctMe(true); if (j && j.lic) { try { history.replaceState(null, "", location.pathname + "#home"); } catch (e) {} location.reload(); return; } } catch (e) {}
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+    showAccount(c, "We haven't received the payment confirmation yet. If you completed checkout, wait a minute and press Subscribe again; you won't be charged twice.", "plan");
+  }
+  TDL.account = { me: acctMe, token: () => (acctTok() || {}).acct || null,
+    portal: async () => { const j = await acctApi("/api/billing", { action: "portal" }, acctTok().acct); location.href = j.url; },
+    signOut: () => { LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); location.reload(); } };
+
+  async function activate(key) {
+    const res = await fetch("/api/license", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key }) });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || !j || !j.token) throw Object.assign(new Error((j && j.error && j.error.message) || "Couldn't check the key (" + res.status + ")."), { invalid: !!(j && j.valid === false) });
+    LS.set("tdl_lic", JSON.stringify({ token: j.token, exp: j.exp, key }));
+    return j;
+  }
+  // Quietly renew the token in the background when it's close to expiry (also catches refunds).
+  async function renewSoon() {
+    const t = getJ("tdl_lic");
+    if (t && t.acct) { if (t.exp * 1000 - Date.now() < 86400e3) { try { const j = await acctMe(false); if (j && !j.lic) location.reload(); } catch (e) { if (e && e.status === 401) location.reload(); } } return; }
+    if (!t || !t.key || !t.exp) return;
+    if (t.exp * 1000 - Date.now() > 3 * 86400e3) return;
+    try { await activate(t.key); } catch (e) {
+      if (e && e.invalid) { LS.del("tdl_lic"); location.reload(); } // refunded, disabled or expired; network errors keep the current token
+    }
+  }
+
+  /* ---------------- free preview ---------------- */
+  function previewAllowed(c) {
+    const fp = c.freePreview || {};
+    const pages = new Set(fp.pages || []);
+    const h = (location.hash || "#home").slice(1);
+    let page = h, sub = "";
+    for (const [p, pg] of [["c-", "candles"], ["p-", "pa"], ["s-", "strategies"], ["w-", "watch"]]) if (h.startsWith(p)) { page = pg; sub = h.slice(p.length); }
+    if (!h) page = "home";
+    if (!pages.has(page)) return false;
+    if (page === "watch") {
+      let L = [];
+      try { L = typeof LESSONS !== "undefined" ? LESSONS : []; } catch (e) {}
+      const allowed = L.slice(0, fp.lessons || 0).map((l) => l.id);
+      if (!sub) return true;
+      return allowed.includes(sub) || allowed.includes("w-" + sub);
+    }
+    return true;
+  }
+  function lockCardHTML(c) {
+    return `<div class="tdl-lockcard"><span class="tdl-status"><i></i>Full version</span>
+      <h2>This part of the Desk comes with a licence</h2>
+      <p>The free preview includes the learning path, the first ${esc((c.freePreview || {}).lessons || 0)} video lessons, candlesticks and flashcards. Unlock everything else, including the trainer, journal, live markets and the AI coach, with a licence key.</p>
+      <div class="tdl-row">${c.buyUrl ? `<a class="tdl-btn gold" href="${esc(c.buyUrl)}" target="_blank" rel="noopener">Buy a licence${c.priceLabel ? " · " + esc(c.priceLabel) : ""}</a>` : ""}<button class="tdl-btn" type="button" data-tdl-unlock>I have a key</button></div></div>`;
+  }
+  function startPreview(c) {
+    mode = "preview";
+    html.classList.remove("tdl-boot", "tdl-gated");
+    const app = document.getElementById("app");
+    const apply = () => {
+      const ok = previewAllowed(c);
+      html.classList.toggle("tdl-locked", !ok);
+      if (app) {
+        const card = app.querySelector(":scope > .tdl-lockcard");
+        if (!ok && !card) app.insertAdjacentHTML("afterbegin", lockCardHTML(c));
+        if (ok && card) card.remove();
+      }
+      markNav(c);
+    };
+    if (app) new MutationObserver(() => { if (!app.querySelector(":scope > .tdl-lockcard") && !previewAllowed(c)) apply(); }).observe(app, { childList: true });
+    const nav = document.getElementById("nav");
+    if (nav) new MutationObserver(() => markNav(c)).observe(nav, { childList: true });
+    window.addEventListener("hashchange", () => setTimeout(apply, 0));
+    apply();
+    const b = document.createElement("div");
+    b.id = "tdl-banner";
+    b.innerHTML = `<span>Free preview</span><button class="tdl-btn gold" type="button" data-tdl-unlock>Unlock the full Desk</button>`;
+    document.body.appendChild(b);
+  }
+  function markNav(c) {
+    const pages = new Set((c.freePreview || {}).pages || []);
+    document.querySelectorAll("#nav a.nav[data-k]").forEach((a) => {
+      const lock = !pages.has(a.dataset.k);
+      if (lock && !a.hasAttribute("data-tdl-lock")) a.setAttribute("data-tdl-lock", "");
+      if (!lock && a.hasAttribute("data-tdl-lock")) a.removeAttribute("data-tdl-lock");
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-tdl-unlock]");
+    if (t && TDL.config) { e.preventDefault(); showUnlock(TDL.config); }
+  });
+
+  /* ---------------- sync status + dialog ---------------- */
+  function syncLabel() {
+    const s = TDL.sync.state();
+    if (!s.signedIn) return "Saved on this device · Sync devices";
+    if (s.status === "error") return "Sync paused · tap to retry";
+    if (s.status === "syncing") return "Syncing…";
+    return "Synced across your devices";
+  }
+  function paintSync() {
+    const el = document.getElementById("syncState");
+    if (el && el.textContent !== syncLabel()) el.textContent = syncLabel();
+    const d = document.getElementById("devSync");
+    if (d && d.textContent !== syncLabel()) d.textContent = syncLabel();
+  }
+  function wireSyncLabel() {
+    const el = document.getElementById("syncState");
+    if (el) {
+      el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.title = "Sync & licence";
+      new MutationObserver(paintSync).observe(el, { childList: true, characterData: true, subtree: true });
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDialog(); } });
+      const foot = el.parentElement;
+      if (foot && !foot.querySelector(".tdl-syncbtn")) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tdl-syncbtn"; b.textContent = "Sync & licence";
+        b.addEventListener("click", openDialog);
+        foot.appendChild(b);
+      }
+    }
+    document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#syncState,#devSync")) openDialog(); });
+    TDL.sync.subscribe(paintSync);
+    paintSync();
+    const app = document.getElementById("app");
+    if (app) new MutationObserver(() => { const d = document.getElementById("devSync"); if (d && d.textContent !== syncLabel()) d.textContent = syncLabel(); }).observe(app, { childList: true, subtree: true });
+  }
+  function suggestPassphrase() {
+    const W = "amber,anchor,apple,arrow,bamboo,banner,basin,beacon,birch,bison,breeze,bridge,cactus,candle,canyon,cedar,cherry,cinder,clover,comet,copper,coral,cotton,crane,crystal,delta,desert,ember,falcon,fern,fjord,forest,galaxy,garnet,glacier,granite,harbor,hazel,heron,island,ivory,jasmine,jungle,kettle,lagoon,lantern,lemon,lilac,linen,lotus,maple,marble,meadow,mesa,meteor,mint,monsoon,nectar,nimbus,oasis,ocean,olive,onyx,orchid,otter,pebble,pepper,pine,planet,plume,prairie,quartz,quill,raven,reef,ridge,river,saffron,sage,sierra,silver,slate,sparrow,spruce,summit,tango,thistle,thunder,timber,topaz,tulip,tundra,velvet,violet,walnut,willow,winter,zephyr".split(",");
+    const a = new Uint32Array(5);
+    crypto.getRandomValues(a);
+    return Array.from(a, (n) => W[n % W.length]).join("-") + "-" + (a[0] % 90 + 10);
+  }
+  function acctSection(c) {
+    const a = acctTok();
+    if (!a) return `<p>You're using the free preview.</p><div class="tdl-row"><button class="tdl-btn gold" type="button" data-tdl-unlock>Sign in or subscribe</button></div>`;
+    const u = a.user || {}, p = u.plan;
+    const st = p ? ({ active: "Active", trialing: "Free trial", past_due: "Payment due", canceled: "Cancelled", unpaid: "Unpaid", incomplete: "Incomplete" }[p.status] || p.status) : "No plan yet";
+    const end = p && p.periodEnd ? new Date(p.periodEnd * 1000).toLocaleDateString() : "";
+    return `<p>Signed in as <b>${esc(a.email)}</b></p>
+      <p><span class="tdl-status ${u.paid ? "on" : "err"}"><i></i>${esc(st)}</span>${end ? ` ${p.cancelAtPeriodEnd ? "ends" : "renews"} ${esc(end)}` : ""}</p>
+      <div class="tdl-row">${u.paid || (p && p.status !== "canceled") ? `<button class="tdl-btn gold" type="button" data-acct-portal>Manage subscription</button>` : `<button class="tdl-btn gold" type="button" data-tdl-unlock>Subscribe</button>`}<button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>`;
+  }
+  function openDialog() {
+    const c = TDL.config || {};
+    let d = document.getElementById("tdl-dialog");
+    if (d) d.remove();
+    d = document.createElement("div");
+    d.id = "tdl-dialog";
+    const s = TDL.sync.state();
+    const lic = getJ("tdl_lic");
+    const syncOn = c.sync && c.sync.enabled;
+    const when = s.lastAt ? new Date(s.lastAt).toLocaleString() : "not yet";
+    d.innerHTML = `<div class="tdl-card" role="dialog" aria-modal="true" aria-labelledby="tdl-dh">
+      <button class="tdl-x" type="button" aria-label="Close" data-x>&times;</button>
+      <div class="tdl-mark">${MARK(34)}<div><small>Your account</small><b id="tdl-dh">Sync & licence</b></div></div>
+      <h3>Sync between devices</h3>
+      ${!syncOn ? `<p>Cloud sync isn't switched on for this site, so progress is saved on this device only.</p>` : s.signedIn ? `
+        <p><span class="tdl-status ${s.status === "error" ? "err" : "on"}"><i></i>${s.status === "error" ? "Sync paused" : "Sync on"}</span></p>
+        <p>Last synced: ${esc(when)}${s.error ? ` · ${esc(s.error)}` : ""}</p>
+        <p>To add another device, open the Desk there and enter the same sync passphrase.</p>
+        <div class="tdl-row"><button class="tdl-btn gold" type="button" data-sync-now>Sync now</button><button class="tdl-btn" type="button" data-sync-out>Stop syncing on this device</button></div>` : `
+        <p>Pick a private sync passphrase and enter the same one on your phone and laptop. Lessons, flashcards, journal and notes then stay in step. No email needed. Keep it secret: anyone with the passphrase can open your synced data.</p>
+        <label class="tdl-label" for="tdl-pass">Sync passphrase (12+ characters)</label>
+        <input class="tdl-input" id="tdl-pass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. four random words">
+        <p style="margin-top:8px"><button class="tdl-linkbtn" type="button" data-suggest>Suggest a strong passphrase</button></p>
+        <div class="tdl-row"><button class="tdl-btn gold" type="button" data-sync-in>Turn on sync</button></div>`}
+      <p class="tdl-msg" id="tdl-dmsg" role="status" aria-live="polite"></p>
+      <h3>${c.accounts ? "Membership" : "Licence"}</h3>
+      ${c.accounts ? acctSection(c) : !c.requireLicense ? `<p>No licence is needed on this site.</p>` : lic && TDL.licToken() ? `<p><span class="tdl-status on"><i></i>Active on this device</span></p><p>Checked until ${esc(new Date(lic.exp * 1000).toLocaleDateString())}; it renews automatically while the licence is valid.</p><div class="tdl-row"><button class="tdl-btn" type="button" data-lic-out>Remove licence from this device</button></div>` : `<p>You're using the free preview.</p><div class="tdl-row"><button class="tdl-btn gold" type="button" data-tdl-unlock>Enter a licence key</button></div>`}
+      <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
+    </div>`;
+    document.body.appendChild(d);
+    const msg = d.querySelector("#tdl-dmsg");
+    const say = (t, cls) => { msg.className = "tdl-msg " + (cls || ""); msg.textContent = t; };
+    const close = () => d.remove();
+    d.addEventListener("click", async (e) => {
+      const t = e.target;
+      if (t === d || t.closest("[data-x]")) return close();
+      if (t.closest("[data-tdl-unlock]")) return close();
+      if (t.closest("[data-suggest]")) { d.querySelector("#tdl-pass").value = suggestPassphrase(); say("Write this down somewhere safe, then press Turn on sync."); return; }
+      if (t.closest("[data-sync-in]")) {
+        const p = d.querySelector("#tdl-pass").value;
+        if (p.trim().length < 12) return say("Use at least 12 characters, ideally four or more random words.", "bad");
+        t.disabled = true; say("Connecting…");
+        try {
+          const r = await TDL.sync.signIn(p);
+          say(r.created ? "Sync is on. This is a new sync space; enter the same passphrase on your other devices." : "Sync is on. Found your synced progress; reloading…", "ok");
+          setTimeout(() => location.reload(), r.created ? 1600 : 700);
+        } catch (er) { say(er.message || "Couldn't turn on sync.", "bad"); t.disabled = false; }
+        return;
+      }
+      if (t.closest("[data-sync-now]")) { say("Syncing…"); await TDL.sync.now(); const st = TDL.sync.state(); say(st.status === "error" ? st.error || "Sync failed." : "Up to date.", st.status === "error" ? "bad" : "ok"); return; }
+      if (t.closest("[data-sync-out]")) { await TDL.sync.signOut(); say("Sync is off on this device. Your progress stays here."); setTimeout(() => location.reload(), 700); return; }
+      if (t.closest("[data-acct-portal]")) { say("Opening the billing portal…"); try { await TDL.account.portal(); } catch (er) { say(er.message || "Couldn't open billing.", "bad"); } return; }
+      if (t.closest("[data-acct-out]")) { TDL.account.signOut(); return; }
+      if (t.closest("[data-lic-out]")) { LS.del("tdl_lic"); LS.del("tdl_mode"); location.reload(); }
+    });
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
+  }
+  TDL.openAccount = openDialog;
+
+  /* ---------------- boot ---------------- */
+  onReady(() => {
+    wireSyncLabel();
+    TDL.getConfig().then((c) => {
+      if (!c) { html.classList.remove("tdl-boot"); mode = "full"; return; } // static hosting without the API: just run
+      html.classList.toggle("tdl-noai", !(c.ai && c.ai.enabled));
+      if (!c.requireLicense) { mode = "full"; html.classList.remove("tdl-boot"); return; }
+      if (c.accounts && /[?&]checkout=success\b/.test(location.search) && acctTok()) return afterCheckout(c);
+      if (c.accounts && !TDL.licToken() && acctTok()) {
+        acctMe(false).then((j) => { if (j && j.lic) location.reload(); else if (LS.get("tdl_mode") === "preview" && c.freePreview && c.freePreview.enabled) startPreview(c); else showAccount(c, /[?&]checkout=cancelled\b/.test(location.search) ? "Checkout was cancelled. Nothing was charged." : "", "plan"); },
+          () => showAccount(c, "", acctTok() ? "plan" : "in"));
+        return;
+      }
+      if (TDL.licToken()) { mode = "full"; html.classList.remove("tdl-boot"); renewSoon(); return; }
+      if (LS.get("tdl_mode") === "preview" && c.freePreview && c.freePreview.enabled) return startPreview(c);
+      const old = getJ("tdl_lic");
+      if (old && old.key) {
+        // token expired: try a silent renewal before asking
+        activate(old.key).then(() => location.reload(), (e) => { if (e && e.invalid) LS.del("tdl_lic"); showUnlock(c, "Your licence needs checking again. Enter your key to continue."); });
+        return;
+      }
+      showUnlock(c);
+    });
+  });
+  if ("serviceWorker" in navigator && window.isSecureContext && !/[?&]nosw\b/.test(location.search)) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  }
+})();

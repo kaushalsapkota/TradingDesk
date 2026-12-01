@@ -1,0 +1,10 @@
+node_modules/
+.env
+.netlify/
+dist/
+test/shots/
+.dev-store/
+source/desk.html
+source/Kaushals-Trading-Desk.html
+source/audio/
+__pycache__/

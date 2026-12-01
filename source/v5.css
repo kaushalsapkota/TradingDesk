@@ -1,0 +1,135 @@
+<style>
+/* =====================================================================
+   v5: phone fixes, device detection, layout studio, real examples, new topics
+   ===================================================================== */
+/* --- iPhone: stop Safari zooming into form fields (it zooms anything under 16px) --- */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+/* long pills (learning path links) wrap instead of pushing the page sideways */
+.row .pill,.phase .pill{white-space:normal;max-width:100%;text-align:left;overflow-wrap:anywhere;line-height:1.35}
+html.noscroll,html.noscroll body{overflow:hidden}
+
+/* --- device badge --- */
+.devb{display:inline-flex;align-items:center;gap:6px;font:600 .66rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--sunk);white-space:nowrap}
+.devb svg{flex:none}
+.devb i{width:7px;height:7px;border-radius:50%;background:var(--faint)}.devb i.on{background:var(--up)}
+.sidefoot .devb{justify-self:start}
+.topbar .devb{margin-left:auto}.topbar .devb + .clk{margin-left:8px}
+@media(max-width:420px){.topbar .clk{display:none}}
+.devcard .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.88rem}.devcard .kv span{color:var(--muted)}
+.devcard .ok{color:var(--up)}.devcard .no{color:var(--gold)}
+
+/* --- phone bottom tab bar --- */
+.tabbar{display:none}
+@media(max-width:960px){
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);
+    padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar a{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:10px;text-decoration:none;color:var(--muted);font:600 .64rem var(--f-body)}
+  .tabbar a[aria-current="page"]{color:var(--gold)}
+  .tabbar a svg{width:21px;height:21px}
+  .page{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* --- video player: title card no longer sits under the play button --- */
+.player .tcard{place-content:start;justify-items:start;text-align:left;padding:clamp(14px,3vw,28px) clamp(16px,3.4vw,32px);background:linear-gradient(180deg,rgba(5,7,10,.92),rgba(5,7,10,.55) 55%,rgba(5,7,10,.2))}
+.player .tcard b{max-width:22ch}
+/* phones and narrow windows: controls sit under the picture instead of on top of it */
+@media(max-width:700px){
+  .player .bar{position:static!important;opacity:1!important;pointer-events:auto!important;background:var(--panel)!important;padding:10px 12px 12px!important;border-top:1px solid var(--line)!important}
+  .player .bar .time{color:var(--muted)!important}.player .bar .chap{color:var(--ink)!important}
+  .player .bar .pbtn{background:var(--raised)!important;border-color:var(--line2)!important;color:var(--ink)!important;min-width:40px;height:40px}
+  .player .bar .pbtn.main{background:var(--gold)!important;color:var(--gold-ink)!important}
+  .player .bar .row{flex-wrap:nowrap}.player .bar .chap{min-width:0}
+  .player .subs,.player:not(.isplaying) .subs,.player.act .subs{bottom:8px!important;font-size:.78rem!important;max-width:94%!important;padding:3px 8px 4px}
+  .player .bigplay{width:58px;height:58px}
+  .player .tcard b{font-size:1.15rem}.player .tcard span{font-size:.56rem}.player .tcard i{font-size:.7rem}
+  .player.isplaying:not(.act) .chip{opacity:0}
+  .player .chip span{font-size:.54rem;padding:2px 6px}
+  .cine .player canvas{height:max(230px,62vw)!important;min-height:0}
+}
+/* "full screen" for iPhone, where Safari can't full-screen a page element */
+.player.pfull{position:fixed!important;inset:0;z-index:300;border-radius:0;border:0;display:flex!important;flex-direction:column;background:#000;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.player.pfull .screen{flex:1;min-height:0;display:flex}
+.player.pfull canvas{height:100%!important;flex:1;min-height:0}
+.player.pfull .bar{position:static!important;opacity:1!important;pointer-events:auto!important}
+@media (orientation:portrait){.player.pfull .screen::before{content:"Turn your phone sideways for a bigger chart";position:absolute;top:42%;left:50%;transform:translateX(-50%);font:600 .7rem var(--f-body);color:#9aa3b2;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px;z-index:6;white-space:nowrap}}
+
+/* --- picture-in-picture mini player --- */
+.player.pip{position:fixed!important;z-index:70;width:min(360px,46vw);right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));box-shadow:0 18px 50px rgba(0,0,0,.55);border-radius:12px}
+.player.pip canvas{height:calc(min(360px,46vw)*.5625)!important;min-height:0!important}
+.player.pip .bar,.player.pip .subs,.player.pip .chip,.player.pip .tcard{display:none!important}
+.player .pipx{display:none}
+.player.pip .pipx{display:grid;position:absolute;top:6px;right:6px;z-index:8;width:30px;height:30px;place-items:center;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:16px}
+.player.pip .pipback{display:block;position:absolute;left:6px;top:6px;z-index:8;border:0;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font:600 .66rem var(--f-body);padding:5px 10px;cursor:pointer}
+.player .pipback{display:none}
+@media(max-width:960px){.player.pip{width:min(260px,62vw);bottom:calc(74px + env(safe-area-inset-bottom,0px))}.player.pip canvas{height:calc(min(260px,62vw)*.5625)!important}}
+
+/* --- layout studio (views under the lesson player) --- */
+.vbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.vbar::-webkit-scrollbar{display:none}
+.vbar button{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 13px;font:600 .8rem var(--f-body);cursor:pointer}
+.vbar button svg{opacity:.85}
+.vbar button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.vbar .sp{flex:1}
+.studio{display:grid;gap:12px}
+.studio[hidden]{display:none}
+.st-box{background:#06080c;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.st-box canvas{display:block;width:100%;height:clamp(240px,40vw,460px)}
+.st-tag{position:absolute;left:10px;top:9px;font:700 .62rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:6px;z-index:2}
+.st-tag.up{background:rgba(54,201,149,.18);color:#5fe0b0}.st-tag.down{background:rgba(239,104,117,.18);color:#ff8f99}.st-tag.gold{background:rgba(226,176,74,.18);color:#e2b04a}
+.st-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.st-split{grid-template-columns:1fr}.st-box canvas{height:max(220px,58vw)}}
+.st-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st-ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--gold);padding:0;background:none;border:0}
+.st-cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.st-cap .card{padding:14px 16px}
+.ba{position:relative}
+.ba .after{position:absolute;inset:0}
+.ba .after canvas{height:100%}
+.ba .handle{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #e2b04a;z-index:3;pointer-events:none}
+.ba .handle::after{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231a1306' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 6l-4 4 4 4M13 6l4 4-4 4'/%3E%3C/svg%3E")!important;background-size:18px!important;background-repeat:no-repeat!important;background-position:center!important;position:absolute;top:50%;left:-17px;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#e2b04a;color:#1a1306;display:grid;place-items:center;font:700 14px var(--f-body)}
+.ba .grab{position:absolute;inset:0;z-index:4;cursor:ew-resize;touch-action:pan-y}
+.cn{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.cn{grid-template-columns:1fr}}
+.cn-notes{display:grid;gap:6px;max-height:min(70vh,560px);overflow:auto;padding-right:2px}
+@media(max-width:900px){.cn-notes{max-height:none}}
+.cn-notes button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;color:var(--muted);cursor:pointer;font:inherit}
+.cn-notes button b{font:600 .7rem var(--f-mono);color:var(--faint);padding-top:2px}
+.cn-notes button span{font-size:.88rem;line-height:1.45}
+.cn-notes button span em{display:block;font:700 .66rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-style:normal;margin-bottom:2px}
+.cn-notes button.now{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.cn-notes button.done{color:var(--ink)}
+.cn .player canvas{height:clamp(220px,32vw,430px)!important;min-height:0!important}
+.rp-read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.rp-read .kpi .v{font-size:1.02rem;white-space:normal}
+
+/* --- real chart examples --- */
+.rx{display:grid;gap:12px}
+.rx-chart{height:clamp(260px,38vw,420px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.rx .kpi .v{white-space:normal;font-size:1.05rem;overflow:visible}
+.rx-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .8rem var(--f-mono)}
+.rx-legend span{display:inline-flex;align-items:center;gap:6px}.rx-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.rx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.rx-card{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:var(--ink)}
+.rx-card:hover{border-color:var(--gold)}
+.rx-card .mini{height:120px;border-radius:10px;background:var(--sunk);overflow:hidden}
+.rx-card .mini svg{width:100%;height:100%;display:block}
+.rx-res{font:700 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+
+/* --- new topics --- */
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.tp-card{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:var(--ink);align-content:start}
+.tp-card:hover{border-color:var(--gold);transform:translateY(-1px)}
+.tp-card .fig{background:var(--sunk);border-radius:10px;height:110px;display:grid;place-items:center;overflow:hidden}
+.tp-card .fig svg{width:100%;height:100%}
+.tp-fig{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;place-items:center}
+.tp-fig svg{width:100%;max-width:720px;height:auto}
+.tp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.tp-cols ul{display:grid;gap:7px;margin:0;padding-left:1.1em}
+.tp-src a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:.88rem;background:var(--panel)}
+.tp-src a span{font:500 .72rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.tp-src{display:grid;gap:6px}
+.tp-calc .form{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.tp-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>

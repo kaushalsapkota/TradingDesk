@@ -1,0 +1,56 @@
+// GET /api/fetch?url=<https URL> — server-side JSON GET for allowlisted market data hosts.
+// Replaces the Zapier "Webhooks GET" call the page used inside Claude.
+// Returns {"results":[<upstream JSON>]} (the envelope the page already parses).
+import { env, json, err, rateLimit, limited, requireAccess, accessSubject, licenseRequired, fetchWithTimeout, readCapped, UA } from "../lib/common.mjs";
+
+const DEFAULT_HOSTS = ["query1.finance.yahoo.com", "query2.finance.yahoo.com", "gamma-api.polymarket.com", "api.nasdaq.com", "publicreporting.cftc.gov", "www.okx.com"];
+// Some hosts refuse bare server requests; send what a browser on their own site would.
+const HOST_HEADERS = {
+  "api.nasdaq.com": { accept: "application/json, text/plain, */*", "accept-language": "en-US,en;q=0.9", origin: "https://www.nasdaq.com", referer: "https://www.nasdaq.com/" },
+};
+const allowed = () => new Set([...DEFAULT_HOSTS, ...env("FETCH_EXTRA_HOSTS").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)]);
+const cache = new Map(); // url -> {at, status, body}
+const TTL = +env("FETCH_CACHE_SECONDS", "20") * 1000; // short: the page auto-refreshes prices every 30 s
+const MAX_BYTES = 3_000_000;
+
+export default async (req, context) => {
+  if (req.method !== "GET") return err(405, "bad_request", "GET only");
+  const denied = requireAccess(req);
+  if (denied) return denied;
+  const rl = rateLimit("fetch|" + accessSubject(req, context), +env("FETCH_RATE_PER_MIN", "90"), 60_000);
+  if (!rl.ok) return limited(rl);
+
+  const q = new URL(req.url).searchParams;
+  let target;
+  try { target = new URL(q.get("url") || ""); } catch { return err(400, "bad_request", "Missing or invalid url"); }
+  // Extra query params (besides url) are appended to the target, so ?url=...&range=1d also works.
+  for (const [k, v] of q) if (k !== "url") target.searchParams.append(k, v);
+  if (target.protocol !== "https:" || target.username || target.password || (target.port && target.port !== "443"))
+    return err(400, "bad_request", "Only plain https URLs are allowed");
+  if (!allowed().has(target.hostname.toLowerCase())) return err(403, "bad_request", "Host not allowed: " + target.hostname);
+
+  const key = target.toString();
+  const cacheHeaders = licenseRequired()
+    ? { "cache-control": "private, max-age=15" }
+    : { "cache-control": "public, max-age=15", "netlify-cdn-cache-control": "public, s-maxage=20, stale-while-revalidate=40" };
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL) return new Response(hit.body, { status: 200, headers: { "content-type": "application/json", "x-cache": "hit", ...cacheHeaders } });
+
+  let res, text;
+  try {
+    res = await fetchWithTimeout(key, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[target.hostname.toLowerCase()] || {}) }, redirect: "follow" }, 15000);
+    if (res.url && !allowed().has(new URL(res.url).hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
+    text = await readCapped(res, MAX_BYTES);
+  } catch (e) {
+    return err(e && e.status === 502 ? 502 : 504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
+  }
+  if (res.status === 429) return err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
+  if (!res.ok) return err(502, "tool_error", `The data source returned HTTP ${res.status}.`, { upstreamStatus: res.status, detail: text.slice(0, 300) });
+  let data;
+  try { data = JSON.parse(text); } catch { return err(502, "tool_error", "The data source didn't return JSON."); }
+  const body = JSON.stringify({ results: [data] });
+  cache.set(key, { at: Date.now(), body });
+  if (cache.size > 300) cache.delete(cache.keys().next().value);
+  return new Response(body, { status: 200, headers: { "content-type": "application/json", "x-cache": "miss", ...cacheHeaders } });
+};
+export const config = { path: "/api/fetch" };

@@ -1,0 +1,29 @@
+// GET /api/config — public, non-secret settings the page needs before it loads.
+import { env, envBool, envInt, json, licenseRequired, secret } from "../lib/common.mjs";
+import { storeAvailable } from "../lib/store.mjs";
+
+export function publicConfig() {
+  const provider = env("LICENSE_PROVIDER", "none").toLowerCase();
+  const previewLessons = envInt("FREE_PREVIEW_LESSONS", 3);
+  return {
+    productName: env("PRODUCT_NAME", "Kaushal's Trading Desk"),
+    requireLicense: licenseRequired(),
+    licenseProvider: provider,
+    misconfigured: licenseRequired() && (!secret() || !["lemonsqueezy", "gumroad", "dev", "stripe"].includes(provider) || (provider === "stripe" && !(env("STRIPE_SECRET_KEY") && env("STRIPE_PRICE_ID") && storeAvailable()))),
+    accounts: provider === "stripe",
+    trialDays: envInt("TRIAL_DAYS", 0),
+    buyUrl: env("BUY_URL", ""),
+    priceLabel: env("PRICE_LABEL", ""),
+    supportEmail: env("SUPPORT_EMAIL", ""),
+    freePreview: {
+      enabled: licenseRequired() && envBool("FREE_PREVIEW", true) && previewLessons > 0,
+      lessons: previewLessons,
+      pages: env("FREE_PREVIEW_PAGES", "home,path,guide,watch,candles,cards,sources").split(",").map((s) => s.trim()).filter(Boolean),
+    },
+    ai: { enabled: !!env("ANTHROPIC_API_KEY") && !envBool("AI_DISABLED", false) },
+    sync: { enabled: !!secret() && !envBool("SYNC_DISABLED", false) && storeAvailable() },
+  };
+}
+
+export default async () => json(publicConfig(), 200, { "cache-control": "public, max-age=60" });
+export const config = { path: "/api/config" };
