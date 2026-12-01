@@ -4643,6 +4643,18 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
 @media (prefers-reduced-motion:reduce){:is(#mainPlayer,#stPlayer,html) .player.v9y > .bar{transition:none}.vw-badge.vw-pill{animation:none}}
 </style>
 <style>
+/* ---- v9 Y2: spoken captions + drift over a still picture ---- */
+.player.v9y:not(.v7fs) .subs{position:relative!important}
+.player.v9y.v9kon .subs{color:transparent!important}
+.player.v9y .subs .v9kar{position:absolute;inset:0;padding:inherit;font:inherit;line-height:inherit;text-align:inherit;letter-spacing:inherit;pointer-events:none;color:rgba(29,35,43,.42)}
+.player.v9y:not(.v9kon) .subs .v9kar{display:none}
+.player.v9y .subs .v9kar i{font-style:normal;transition:color .18s ease}
+.player.v9y .subs .v9kar i.on{color:#1D232B}
+.player.v9y .screen{overflow:hidden}
+.player.v9y .screen canvas{transform-origin:55% 45%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1);will-change:transform}
+@media (prefers-reduced-motion:reduce){.player.v9y .screen canvas{transition:none}.player.v9y .subs .v9kar i{transition:none}}
+</style>
+<style>
 /* v9 U: interface clean-up */
 .devb{display:none!important}
 </style>
@@ -10018,6 +10030,57 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
   const scan=()=>document.querySelectorAll(".player").forEach(wire);
   new MutationObserver(()=>scan()).observe(document.documentElement,{childList:true,subtree:true});
   scan();
+})();
+
+/* ---------- v9 Y2: the picture never looks stuck ----------
+   Measured: in 40 of 76 lessons a chapter's drawing finished seconds before its narration did,
+   so the frame stood still for up to 27 s while the voice carried on. Two things keep it alive:
+   1. spoken captions: the words of the caption light up in time with the narration
+   2. a slow documentary-style drift (zoom and pan) whenever the drawing has stopped but the
+      voice hasn't; it eases back when the picture moves again */
+(function(){
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const probe=document.createElement("canvas");probe.width=24;probe.height=14;
+  const pg=probe.getContext("2d",{willReadFrequently:true});
+  const wc=t=>String(t||"").replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
+  function frameSig(cv){try{pg.drawImage(cv,0,0,24,14);const d=pg.getImageData(0,0,24,14).data;let h=0;for(let i=0;i<d.length;i+=3)h=(h*31+d[i])|0;return h;}catch(e){return Math.random();}}
+  function karaoke(P,a,dt){
+    const subs=P.querySelector(".subs");if(!subs)return;
+    const txt=[...subs.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("").trim();
+    let ov=subs.querySelector(":scope > .v9kar");
+    if(!txt){if(ov)ov.textContent="";P.classList.remove("v9kon");return;}
+    if(!ov){ov=document.createElement("span");ov.className="v9kar";ov.setAttribute("aria-hidden","true");subs.appendChild(ov);}
+    if(ov.dataset.t!==txt){ov.dataset.t=txt;ov.innerHTML=txt.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:`<i>${w.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</i>`).join("");
+      P.__kw=[...ov.querySelectorAll("i")];P.__kel=0;P.__klit=0;}
+    P.classList.add("v9kon");
+    const words=P.__kw||[];if(!words.length)return;
+    if(a.playing)P.__kel=(P.__kel||0)+dt;
+    /* the narrator's real pace for this chapter: its words over its recorded length */
+    const sc=P.__sc,k=a.k,au=sc&&sc.__audio,ch=au&&au.ch&&au.ch[k],sp=a.speed||1;
+    const cw=sc&&sc.steps&&sc.steps[k]?wc(sc.steps[k].cap):0;
+    const msPerWord=ch&&cw?ch[1]*1000/cw/sp:1000/2.6/sp;
+    const lit=Math.min(words.length,Math.floor((P.__kel||0)/msPerWord)+1);
+    if(lit!==P.__klit){words.forEach((w,i)=>w.classList.toggle("on",i<lit));P.__klit=lit;}
+  }
+  function drift(P,a,cv,dt){
+    if(reduce)return;
+    const sig=frameSig(cv);
+    if(a.playing&&!a.ended&&sig===P.__fsig)P.__still=(P.__still||0)+dt;else P.__still=0;
+    P.__fsig=sig;
+    if(P.__still>900){
+      /* zoom up to 4.5% and pan slightly, slowly, while the voice talks over a still picture */
+      const s=Math.min(1,(P.__still-900)/9000),e=s*s*(3-2*s);
+      /* after the slow zoom, a gentle sway so a long explanation never sits on a frozen frame */
+      const sw=Math.sin((P.__still-900)/5200);
+      cv.style.transform=`scale(${(1+0.045*e).toFixed(4)}) translate(${(-0.7*e+0.45*e*sw).toFixed(3)}%,${(-0.5*e+0.25*e*Math.cos((P.__still-900)/6800)).toFixed(3)}%)`;
+      P.classList.add("v9hold");
+    }else if(P.classList.contains("v9hold")){cv.style.transform="";P.classList.remove("v9hold");}
+  }
+  let last=performance.now();
+  setInterval(()=>{const now=performance.now(),dt=Math.min(400,now-last);last=now;
+    document.querySelectorAll(".player.v9y").forEach(P=>{const a=P._v6,cv=P.querySelector(".screen canvas");if(!a||a.dead||!cv)return;
+      try{karaoke(P,a,dt);}catch(e){}
+      if(a.playing||P.classList.contains("v9hold"))try{drift(P,a,cv,dt);}catch(e){}});},100);
 })();
 
 /* =====================================================================
