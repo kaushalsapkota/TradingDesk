@@ -37,13 +37,13 @@ if (process.env.MOCK_UPSTREAM) {
 }
 
 const ROUTES = {};
-for (const name of ["config", "fetch", "rss", "ai", "sync", "license", "account", "billing", "stripe-webhook"]) {
+for (const name of ["config", "fetch", "rss", "ai", "sync", "license", "account", "billing", "stripe-webhook", "health", "report"]) {
   const mod = await import(pathToFileURL(path.join(ROOT, "netlify", "functions", name + ".mjs")).href);
   ROUTES[mod.config.path] = mod.default;
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json",
-  ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
+  ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".jpg": "image/jpeg" };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
@@ -72,7 +72,16 @@ const server = http.createServer(async (req, res) => {
   if (p.endsWith("/")) p += "index.html";
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
-  res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
+  const type = TYPES[path.extname(file)] || "application/octet-stream", size = statSync(file).size;
+  // byte ranges, like Vercel's static hosting, so audio can be seeked
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+  if (m && (m[1] || m[2])) {
+    const start = m[1] ? +m[1] : Math.max(0, size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+    if (start > end || start >= size) { res.writeHead(416, { "content-range": `bytes */${size}` }); return res.end(); }
+    res.writeHead(206, { "content-type": type, "cache-control": "no-cache", "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
+    return createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { "content-type": type, "cache-control": "no-cache", "accept-ranges": "bytes", "content-length": size });
   createReadStream(file).pipe(res);
 });
 const PORT = +(process.env.PORT || 8888);
