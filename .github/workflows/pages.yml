@@ -8,7 +8,7 @@
 name: GitHub Pages
 on:
   push:
-    branches: [main, kaushals-trading-desk]
+    branches: [main]
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
