@@ -24,7 +24,7 @@ async def ctx_for(b, mode):
         if "lightweight-charts" in u: await r.fulfill(path=LWC, content_type="application/javascript")
         elif u.startswith("file:"): await r.continue_()
         else: await r.abort()
-    await c.route("**/*", route); await c.add_init_script(MOCK)
+    await c.route("**/*", route); await c.add_init_script(MOCK); await c.add_init_script("try{sessionStorage.setItem('td_land_seen','1')}catch(e){}")
     return c
 
 async def go(pg, h, w=900):

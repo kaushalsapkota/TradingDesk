@@ -542,3 +542,81 @@ html[data-theme="dark"] .ld-ember{--ld-dark:#F0EDE5}
 @media (prefers-reduced-motion:reduce){.ld-ridges path,.ld-mqt,.ld-livepill i,.ld-player.playing .ld-wave i{animation:none}.ld-chat .ld-b{opacity:1;transform:none}.ld-chat.show .ld-b{animation:none}
   .ld-quotes blockquote p span{opacity:1}.ld-mock{transition:none}.ld-h1,.ld-sub,.ld-announce,.ld-hero2 .ld-ctas,.ld-scenebox{animation:none}.ld-curve path{stroke-dashoffset:0}}
 @media (max-width:620px){.ld-anx{display:none}}
+
+/* ===================== v9 E2: more motion, the Desk's gold instead of black ===================== */
+/* primary buttons: the Desk's gold, with a light sweep */
+.ld-ember{--ld-dark:var(--tdl-gold)}
+.ld-pill{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--tdl-gold) 88%,#fff),var(--tdl-gold));border-color:color-mix(in srgb,var(--tdl-gold) 80%,#000);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 24px -12px color-mix(in srgb,var(--tdl-gold) 80%,transparent)}
+html[data-theme="dark"] .ld-pill{color:#14110A}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ld-pill{color:#14110A}}
+.ld-pill::after{content:"";position:absolute;inset:-2px auto -2px -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ldShine 5.5s ease-in-out infinite}
+.ld-pill:hover::after{animation-duration:1.1s}
+@keyframes ldShine{0%,70%{left:-60%}100%{left:130%}}
+.ld-pill.ld-light::after{display:none}
+.ld-pill.ld-light{color:var(--tdl-ink)}
+.ld-mail .ld-pill.ld-light{color:#14161a}
+/* logo: the three candles breathe */
+.tdl-logo .c1,.tdl-logo .c2,.tdl-logo .c3{transform-box:fill-box;transform-origin:50% 100%;animation:ldBob 3.2s ease-in-out infinite}
+.tdl-logo .c2{animation-delay:.4s}.tdl-logo .c3{animation-delay:.8s}
+@keyframes ldBob{0%,100%{transform:none}50%{transform:translateY(-1.2px) scaleY(1.06)}}
+/* scroll progress */
+.ld-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--tdl-gold),#e8a06a);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+/* headline: words rise one by one, "calmly" in gold italic */
+.ld-h1{animation:none!important}
+.ld-ln{display:inline-block}
+.ld-wd{display:inline-block;opacity:0;transform:translateY(.45em) rotate(2deg);filter:blur(6px);animation:ldWd .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.12s + var(--i) * .11s)}
+@keyframes ldWd{to{opacity:1;transform:none;filter:none}}
+.ld-h1 em{font-style:italic;background:linear-gradient(90deg,var(--tdl-gold),#d9894f,var(--tdl-gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ldGlint 6s ease-in-out infinite;padding-right:.06em}
+@keyframes ldGlint{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+/* hero scene: parallax ridges, rising embers, a breathing sun */
+.ld-par{transform:translateY(calc(var(--py,0) * (var(--k) + 1) * 18px));transition:transform .2s linear}
+.ld-scenebox .ld-scene>rect:nth-of-type(2){animation:ldSun 7s ease-in-out infinite alternate;transform-origin:62% 46%}
+@keyframes ldSun{from{opacity:.75}to{opacity:1}}
+.ld-embers{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ld-embers i{position:absolute;left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff3c4;box-shadow:0 0 8px 2px rgba(255,214,150,.8);opacity:0;animation:ldEmber var(--du) linear infinite;animation-delay:var(--de)}
+@keyframes ldEmber{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}60%{opacity:.6}100%{opacity:0;transform:translate(40px,-560px)}}
+.ld-chat,.ld-tabs,.ld-livepill{z-index:2}
+/* a candle being born (illustration) */
+.ld-born{position:absolute;left:18px;bottom:70px;margin:0;width:262px;padding:10px 12px 8px;border-radius:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.45);z-index:2;color:#1d232b;text-align:left;animation:ldFloat 6s ease-in-out infinite}
+@keyframes ldFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ld-born figcaption{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+.ld-born figcaption span{font:500 9px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e949c}
+.ld-born svg{display:block;width:100%;height:auto;margin:4px 0 2px}
+.ld-born .now rect,.ld-born .now line{filter:drop-shadow(0 0 3px rgba(156,123,60,.5))}
+.ld-born p{margin:0;font:500 10px/1.4 "IBM Plex Mono",monospace;color:#5e6672;white-space:nowrap}
+.ld-born p b{font-weight:600}.ld-born p .up{color:#13945f}.ld-born p .dn{color:#d24b59}
+@media (max-width:860px){.ld-born{display:none}}
+/* second marquee: the modules, moving the other way */
+.ld-mq2{margin-top:26px}
+.ld-mq2 .ld-mqt{animation-direction:reverse;animation-duration:52s}
+.ld-mq2 li{font:600 15px/1 Manrope,Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--tdl-muted)!important;padding:10px 16px;border:1px solid var(--tdl-line2);border-radius:999px;background:var(--tdl-panel);display:flex;gap:10px;align-items:center}
+.ld-mq2 li span{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--tdl-gold)}
+.ld-mq2 ul{gap:12px;padding:0 6px}
+/* cards: a soft light under the pointer */
+.ld-plan,.ld-faq details,.ld-steps2 li,.ld-qwho button{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--tdl-gold) 12%,transparent),transparent 70%)}
+.ld-panel,.ld-player{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+/* member plan: a slowly turning gold edge */
+@property --ldang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.ld-ember .ld-pro{border:1px solid transparent;background:linear-gradient(var(--tdl-bg),var(--tdl-bg)) padding-box,conic-gradient(from var(--ldang),var(--tdl-gold),transparent 30%,#e8a06a 50%,transparent 70%,var(--tdl-gold)) border-box;animation:ldSpin 6s linear infinite}
+.ld-ember .ld-pro{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--tdl-gold) 12%,transparent),transparent 70%),linear-gradient(var(--tdl-bg),var(--tdl-bg)),conic-gradient(from var(--ldang),var(--tdl-gold),transparent 30%,#e8a06a 50%,transparent 70%,var(--tdl-gold));background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box}
+@keyframes ldSpin{to{--ldang:360deg}}
+/* stats: a gold line draws under each number */
+.ld-stats>div{position:relative}
+.ld-stats>div::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--tdl-gold);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+#ld-stats.in .ld-stats>div::after{width:60%}
+#ld-stats.in .ld-stats>div:nth-child(2)::after{transition-delay:.15s}#ld-stats.in .ld-stats>div:nth-child(3)::after{transition-delay:.3s}#ld-stats.in .ld-stats>div:nth-child(4)::after{transition-delay:.45s}
+/* night scene: stars twinkle, a shooting star now and then */
+.ld-star{animation:ldTw 3.6s ease-in-out infinite;animation-delay:var(--t)}
+@keyframes ldTw{50%{opacity:.15}}
+.ld-shoot{stroke-dasharray:90 400;stroke-dashoffset:90;animation:ldShoot 7s ease-in infinite 2s;opacity:.9}
+@keyframes ldShoot{0%{stroke-dashoffset:90;transform:translate(0,0);opacity:0}4%{opacity:1}12%{stroke-dashoffset:-300;transform:translate(-320px,170px);opacity:0}100%{opacity:0;transform:translate(-320px,170px)}}
+.ld-finalin{position:relative;z-index:1}
+/* steps: the active number glows */
+.ld-steps2 li{position:relative;padding-left:6px;padding-right:6px;border-radius:0}
+.ld-steps2 li.on::before{content:"";position:absolute;left:-14px;top:22px;width:3px;height:calc(100% - 44px);border-radius:3px;background:var(--tdl-gold);animation:ldGrowY .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes ldGrowY{from{transform:scaleY(0)}}
+@media (max-width:980px){.ld-steps2 li.on::before{left:-8px}}
+@media (prefers-reduced-motion:reduce){.ld-pill::after,.tdl-logo *,.ld-wd,.ld-h1 em,.ld-embers,.ld-born,.ld-star,.ld-shoot,.ld-ember .ld-pro,.ld-scenebox .ld-scene>rect{animation:none!important}
+  .ld-wd{opacity:1;transform:none;filter:none}.ld-embers,.ld-shoot{display:none}.ld-par{transform:none}}

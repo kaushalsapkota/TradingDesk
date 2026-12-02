@@ -7,5 +7,11 @@ js="\n".join(open(p).read() for p in parts)
 marker='<script>\n"use strict";\n/* ---------------- init ---------------- */'
 i=src.rindex(marker)
 out=src[:i]+css+"\n<script>\n"+js+"\n</script>\n"+src[i:]
+# the landing page for the Claude artifact (the website loads landing.js and gate.css as files, so build.mjs strips this block)
+pub=os.path.join('..','public')
+if os.path.exists(os.path.join(pub,'landing.js')) and os.path.exists('v9l.js'):
+    art='<!--ART-ONLY--><style>'+open(os.path.join(pub,'gate.css')).read()+'\n.tdl-welcome{all:unset;cursor:pointer;font:500 .72rem var(--f-mono,monospace);color:var(--gold);margin-top:4px}.tdl-welcome:hover{text-decoration:underline}</style>\n<script>\n'+open(os.path.join(pub,'landing.js')).read()+'\n'+open('v9l.js').read()+'\n</script><!--/ART-ONLY-->\n'
+    j=out.rindex('</body>')
+    out=out[:j]+art+out[j:]
 open('desk.html','w').write(out)
 print(len(out))

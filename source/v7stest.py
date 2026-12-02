@@ -13,7 +13,7 @@ async def ctx(b, mode, pre=""):
     async def route(r):
         if r.request.url.startswith("file:"): await r.continue_()
         else: await r.abort()
-    await c.route("**/*", route); await c.add_init_script(pre + MOCK); return c
+    await c.route("**/*", route); await c.add_init_script("try{sessionStorage.setItem('td_land_seen','1')}catch(e){}" + pre + MOCK); return c
 
 async def main():
     async with async_playwright() as p:

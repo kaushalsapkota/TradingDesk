@@ -10207,4 +10207,1001 @@ applyRegion();render();tick();setInterval(tick,20000);
 let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(route.page==="trainer")drawT();if(route.page==="journal")drawEquity(jFiltered());},150);});
 </script>
 
+<!--ART-ONLY--><style>/* Unlock screen, preview lock, and the Sync & licence dialog.
+   Matches the Desk: near-black panels, one gold accent, Manrope headings, Inter body. */
+:root{--tdl-bg:#080A0D;--tdl-panel:rgba(17,21,27,.78);--tdl-line:rgba(198,166,106,.22);--tdl-line2:#2A3440;--tdl-ink:#F0EDE5;--tdl-muted:#A7AFBA;--tdl-faint:#6B7480;--tdl-gold:#C6A66A;--tdl-gold-ink:#14110A;--tdl-up:#36C995;--tdl-down:#EF6875}
+html.tdl-boot body>*:not(#tdl-gate):not(#tdl-dialog){visibility:hidden!important}
+html.tdl-gated{overflow:hidden}
+html.tdl-gated body>*:not(#tdl-gate):not(#tdl-dialog):not(script):not(#clerk-components):not(.cl-rootBox){display:none!important}
+html.tdl-noai a[href="#coach"],html.tdl-noai [data-k="coach"]{display:none!important}
+
+#tdl-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  background:radial-gradient(1100px 600px at 80% -10%,rgba(198,166,106,.16),transparent 60%),radial-gradient(900px 700px at -10% 110%,rgba(54,201,149,.08),transparent 60%),var(--tdl-bg);
+  color:var(--tdl-ink);font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#tdl-gate .tdl-grid{position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.tdl-card{position:relative;width:min(460px,100%);background:var(--tdl-panel);border:1px solid var(--tdl-line);border-radius:22px;padding:30px 28px 24px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+.tdl-mark{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.tdl-mark svg{flex:none}
+.tdl-mark small{display:block;color:var(--tdl-faint);font:600 11px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.tdl-mark b{display:block;font:800 17px/1.2 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.tdl-card h1{font:800 clamp(24px,6vw,30px)/1.15 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.tdl-card h1 em{font-style:normal;color:var(--tdl-gold)}
+.tdl-lead{color:var(--tdl-muted);margin:0 0 18px}
+.tdl-feats{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
+.tdl-feats li{display:flex;gap:10px;align-items:flex-start;color:var(--tdl-ink);font-size:14px}
+.tdl-feats li:before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:2px;background:var(--tdl-gold);box-shadow:0 0 0 3px rgba(198,166,106,.15)}
+.tdl-label{display:block;font:600 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tdl-muted);margin:0 0 8px}
+.tdl-input{width:100%;box-sizing:border-box;background:rgba(8,10,13,.7);border:1px solid var(--tdl-line2);border-radius:12px;color:var(--tdl-ink);padding:13px 14px;font:500 15px/1.2 "IBM Plex Mono",ui-monospace,Menlo,monospace;outline:none;transition:border-color .15s,box-shadow .15s}
+.tdl-input:focus{border-color:var(--tdl-gold);box-shadow:0 0 0 3px rgba(198,166,106,.18)}
+.tdl-btn{appearance:none;border:1px solid var(--tdl-line2);background:transparent;color:var(--tdl-ink);border-radius:12px;padding:12px 16px;font:700 14px/1 Manrope,Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;box-sizing:border-box}
+.tdl-btn:hover{border-color:var(--tdl-gold)}
+.tdl-btn:focus-visible{outline:2px solid var(--tdl-gold);outline-offset:2px}
+.tdl-btn.gold{background:var(--tdl-gold);border-color:var(--tdl-gold);color:var(--tdl-gold-ink)}
+.tdl-btn.gold:hover{filter:brightness(1.07)}
+.tdl-btn[disabled]{opacity:.6;cursor:progress}
+.tdl-btn.block{width:100%}
+.tdl-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tdl-row>.tdl-btn{flex:1 1 160px}
+.tdl-msg{min-height:20px;margin:10px 0 0;font-size:13px;color:var(--tdl-muted)}
+.tdl-msg.bad{color:var(--tdl-down)}.tdl-msg.ok{color:var(--tdl-up)}
+.tdl-sep{display:flex;align-items:center;gap:12px;color:var(--tdl-faint);font-size:12px;margin:18px 0 6px}
+.tdl-sep:before,.tdl-sep:after{content:"";flex:1;height:1px;background:var(--tdl-line2)}
+.tdl-foot{margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:var(--tdl-faint);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+.tdl-foot a{color:var(--tdl-muted);text-decoration:none}.tdl-foot a:hover{color:var(--tdl-gold)}
+.tdl-warn{background:rgba(239,104,117,.1);border:1px solid rgba(239,104,117,.35);color:#F6C1C6;border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 16px}
+.tdl-spin{width:28px;height:28px;border-radius:50%;border:2px solid rgba(198,166,106,.2);border-top-color:var(--tdl-gold);animation:tdlspin .8s linear infinite}
+@keyframes tdlspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tdl-spin{animation-duration:3s}}
+
+/* free-preview banner + locked page card */
+#tdl-banner{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);bottom:max(12px,env(safe-area-inset-bottom));z-index:2147482000;display:flex;align-items:center;gap:12px;
+  background:rgba(17,21,27,.94);border:1px solid var(--tdl-line);border-radius:999px;padding:6px 6px 6px 16px;color:var(--tdl-ink);font:600 13px/1.2 Inter,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-sizing:border-box}
+#tdl-banner span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdl-banner .tdl-btn{min-height:34px;padding:8px 14px;border-radius:999px;font-size:13px;flex:none}
+@media (max-width:760px){#tdl-banner{bottom:calc(74px + env(safe-area-inset-bottom))}}
+html.tdl-locked #app>:not(.tdl-lockcard){display:none!important}
+/* the lock card sits inside the app, so it uses the app's own theme tokens (light and dark) */
+.tdl-lockcard{margin:40px auto;max-width:560px;text-align:left;background:var(--panel,#11151B);background-image:linear-gradient(180deg,var(--gold-soft,rgba(198,166,106,.12)),transparent 70%);border:1px solid var(--line2,#2A3440);border-radius:18px;padding:26px;color:var(--ink,#F0EDE5);font:15px/1.55 Inter,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.tdl-lockcard h2{font:800 22px/1.2 Manrope,Inter,sans-serif;margin:12px 0 8px;color:var(--ink,#F0EDE5)}
+.tdl-lockcard p{color:var(--muted,#A7AFBA);margin:0 0 14px}
+.tdl-lockcard .tdl-status{color:var(--gold,#C6A66A);border-color:var(--line2,#2A3440);background:transparent}
+.tdl-lockcard .tdl-status i{background:var(--gold,#C6A66A)}
+.tdl-lockcard .tdl-btn{color:var(--ink,#F0EDE5);border-color:var(--line2,#2A3440)}
+.tdl-lockcard .tdl-btn.gold{background:var(--gold,#C6A66A);border-color:var(--gold,#C6A66A);color:var(--gold-ink,#14110A)}
+#nav a[data-tdl-lock]::after{content:"";width:12px;height:12px;margin-left:auto;flex:none;opacity:.55;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Sync & licence dialog */
+#tdl-dialog{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:16px;background:rgba(4,5,7,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--tdl-ink);font:15px/1.5 Inter,sans-serif}
+#tdl-dialog .tdl-card{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px}
+#tdl-dialog h2{font:800 20px/1.2 Manrope,Inter,sans-serif;margin:0}
+#tdl-dialog h3{font:700 13px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tdl-muted);margin:22px 0 10px}
+#tdl-dialog p{margin:0 0 10px;color:var(--tdl-muted);font-size:14px}
+.tdl-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--tdl-line2);background:transparent;color:var(--tdl-muted);cursor:pointer;font:600 18px/1 Inter,sans-serif}
+.tdl-x:hover{color:var(--tdl-ink);border-color:var(--tdl-gold)}
+.tdl-status{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--tdl-line2)}
+.tdl-status i{width:8px;height:8px;border-radius:50%;background:var(--tdl-faint)}
+.tdl-status.on i{background:var(--tdl-up);box-shadow:0 0 0 3px rgba(54,201,149,.18)}
+.tdl-status.err i{background:var(--tdl-down)}
+.tdl-linkbtn{background:none;border:0;padding:0;color:var(--tdl-gold);font:600 13px/1.4 Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tdl-syncbtn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:none;border:1px solid var(--line2,#2A3440);color:var(--muted,#A7AFBA);border-radius:8px;padding:5px 9px;font:600 12px/1 Inter,sans-serif;cursor:pointer}
+.tdl-syncbtn:hover{color:var(--gold,#C6A66A);border-color:var(--gold,#C6A66A)}
+#syncState{cursor:pointer}
+/* accounts + subscription */
+.tdl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--tdl-line2);margin:14px 0 6px}
+.tdl-tabs button{appearance:none;border:0;border-radius:9px;min-height:38px;background:transparent;color:var(--tdl-muted,#A7AFBA);font:700 13px/1 Manrope,Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.tdl-tabs button[aria-selected="true"]{background:var(--tdl-gold);color:var(--tdl-gold-ink,#14110A)}
+.tdl-plan{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:14px 0;border-radius:14px;border:1px solid var(--tdl-gold);background:rgba(198,166,106,.08)}
+.tdl-plan b{display:block;font:800 18px/1.2 Manrope,Inter,sans-serif}.tdl-plan small{display:block;margin-top:4px;color:var(--tdl-muted,#A7AFBA);font:500 12px/1.4 Inter,sans-serif}
+.tdl-card{animation:tdlIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tdlIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tdl-card{animation:none}}
+
+/* Clerk sign-in form inside the gate card */
+.tdl-clerk{min-height:220px;margin:6px 0 4px}
+.tdl-clerk .cl-rootBox,.tdl-clerk .cl-cardBox{width:100%;max-width:100%}
+
+/* ===================== v9: sign-in redesign =====================
+   Light glass by default (the Desk's own palette), dark when the Desk or the device is dark.
+   Laptop: split screen, an illustration of what the Desk is on the left, the card on the right. */
+#tdl-gate{--tdl-bg:#F6F3EC;--tdl-panel:rgba(255,255,255,.78);--tdl-line:rgba(156,123,60,.22);--tdl-line2:#DDD5C6;--tdl-ink:#1D232B;--tdl-muted:#5E6672;--tdl-faint:#8E949C;
+  --tdl-gold:#9C7B3C;--tdl-gold-ink:#FFFFFF;--tdl-up:#13945F;--tdl-down:#D24B59;--tdl-input:#FFFFFF;--tdl-shadow:0 30px 70px -30px rgba(60,48,20,.35);
+  background:radial-gradient(900px 520px at 85% -10%,rgba(156,123,60,.16),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(19,148,95,.08),transparent 60%),var(--tdl-bg)!important;color:var(--tdl-ink)!important;place-items:stretch!important;padding:0!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #tdl-gate{--tdl-bg:#080A0D;--tdl-panel:rgba(17,21,27,.82);--tdl-line:rgba(198,166,106,.22);--tdl-line2:#2A3440;--tdl-ink:#F0EDE5;--tdl-muted:#A7AFBA;--tdl-faint:#6B7480;
+  --tdl-gold:#C6A66A;--tdl-gold-ink:#14110A;--tdl-up:#36C995;--tdl-down:#EF6875;--tdl-input:rgba(8,10,13,.7);--tdl-shadow:0 30px 80px rgba(0,0,0,.55)}}
+html[data-theme="dark"] #tdl-gate{--tdl-bg:#080A0D;--tdl-panel:rgba(17,21,27,.82);--tdl-line:rgba(198,166,106,.22);--tdl-line2:#2A3440;--tdl-ink:#F0EDE5;--tdl-muted:#A7AFBA;--tdl-faint:#6B7480;
+  --tdl-gold:#C6A66A;--tdl-gold-ink:#14110A;--tdl-up:#36C995;--tdl-down:#EF6875;--tdl-input:rgba(8,10,13,.7);--tdl-shadow:0 30px 80px rgba(0,0,0,.55)}
+#tdl-gate .tdl-grid{opacity:.5;background-image:linear-gradient(color-mix(in srgb,var(--tdl-ink) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--tdl-ink) 5%,transparent) 1px,transparent 1px)}
+#tdl-gate .tdl-card{box-shadow:var(--tdl-shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+#tdl-gate .tdl-input{background:var(--tdl-input)}
+#tdl-gate .tdl-foot{border-top-color:var(--tdl-line2)}
+#tdl-gate .tdl-warn{color:var(--tdl-down);background:color-mix(in srgb,var(--tdl-down) 10%,transparent)}
+.tdl-split{position:relative;min-height:100%;display:grid;grid-template-columns:1fr;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.tdl-side{width:100%;display:grid;place-items:center}
+.tdl-show{display:none}
+@media (min-width:980px){
+  .tdl-split{grid-template-columns:minmax(0,1.1fr) minmax(420px,.9fr);place-items:stretch;padding:0}
+  .tdl-side{padding:40px 48px;place-items:center}
+  .tdl-show{display:flex;align-items:center;padding:56px 56px 56px max(56px,env(safe-area-inset-left));border-right:1px solid var(--tdl-line2);
+    background:linear-gradient(160deg,color-mix(in srgb,var(--tdl-gold) 9%,transparent),transparent 55%)}
+}
+.tdl-show-in{max-width:560px;display:grid;gap:18px}
+.tdl-eyebrow{font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--tdl-gold)}
+.tdl-show h2{font:800 clamp(30px,3.4vw,44px)/1.08 Manrope,Inter,sans-serif;letter-spacing:-.025em;margin:0;text-wrap:balance;animation:tdlRise .7s cubic-bezier(.2,.7,.2,1) both}
+.tdl-show h2 em{font-style:normal;color:var(--tdl-gold)}
+.tdl-show p{margin:0;color:var(--tdl-muted);font-size:16px;line-height:1.6;max-width:48ch}
+.tdl-frame{position:relative;border:1px solid var(--tdl-line2);border-radius:18px;background:var(--tdl-panel);padding:14px 14px 8px;box-shadow:var(--tdl-shadow)}
+.tdl-tag{position:absolute;right:12px;top:10px;font:600 10px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tdl-faint)}
+.tdl-chart{display:block;width:100%;height:auto}
+.tdl-chart .g{stroke:var(--tdl-line2);stroke-width:1;stroke-dasharray:3 5}
+.tdl-chart g line{stroke-width:1.6}
+.tdl-chart g.u line,.tdl-chart g.u rect{stroke:var(--tdl-up);fill:var(--tdl-up)}
+.tdl-chart g.d line,.tdl-chart g.d rect{stroke:var(--tdl-down);fill:var(--tdl-down)}
+.tdl-chart g{transform-box:fill-box;transform-origin:50% 100%;animation:tdlCandle .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 90ms + 200ms)}
+.tdl-chart .trend{fill:none;stroke:var(--tdl-gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700;animation:tdlDraw 1.4s ease 1.3s forwards}
+.tdl-points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tdl-points li{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--tdl-line2);border-radius:14px;background:var(--tdl-panel)}
+.tdl-points b{font:700 20px/1 "IBM Plex Mono",monospace;color:var(--tdl-ink)}
+.tdl-points span{font-size:12.5px;color:var(--tdl-muted);line-height:1.35}
+@keyframes tdlCandle{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:none}}
+@keyframes tdlDraw{to{stroke-dashoffset:0}}
+@keyframes tdlRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#tdl-gate .tdl-card{animation:tdlRise .55s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.tdl-chart g,.tdl-show h2,#tdl-gate .tdl-card{animation:none}.tdl-chart .trend{animation:none;stroke-dashoffset:0}}
+
+/* v9: the account dialog follows the same light / dark palette as the sign-in screen */
+#tdl-dialog{--tdl-panel:rgba(255,255,255,.96);--tdl-line:rgba(156,123,60,.22);--tdl-line2:#DDD5C6;--tdl-ink:#1D232B;--tdl-muted:#5E6672;--tdl-faint:#8E949C;--tdl-gold:#9C7B3C;--tdl-gold-ink:#FFFFFF;--tdl-up:#13945F;--tdl-down:#D24B59;--tdl-input:#FFFFFF;background:rgba(29,35,43,.35)}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #tdl-dialog{--tdl-panel:rgba(17,21,27,.96);--tdl-line:rgba(198,166,106,.22);--tdl-line2:#2A3440;--tdl-ink:#F0EDE5;--tdl-muted:#A7AFBA;--tdl-faint:#6B7480;--tdl-gold:#C6A66A;--tdl-gold-ink:#14110A;--tdl-up:#36C995;--tdl-down:#EF6875;--tdl-input:rgba(8,10,13,.7);background:rgba(4,5,7,.66)}}
+html[data-theme="dark"] #tdl-dialog{--tdl-panel:rgba(17,21,27,.96);--tdl-line:rgba(198,166,106,.22);--tdl-line2:#2A3440;--tdl-ink:#F0EDE5;--tdl-muted:#A7AFBA;--tdl-faint:#6B7480;--tdl-gold:#C6A66A;--tdl-gold-ink:#14110A;--tdl-up:#36C995;--tdl-down:#EF6875;--tdl-input:rgba(8,10,13,.7);background:rgba(4,5,7,.66)}
+#tdl-dialog .tdl-input{background:var(--tdl-input)}
+
+/* v9: launch offer ribbon */
+.tdl-offer{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 12px;padding:11px 14px;border-radius:14px;
+  border:1px solid color-mix(in srgb,var(--tdl-gold) 55%,transparent);background:color-mix(in srgb,var(--tdl-gold) 12%,transparent);animation:tdlRise .5s .15s cubic-bezier(.2,.7,.2,1) both}
+.tdl-offer b{font:800 15px/1.2 Manrope,Inter,sans-serif;color:var(--tdl-ink)}
+.tdl-offer small{color:var(--tdl-muted);font-size:12.5px}
+.tdl-offer-tag{font:700 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--tdl-gold);color:var(--tdl-gold-ink)}
+.tdl-offer i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-100%);animation:tdlShine 3.2s ease-in-out 1s 2}
+@keyframes tdlShine{to{transform:translateX(100%)}}
+/* v9: free vs member */
+.tdl-compare{display:grid;margin:12px 0 16px;border:1px solid var(--tdl-line2);border-radius:14px;overflow:hidden;font-size:13.5px}
+.tdl-compare>div{display:grid;grid-template-columns:minmax(0,1fr) 64px 72px;gap:8px;padding:9px 12px;border-top:1px solid var(--tdl-line2);align-items:center}
+.tdl-compare>div:first-child{border-top:0}
+.tdl-compare .h{font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tdl-muted);background:color-mix(in srgb,var(--tdl-ink) 3%,transparent)}
+.tdl-compare span:nth-child(n+2){text-align:center;font-family:"IBM Plex Mono",monospace}
+.tdl-compare .no{color:var(--tdl-faint)}
+.tdl-compare .yes{color:var(--tdl-up);font-weight:700}
+.tdl-compare .h span:last-child{color:var(--tdl-gold)}
+/* v9: payment steps after checkout */
+.tdl-steps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}
+.tdl-steps li{display:flex;align-items:center;gap:12px;color:var(--tdl-faint);transition:color .3s}
+.tdl-steps li i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--tdl-line2);display:grid;place-items:center;transition:border-color .3s,background .3s}
+.tdl-steps li[data-st="run"]{color:var(--tdl-ink)}
+.tdl-steps li[data-st="run"] i{border-color:color-mix(in srgb,var(--tdl-gold) 25%,transparent);border-top-color:var(--tdl-gold);animation:tdlspin .8s linear infinite}
+.tdl-steps li[data-st="done"]{color:var(--tdl-ink)}
+.tdl-steps li[data-st="done"] i{border-color:var(--tdl-up);background:var(--tdl-up)}
+.tdl-steps li[data-st="done"] i::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);animation:tdlRise .3s both}
+.tdl-steps li[data-st="err"] i{border-color:var(--tdl-down)}
+/* v9: invoices */
+.tdl-tw{overflow-x:auto;border:1px solid var(--tdl-line2);border-radius:12px}
+.tdl-tw table{border-collapse:collapse;width:100%;font-size:13px}
+.tdl-tw th,.tdl-tw td{padding:9px 10px;border-bottom:1px solid var(--tdl-line2);text-align:left;white-space:nowrap;color:var(--tdl-ink)}
+.tdl-tw tr:last-child td{border-bottom:0}
+.tdl-tw th{font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tdl-muted)}
+.tdl-tw .n{text-align:right}.tdl-tw .mono{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.tdl-tw .lk a{color:var(--tdl-gold);font-weight:600;margin-left:10px;text-decoration:none}.tdl-tw .lk a:hover{text-decoration:underline}
+.tdl-chip{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:4px 8px;border-radius:999px}
+.tdl-chip.ok{color:var(--tdl-up);background:color-mix(in srgb,var(--tdl-up) 13%,transparent)}
+.tdl-chip.due{color:var(--tdl-down);background:color-mix(in srgb,var(--tdl-down) 12%,transparent)}
+.tdl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.tdl-offer,.tdl-offer i,.tdl-steps li[data-st="run"] i{animation:none}}
+
+/* ===================== v9: public landing page ===================== */
+#tdl-gate:has(.tdl-land){display:block!important;overflow-y:auto;scroll-behavior:auto}
+.tdl-land{position:relative;color:var(--tdl-ink);font:16px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.ld-wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.ld-nav{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);transition:background .25s,box-shadow .25s,backdrop-filter .25s}
+.ld-nav.sc{background:color-mix(in srgb,var(--tdl-bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 1px 0 var(--tdl-line2)}
+.ld-navin{display:flex;align-items:center;gap:20px;min-height:68px}
+.ld-brand{display:flex;align-items:center;gap:10px;color:var(--tdl-ink);text-decoration:none}
+.ld-brand b{font:800 16px/1 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.ld-links{display:flex;gap:4px;margin-left:auto}
+.ld-links a{color:var(--tdl-muted);text-decoration:none;font:600 14px/1 Inter,sans-serif;padding:9px 12px;border-radius:999px;transition:color .2s,background .2s}
+.ld-links a:hover{color:var(--tdl-ink);background:color-mix(in srgb,var(--tdl-ink) 6%,transparent)}
+.ld-act{display:flex;gap:8px}
+.ld-act .tdl-btn{padding:10px 16px;border-radius:999px}
+.ld-ghost{border-color:transparent!important}
+@media (max-width:860px){.ld-links{display:none}.ld-act{margin-left:auto}.ld-brand b{display:none}}
+.ld-hero{padding:56px 0 40px}
+.ld-herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
+@media (max-width:980px){.ld-herogrid{grid-template-columns:1fr;gap:32px}.ld-hero{padding-top:28px}}
+.ld-copy{display:grid;gap:18px;animation:tdlRise .7s cubic-bezier(.2,.7,.2,1) both}
+.ld-copy h1{font:800 clamp(38px,5.4vw,64px)/1.03 Manrope,Inter,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.ld-copy h1 em{font-style:normal;color:var(--tdl-gold)}
+.ld-copy>p{margin:0;color:var(--tdl-muted);font-size:18px;max-width:52ch}
+.ld-ctas{display:flex;flex-wrap:wrap;gap:10px}
+.ld-big{padding:15px 22px!important;font-size:15px!important;border-radius:14px!important}
+.tdl-btn.gold.ld-big{box-shadow:0 14px 30px -12px color-mix(in srgb,var(--tdl-gold) 70%,transparent)}
+.tdl-btn.gold{transition:transform .15s ease,filter .15s,box-shadow .2s}
+.tdl-btn.gold:hover{transform:translateY(-1px)}
+.tdl-btn:active{transform:translateY(1px) scale(.99)}
+.ld-fine{margin:0;color:var(--tdl-faint);font-size:13px}
+.ld-shot{position:relative;display:grid}
+.ld-shot .tdl-frame{position:relative;z-index:2;width:62%;justify-self:start;margin-bottom:-90px;animation:tdlRise .8s .15s cubic-bezier(.2,.7,.2,1) both}
+.ld-photo{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--tdl-line2);box-shadow:var(--tdl-shadow);background:var(--tdl-panel)}
+.ld-photo img{display:block;width:100%;height:auto}
+.ld-shot .ld-photo{width:88%;justify-self:end;animation:tdlRise .8s .3s cubic-bezier(.2,.7,.2,1) both}
+@media (max-width:980px){.ld-shot .tdl-frame{width:78%}.ld-shot .ld-photo{width:100%}}
+.ld-strip{padding:26px 0;border-top:1px solid var(--tdl-line2);border-bottom:1px solid var(--tdl-line2);margin-top:40px}
+.ld-strip .ld-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;justify-content:center}
+.ld-strip span{font:600 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tdl-faint)}
+.ld-strip b{font:700 15px/1 Manrope,Inter,sans-serif;color:var(--tdl-muted);letter-spacing:-.01em}
+.ld-sec{padding:88px 0}
+.ld-alt{background:color-mix(in srgb,var(--tdl-gold) 5%,transparent);border-top:1px solid var(--tdl-line2);border-bottom:1px solid var(--tdl-line2)}
+.ld-sec h2,.ld-cta h2{font:800 clamp(28px,3.6vw,42px)/1.1 Manrope,Inter,sans-serif;letter-spacing:-.025em;margin:10px 0 30px;text-wrap:balance;max-width:20ch}
+.ld-feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.ld-feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.ld-feats{grid-template-columns:1fr}}
+.ld-feat{padding:22px;border:1px solid var(--tdl-line2);border-radius:18px;background:var(--tdl-panel);display:grid;gap:10px;align-content:start;transition:transform .25s ease,border-color .25s,box-shadow .25s}
+.ld-feat:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--tdl-gold) 50%,var(--tdl-line2));box-shadow:var(--tdl-shadow)}
+.ld-feat svg{color:var(--tdl-gold);width:40px;height:40px;padding:9px;border-radius:12px;background:color-mix(in srgb,var(--tdl-gold) 12%,transparent)}
+.ld-feat h3{font:700 18px/1.25 Manrope,Inter,sans-serif;margin:4px 0 0}
+.ld-feat p{margin:0;color:var(--tdl-muted);font-size:15px}
+.ld-howgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+@media (max-width:980px){.ld-howgrid{grid-template-columns:1fr}}
+.ld-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:ld}
+.ld-steps li{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding:16px;border:1px solid var(--tdl-line2);border-radius:16px;background:var(--tdl-panel)}
+.ld-steps li::before{counter-increment:ld;content:counter(ld);grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "IBM Plex Mono",monospace;color:var(--tdl-gold-ink);background:var(--tdl-gold)}
+.ld-steps b{font:700 17px/1.3 Manrope,Inter,sans-serif}.ld-steps span{color:var(--tdl-muted);font-size:15px}
+.ld-tilt{transform:perspective(1400px) rotateY(-6deg) rotateX(2deg);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ld-tilt:hover{transform:none}
+.ld-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:880px}
+@media (max-width:720px){.ld-plans{grid-template-columns:1fr}}
+.ld-plan{position:relative;padding:26px;border:1px solid var(--tdl-line2);border-radius:20px;background:var(--tdl-panel);display:grid;gap:12px;align-content:start}
+.ld-plan h3{font:700 18px/1.2 Manrope,Inter,sans-serif;margin:0}
+.ld-price{font:800 32px/1 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.ld-plan ul{list-style:none;margin:4px 0 10px;padding:0;display:grid;gap:9px}
+.ld-plan li{display:flex;gap:10px;color:var(--tdl-ink);font-size:15px}
+.ld-plan li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:color-mix(in srgb,var(--tdl-up) 16%,transparent);
+  -webkit-mask:none;box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--tdl-up) 16%,transparent);background-image:radial-gradient(circle,var(--tdl-up) 3px,transparent 3.5px)}
+.ld-pro{border-color:color-mix(in srgb,var(--tdl-gold) 60%,transparent);box-shadow:0 24px 60px -30px color-mix(in srgb,var(--tdl-gold) 60%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tdl-gold) 10%,var(--tdl-panel)),var(--tdl-panel) 55%)}
+.ld-badge{position:absolute;top:-11px;right:20px}
+.ld-faqwrap{max-width:860px}
+.ld-faq{display:grid;gap:10px}
+.ld-faq details{border:1px solid var(--tdl-line2);border-radius:16px;background:var(--tdl-panel);overflow:hidden;transition:border-color .25s}
+.ld-faq details[open]{border-color:color-mix(in srgb,var(--tdl-gold) 45%,var(--tdl-line2))}
+.ld-faq summary{list-style:none;cursor:pointer;padding:18px 20px;font:700 16px/1.35 Manrope,Inter,sans-serif;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.ld-faq summary::-webkit-details-marker{display:none}
+.ld-faq summary::after{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--tdl-gold) 14%,transparent);
+  background-image:linear-gradient(var(--tdl-gold),var(--tdl-gold)),linear-gradient(var(--tdl-gold),var(--tdl-gold));background-size:10px 2px,2px 10px;background-position:center;background-repeat:no-repeat;transition:transform .3s ease}
+.ld-faq details[open] summary::after{transform:rotate(45deg)}
+.ld-faq details>div{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.ld-faq details[open]>div{grid-template-rows:1fr;animation:ldOpen .3s ease}
+.ld-faq details>div>p{overflow:hidden;margin:0;padding:0 20px 18px;color:var(--tdl-muted);font-size:15px;max-width:70ch}
+@keyframes ldOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ld-cta{padding:90px 0;text-align:center}
+.ld-cta h2{margin:0 auto 26px;max-width:24ch}
+.ld-foot{padding:26px 0 calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--tdl-line2);color:var(--tdl-faint);font-size:13px}
+.ld-foot .ld-wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+.ld-foot span:first-child{display:flex;align-items:center;gap:8px;color:var(--tdl-muted);font-weight:600}
+.ld-legal{display:flex;gap:14px}.ld-legal a{color:var(--tdl-muted);text-decoration:none}.ld-legal a:hover{color:var(--tdl-gold)}
+/* scroll reveal: a section rises once as it comes into view */
+.ld-rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.ld-rv.in{opacity:1;transform:none}
+.ld-rv.in .ld-feat{animation:tdlRise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
+@media (prefers-reduced-motion:reduce){.ld-rv{opacity:1;transform:none;transition:none}.ld-copy,.ld-shot .tdl-frame,.ld-shot .ld-photo,.ld-rv.in .ld-feat{animation:none}.ld-tilt{transform:none}}
+.ld-back{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 14px;text-decoration:none!important;color:var(--tdl-muted)!important}
+.ld-back::before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.ld-back:hover{color:var(--tdl-gold)!important}
+.ld-copy>p.ld-fine{font-size:13px}
+#ld-pricing .ld-wrap{display:grid;justify-items:center;text-align:center}
+#ld-pricing .ld-plans{width:100%;text-align:left}
+#ld-pricing h2{margin-left:auto;margin-right:auto}
+
+/* ===================== v9 E: landing page, "Ember" layout ===================== */
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#tdl-gate:has(.ld-ember){background:var(--tdl-bg)!important}
+.ld-ember{--ld-serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--ld-dark:#14161A;overflow-x:clip}
+html[data-theme="dark"] .ld-ember{--ld-dark:#F0EDE5}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ld-ember{--ld-dark:#F0EDE5}}
+.ld-ember .ld-wrap{max-width:1200px}
+.ld-ember .ld-navin{min-height:64px}
+.ld-ember .ld-brand b{font:700 18px/1 Manrope,Inter,sans-serif;letter-spacing:-.02em}
+.ld-ember .ld-links{margin-left:28px;margin-right:auto}
+.ld-ember .ld-links a{font-weight:500}
+.ld-signin{background:none;border:0;color:var(--tdl-muted);font:500 14px/1 Inter,sans-serif;padding:10px 12px;cursor:pointer;border-radius:999px}
+.ld-signin:hover{color:var(--tdl-ink)}
+.ld-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ld-dark);background:var(--ld-dark);color:var(--tdl-bg);font:600 14px/1 Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;
+  transition:transform .15s ease,box-shadow .2s,background .2s;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 20px -10px rgba(0,0,0,.5)}
+.ld-pill:hover{transform:translateY(-1px)}
+.ld-pill:active{transform:translateY(1px)}
+.ld-pill:focus-visible,.ld-signin:focus-visible,.ld-tabs button:focus-visible,.ld-steps2 button:focus-visible{outline:2px solid var(--tdl-gold);outline-offset:2px}
+.ld-pill.ld-light{background:var(--tdl-panel);color:var(--tdl-ink);border-color:var(--tdl-line2);box-shadow:none}
+.ld-pill.ld-lg{padding:13px 22px;font-size:15px}
+.ld-pill.block{width:100%}
+@media (max-width:860px){.ld-ember .ld-brand b{display:inline}.ld-ember .ld-act{margin-left:auto}}
+@media (max-width:420px){.ld-ember .ld-brand b{display:none}}
+
+/* hero */
+.ld-hero2{padding:40px 0 0;text-align:center}
+.ld-announce{display:inline-flex;align-items:center;gap:10px;padding:7px 12px;border-radius:999px;border:1px solid var(--tdl-line2);background:var(--tdl-panel);color:var(--tdl-muted);
+  font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;animation:tdlRise .6s both;max-width:100%}
+.ld-announce i{width:6px;height:6px;border-radius:50%;background:var(--tdl-gold);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--tdl-gold) 18%,transparent)}
+.ld-announce b{font-weight:400;color:var(--tdl-faint)}
+.ld-announce:hover{color:var(--tdl-ink)}
+.ld-h1{font:400 clamp(46px,7.4vw,96px)/.98 var(--ld-serif);letter-spacing:-.025em;margin:26px auto 20px;text-wrap:balance;animation:tdlRise .7s .08s cubic-bezier(.2,.7,.2,1) both}
+.ld-sub{max-width:46ch;margin:0 auto;color:var(--tdl-muted);font-size:17px;line-height:1.65;animation:tdlRise .7s .16s cubic-bezier(.2,.7,.2,1) both}
+.ld-hero2 .ld-ctas{justify-content:center;margin-top:26px;animation:tdlRise .7s .24s cubic-bezier(.2,.7,.2,1) both}
+.ld-stage{padding:40px 10px 0;max-width:1440px;margin:0 auto}
+.ld-scenebox{position:relative;border-radius:22px;overflow:hidden;min-height:clamp(440px,42vw,600px);display:grid;place-items:center;isolation:isolate;
+  box-shadow:0 40px 80px -40px rgba(60,30,20,.45);animation:ldGrow 1s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ldGrow{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.ld-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ld-ridges path{animation:ldDrift 22s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -4s);transform-origin:50% 100%}
+@keyframes ldDrift{from{transform:translateX(-1.2%)}to{transform:translateX(1.2%)}}
+.ld-livepill{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:rgba(20,22,26,.32);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.04em;border:1px solid rgba(255,255,255,.25)}
+.ld-livepill i{width:7px;height:7px;border-radius:50%;background:#3fe0a0;box-shadow:0 0 0 0 rgba(63,224,160,.7);animation:ldPulse 2s infinite}
+.ld-livepill.closed i{background:#ffd27a;animation:none}
+@keyframes ldPulse{70%{box-shadow:0 0 0 8px rgba(63,224,160,0)}100%{box-shadow:0 0 0 0 rgba(63,224,160,0)}}
+.ld-chat{display:grid;gap:10px;justify-items:center;width:min(440px,calc(100% - 32px));padding:24px 0 70px}
+.ld-b{margin:0;text-align:left;font-size:14px;line-height:1.5;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.ld-b>i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:7px}
+.ld-sit{background:#15171b;color:#f4f1ea;justify-self:end;max-width:300px}.ld-sit>i{background:#ef6875}
+.ld-coach{background:#fff;color:#1d232b;justify-self:start;max-width:320px}.ld-coach>i{background:#13945f}
+.ld-coach p{margin:0}.ld-coach a{display:inline-block;margin-top:6px;color:#0f7a57;font-weight:600;text-decoration:none}
+.ld-coach p span{opacity:.12;transition:opacity .25s ease}.ld-coach p span.on{opacity:1}
+.ld-ask{background:#15171b;color:#f4f1ea;align-items:center;font-size:13.5px;padding:9px 12px}
+.ld-by{margin:2px 0 0;color:rgba(255,255,255,.85);font-size:12px;display:flex;gap:6px;align-items:center}
+.ld-by b{display:inline-flex;gap:5px;align-items:center}
+.ld-chat .ld-b{opacity:0;transform:translateY(10px)}
+.ld-chat.show .ld-b{animation:ldBub .5s cubic-bezier(.2,.7,.2,1) forwards}
+.ld-chat.show .ld-coach{animation-delay:.55s}.ld-chat.show .ld-ask{animation-delay:.25s}
+@keyframes ldBub{to{opacity:1;transform:none}}
+.ld-tabs{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(20,22,26,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ld-tabs button{border:0;background:none;color:rgba(255,255,255,.75);font:500 13px/1 Inter,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ld-tabs button[aria-selected="true"]{background:rgba(255,255,255,.2);color:#fff}
+
+/* source marquee */
+.ld-marq{padding:56px 0 20px;text-align:center}
+.ld-marq>p{margin:0 0 22px;color:var(--tdl-muted);font-size:14px;padding:0 20px}
+.ld-mq{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ld-mqt{display:flex;width:max-content;animation:ldMarq 38s linear infinite}
+.ld-mq:hover .ld-mqt{animation-play-state:paused}
+.ld-mqt ul{display:flex;gap:56px;list-style:none;margin:0;padding:0 28px}
+.ld-mqt li{font:400 26px/1 var(--ld-serif);color:var(--tdl-faint);white-space:nowrap;letter-spacing:-.01em}
+.ld-mqt li:nth-child(3n){font:700 15px/26px Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+@keyframes ldMarq{to{transform:translateX(-50%)}}
+
+/* sections */
+.ld-sec2{padding:110px 0}
+.ld-center{text-align:center}
+.ld-kick{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tdl-muted)}
+.ld-kick i{width:8px;height:8px;border-radius:50%;background:var(--tdl-gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--tdl-gold) 22%,transparent)}
+.ld-h2{font:400 clamp(36px,5vw,64px)/1.02 var(--ld-serif);letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+.ld-center .ld-h2{margin-left:auto;margin-right:auto}
+#ld-how .ld-h2{text-align:center;max-width:16ch;margin:0 auto 70px}
+#ld-how .ld-kick{display:flex;justify-content:center}
+.ld-words span{color:color-mix(in srgb,var(--tdl-ink) 22%,transparent);transition:color .35s ease}
+.ld-words span.lit{color:var(--tdl-ink)}
+.ld-lede{max-width:52ch;margin:0 auto 46px;color:var(--tdl-muted);font-size:16px}
+
+/* canvas: steps + product panel */
+.ld-canvas{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.ld-canvas-l h3{font:400 30px/1.1 var(--ld-serif);margin:0 0 8px}
+.ld-canvas-l>p{margin:0 0 26px;color:var(--tdl-muted)}
+.ld-steps2{list-style:none;margin:0;padding:0;display:grid}
+.ld-steps2 li{border-top:1px solid var(--tdl-line2);padding:20px 0 22px;min-height:24vh}
+.ld-steps2 li:last-child{border-bottom:1px solid var(--tdl-line2)}
+.ld-steps2 button{all:unset;cursor:pointer;display:flex;gap:16px;align-items:baseline;width:100%}
+.ld-steps2 button span{font:500 12px/1 "IBM Plex Mono",monospace;color:var(--tdl-faint)}
+.ld-steps2 button b{font:600 19px/1.3 Manrope,Inter,sans-serif;color:var(--tdl-faint);transition:color .3s}
+.ld-steps2 p{margin:10px 0 0 34px;color:var(--tdl-muted);font-size:15px;max-width:44ch;opacity:.45;transition:opacity .3s}
+.ld-steps2 li.on b{color:var(--tdl-ink)}.ld-steps2 li.on button span{color:var(--tdl-gold)}.ld-steps2 li.on p{opacity:1}
+.ld-canvas-r{position:sticky;top:96px;border-radius:22px;overflow:hidden;min-height:520px;display:grid;place-items:center;padding:40px 28px;isolation:isolate}
+.ld-panelbg{position:absolute;inset:0;z-index:-1}.ld-panelbg .ld-scene{z-index:0}
+.ld-panel{position:relative;width:min(440px,100%);background:color-mix(in srgb,#fff 92%,transparent);color:#1d232b;border-radius:16px;padding:16px;box-shadow:0 30px 60px -24px rgba(0,0,0,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ld-ph{display:flex;justify-content:space-between;align-items:center;font:600 13px/1 Inter,sans-serif;color:#5e6672}
+.ld-ph>span:first-child{display:flex;gap:7px;align-items:center;color:#1d232b}
+.ld-pc{font:500 12px/1 "IBM Plex Mono",monospace}.ld-pc b{color:#1d232b}
+.ld-ptabs{display:flex;gap:4px;margin:14px 0;padding:3px;background:#f1ede4;border-radius:10px}
+.ld-ptabs span{flex:1;text-align:center;font:500 12px/1 Inter,sans-serif;padding:8px;border-radius:8px;color:#5e6672}
+.ld-ptabs span.on{background:#fff;color:#1d232b;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ld-mocks{display:grid}
+.ld-mock{grid-area:1/1;opacity:0;transform:translateY(8px) scale(.985);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.ld-mock.on{opacity:1;transform:none;pointer-events:auto}
+.ld-illus{position:absolute;right:12px;bottom:-26px;font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.ld-m{border:1px dashed #d9d1c1;border-radius:12px;padding:14px;background:#fff;min-height:250px}
+.ld-mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:12px}
+.ld-mh b{font:700 15px/1.2 Manrope,sans-serif}.ld-mh span{font-size:12px;color:#8e949c}
+.ld-mbar{height:4px;border-radius:4px;background:#efe9dd;overflow:hidden;margin-bottom:12px}.ld-mbar i{display:block;height:100%;width:52%;background:#9c7b3c;border-radius:4px}
+.ld-m1 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ld-m1 li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:#5e6672;padding:7px 8px;border-radius:8px}
+.ld-m1 li span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 11px/1 "IBM Plex Mono",monospace;background:#f1ede4;color:#5e6672}
+.ld-m1 li.done span{background:#13945f;color:#fff}.ld-m1 li.now{background:#f7f2e7;color:#1d232b;font-weight:600}.ld-m1 li.now span{background:#9c7b3c;color:#fff}
+.ld-mlive{color:#13945f!important;font-weight:600}
+.ld-mchart{border-radius:8px;overflow:hidden;background:#fbfaf7;border:1px solid #efe9dd}
+.ld-mchart .tdl-chart{display:block;width:100%;height:auto}
+.ld-mnote{font-size:13px;margin:10px 0;color:#5e6672}.ld-mnote b{color:#1d232b}
+.ld-mbtn{display:flex;gap:6px;flex-wrap:wrap}.ld-mbtn span{font:600 12px/1 Inter,sans-serif;padding:8px 10px;border-radius:8px;background:#f1ede4;color:#1d232b}
+.ld-mbtn .up{background:#13945f;color:#fff}.ld-mbtn .dn{background:#d24b59;color:#fff}
+.ld-m3 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ld-m3 li{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;background:#faf8f3}
+.ld-m3 li>i{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 12px/1 "IBM Plex Mono",monospace;font-style:normal;background:#efe9dd;color:#5e6672}
+.ld-m3 li.lead{background:#f7f2e7;border:1px solid #e6d9bd}.ld-m3 li.lead>i{background:#9c7b3c;color:#fff}
+.ld-m3 b{display:block;font-size:13.5px}.ld-m3 span{font-size:12.5px;color:#5e6672}.ld-m3 em{font:500 11px/1 "IBM Plex Mono",monospace;font-style:normal;color:#9c7b3c}
+.ld-m4 table{width:100%;border-collapse:collapse;font-size:13px}
+.ld-m4 th{text-align:left;font:500 11px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#8e949c;padding:6px 4px;border-bottom:1px solid #efe9dd}
+.ld-m4 td{padding:9px 4px;border-bottom:1px solid #f3efe6}.ld-m4 td:last-child,.ld-m4 th:last-child{text-align:right;font-family:"IBM Plex Mono",monospace}
+.ld-m4 .up{color:#13945f}.ld-m4 .dn{color:#d24b59}
+.ld-curve{width:100%;height:60px;margin-top:10px}.ld-curve path{fill:none;stroke:#9c7b3c;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420}
+.ld-mock.on .ld-curve path{animation:ldDraw 1.4s .2s ease forwards}
+@keyframes ldDraw{to{stroke-dashoffset:0}}
+.ld-mock.on .ld-mbar i{animation:ldBar 1.2s ease both}@keyframes ldBar{from{width:0}}
+.ld-mock.on .ld-m3 li{animation:tdlRise .45s both}.ld-mock.on .ld-m3 li:nth-child(2){animation-delay:.12s}.ld-mock.on .ld-m3 li:nth-child(3){animation-delay:.24s}.ld-mock.on .ld-m3 li:nth-child(4){animation-delay:.4s}
+@media (max-width:980px){.ld-canvas{grid-template-columns:1fr;gap:28px}.ld-canvas-r{position:relative;top:0;min-height:0;order:-1;padding:28px 14px 40px}.ld-steps2 li{min-height:0}}
+
+/* listen in */
+.ld-listen{position:relative;border-radius:22px;overflow:hidden;padding:56px 24px;display:flex;gap:16px;justify-content:center;align-items:stretch;flex-wrap:wrap;isolation:isolate;text-align:left}
+.ld-player{width:min(500px,100%);background:rgba(16,18,22,.9);color:#f0ede5;border-radius:16px;padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 60px -24px rgba(0,0,0,.6);display:grid;gap:12px}
+.ld-pl-h{display:flex;gap:12px;align-items:center}.ld-pl-h b{display:block;font:700 15px/1.2 Manrope,sans-serif}.ld-pl-h div span{font-size:12px;color:#a7afba}
+.ld-av{display:grid}.ld-pl-t{margin-left:auto;font:500 12px/1 "IBM Plex Mono",monospace;color:#a7afba}
+.ld-wave{display:flex;gap:3px;align-items:center;height:26px}
+.ld-wave i{flex:1;height:calc(var(--h) * 100%);min-height:2px;border-radius:2px;background:rgba(240,237,229,.35);transform-origin:center}
+.ld-player.playing .ld-wave i{animation:ldWave .9s ease-in-out infinite alternate;animation-delay:calc(var(--h) * -1.3s);background:#c6a66a}
+@keyframes ldWave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.ld-tr{max-height:190px;overflow-y:auto;display:grid;gap:12px;padding-right:4px;scrollbar-width:thin;-webkit-mask:linear-gradient(180deg,#000 75%,transparent);mask:linear-gradient(180deg,#000 75%,transparent)}
+.ld-tr p{margin:0;font-size:14px;line-height:1.55;color:rgba(240,237,229,.38);cursor:pointer;transition:color .3s}
+.ld-tr p span{display:block;font:500 10px/1.6 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(198,166,106,.6)}
+.ld-tr p.on{color:#f0ede5}.ld-tr p.on span{color:#c6a66a}
+.ld-pl-b{display:flex;gap:12px;align-items:center;font:500 12px/1 "IBM Plex Mono",monospace;color:#a7afba}
+.ld-play{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#14161a;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.ld-play:hover{transform:scale(1.06)}
+.ld-pl-b input{flex:1;min-width:60px;accent-color:#c6a66a}
+.ld-side{width:min(260px,100%);background:color-mix(in srgb,#fff 94%,transparent);color:#1d232b;border-radius:16px;padding:16px;box-shadow:0 30px 60px -24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.ld-side h4{margin:0;font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#8e949c}
+.ld-side h4+*{margin-bottom:14px}
+.ld-chap{margin:0;font:400 26px/1.1 var(--ld-serif);display:grid;gap:4px}.ld-chap span{font:500 11px/1 "IBM Plex Mono",monospace;color:#9c7b3c}
+.ld-q{margin:0;font-size:14px}.ld-qa{display:flex;gap:6px}
+.ld-qa button{flex:1;border:1px solid #ddd5c6;background:#fff;border-radius:10px;padding:9px;font:600 13px/1 Inter,sans-serif;cursor:pointer;color:#1d232b}
+.ld-qa button.sel{border-color:#9c7b3c;background:#f7f2e7}
+.ld-qr{margin:0;font-size:13px;min-height:2.6em}.ld-qr.ok{color:#13945f}.ld-qr.no{color:#d24b59}
+
+/* stats */
+.ld-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--tdl-line2);margin-top:40px}
+.ld-stats>div{padding:22px 22px 4px;border-left:1px solid var(--tdl-line2);display:grid;align-content:start;gap:6px}
+.ld-stats>div:first-child{border-left:0;padding-left:0}
+.ld-stats s{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--tdl-down);text-decoration-thickness:1px}
+.ld-stats b{font:400 clamp(52px,6.4vw,88px)/1 var(--ld-serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ld-stats span{color:var(--tdl-muted);font-size:14px}
+.ld-stats>div:not(:first-child){padding-top:39px}
+@media (max-width:760px){.ld-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-stats>div:nth-child(3){border-left:0;padding-left:0}.ld-stats>div{border-top:1px solid var(--tdl-line2)}.ld-stats>div:nth-child(-n+2){border-top:0}}
+
+/* quotes */
+.ld-qgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:56px;align-items:start}
+.ld-quotes blockquote{margin:0;position:relative}
+.ld-qm{font:400 80px/0.6 var(--ld-serif);color:var(--tdl-gold);display:block;height:34px}
+.ld-quotes blockquote p{margin:0;font:400 clamp(28px,3.4vw,44px)/1.15 var(--ld-serif);letter-spacing:-.01em}
+.ld-quotes blockquote p span{opacity:.15;display:inline-block}
+.ld-quotes blockquote.in p span{animation:ldWord .5s ease forwards;animation-delay:calc(var(--w) * 45ms)}
+@keyframes ldWord{to{opacity:1}}
+.ld-qwho{display:grid;align-self:center}
+.ld-qwho button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 4px;border-top:1px solid var(--tdl-line2);opacity:.5;transition:opacity .25s}
+.ld-qwho button:last-child{border-bottom:1px solid var(--tdl-line2)}
+.ld-qwho button[aria-selected="true"],.ld-qwho button:hover{opacity:1}
+.ld-qwho button:focus-visible{outline:2px solid var(--tdl-gold);outline-offset:2px}
+.ld-qav{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 "IBM Plex Mono",monospace;background:color-mix(in srgb,var(--tdl-gold) 16%,transparent);color:var(--tdl-gold)}
+.ld-qwho b{display:block;font:600 15px/1.3 Manrope,sans-serif}.ld-qwho em{font-style:normal;font-size:13px;color:var(--tdl-muted)}
+@media (max-width:860px){.ld-qgrid{grid-template-columns:1fr;gap:28px}}
+
+/* pricing + faq inside the ember page */
+.ld-ember .ld-plans{margin:36px auto 0;text-align:left}
+.ld-ember .ld-plan{border-radius:18px}
+.ld-ember .ld-price{font:400 44px/1 var(--ld-serif);letter-spacing:-.02em}
+.ld-ember .ld-pro{background:var(--tdl-panel);border-color:var(--ld-dark);box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+.ld-ember .ld-plan .ld-pill{margin-top:auto}
+.ld-ember .ld-fine{color:var(--tdl-faint);font-size:13px;margin:0}
+.ld-ember .ld-faqwrap{max-width:860px}
+.ld-ember .ld-faq details{border-radius:14px}
+
+/* final call to action over a night scene */
+.ld-final{padding:20px 12px 80px}
+.ld-finalbox{position:relative;max-width:1400px;margin:0 auto;border-radius:24px;overflow:hidden;isolation:isolate;min-height:520px;display:grid;place-items:center;text-align:center;color:#fff;padding:70px 20px}
+.ld-finalin{display:grid;justify-items:center;gap:6px;max-width:620px}
+.ld-finalin .ld-h2{color:#fff;margin-bottom:8px}
+.ld-finalin>p{margin:0 0 18px;color:rgba(255,255,255,.82)}
+.ld-kick-l{color:rgba(255,255,255,.8)}
+.ld-mail{display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:min(460px,100%)}
+.ld-mail input{flex:1;min-width:0;border:0;background:none;color:#fff;font:400 15px/1 Inter,sans-serif;padding:10px 14px;outline:none}
+.ld-mail input::placeholder{color:rgba(255,255,255,.6)}
+.ld-mail .ld-pill.ld-light{background:#fff;color:#14161a;border-color:#fff}
+.ld-mail:focus-within{border-color:rgba(255,255,255,.7)}
+.ld-alt2{margin:10px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
+.ld-alt2 button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:#fff}
+.ld-trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin:18px 0 0;padding:0;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.ld-trust li::before{content:"";display:inline-block;width:8px;height:8px;border:1px solid currentColor;border-radius:50%;margin-right:7px;vertical-align:-1px}
+
+/* footer */
+.ld-foot2{padding:30px 0 calc(24px + env(safe-area-inset-bottom));overflow:hidden}
+.ld-fgrid{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:30px}
+.ld-fgrid h5{margin:0 0 14px;font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tdl-faint)}
+.ld-fgrid>div:not(.ld-fbrand){display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ld-fgrid a,.ld-fgrid button{all:unset;cursor:pointer;color:var(--tdl-muted);font-size:14px}
+.ld-fgrid a:hover,.ld-fgrid button:hover{color:var(--tdl-ink)}
+.ld-fgrid a:focus-visible,.ld-fgrid button:focus-visible{outline:2px solid var(--tdl-gold);outline-offset:2px;border-radius:4px}
+.ld-fbrand>span{display:flex;gap:8px;align-items:center;font:700 17px/1 Manrope,sans-serif}
+.ld-fbrand p{color:var(--tdl-muted);font-size:14px;max-width:32ch;margin:12px 0 14px}
+.ld-fgrid .ld-status{display:inline-flex;gap:8px;align-items:center;font-size:13px}
+.ld-fgrid .ld-status i{width:7px;height:7px;border-radius:50%;background:var(--tdl-faint)}
+.ld-status.ok i{background:var(--tdl-up);box-shadow:0 0 0 3px color-mix(in srgb,var(--tdl-up) 20%,transparent)}
+.ld-status.bad i{background:#e0a23a}
+@media (max-width:760px){.ld-fgrid{grid-template-columns:1fr 1fr}.ld-fbrand{grid-column:1/-1}}
+.ld-giant{font:400 clamp(80px,17vw,250px)/.9 var(--ld-serif);letter-spacing:-.04em;text-align:center;white-space:nowrap;margin:50px 0 -0.08em;
+  background:linear-gradient(180deg,var(--tdl-ink) 30%,transparent 95%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+.ld-fbot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;padding-top:18px;border-top:1px solid var(--tdl-line2);color:var(--tdl-faint);font-size:12.5px}
+
+/* motion: sections rise once; everything is visible for reduced motion */
+.ld-ember .ld-rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.ld-ember .ld-rv.in{opacity:1;transform:none}
+@media (max-width:620px){.ld-sec2{padding:76px 0}.ld-hero2{padding-top:26px}.ld-stage{padding:28px 8px 0}.ld-scenebox{border-radius:18px;min-height:500px}.ld-chat{padding-bottom:80px}
+  .ld-listen{padding:28px 12px}.ld-sub{font-size:16px}.ld-tabs button{padding:8px 10px;font-size:12.5px}.ld-livepill{left:12px;right:auto;top:12px}.ld-chat{padding-top:46px}}
+@media (prefers-reduced-motion:reduce){.ld-ridges path,.ld-mqt,.ld-livepill i,.ld-player.playing .ld-wave i{animation:none}.ld-chat .ld-b{opacity:1;transform:none}.ld-chat.show .ld-b{animation:none}
+  .ld-quotes blockquote p span{opacity:1}.ld-mock{transition:none}.ld-h1,.ld-sub,.ld-announce,.ld-hero2 .ld-ctas,.ld-scenebox{animation:none}.ld-curve path{stroke-dashoffset:0}}
+@media (max-width:620px){.ld-anx{display:none}}
+
+/* ===================== v9 E2: more motion, the Desk's gold instead of black ===================== */
+/* primary buttons: the Desk's gold, with a light sweep */
+.ld-ember{--ld-dark:var(--tdl-gold)}
+.ld-pill{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--tdl-gold) 88%,#fff),var(--tdl-gold));border-color:color-mix(in srgb,var(--tdl-gold) 80%,#000);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 24px -12px color-mix(in srgb,var(--tdl-gold) 80%,transparent)}
+html[data-theme="dark"] .ld-pill{color:#14110A}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ld-pill{color:#14110A}}
+.ld-pill::after{content:"";position:absolute;inset:-2px auto -2px -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ldShine 5.5s ease-in-out infinite}
+.ld-pill:hover::after{animation-duration:1.1s}
+@keyframes ldShine{0%,70%{left:-60%}100%{left:130%}}
+.ld-pill.ld-light::after{display:none}
+.ld-pill.ld-light{color:var(--tdl-ink)}
+.ld-mail .ld-pill.ld-light{color:#14161a}
+/* logo: the three candles breathe */
+.tdl-logo .c1,.tdl-logo .c2,.tdl-logo .c3{transform-box:fill-box;transform-origin:50% 100%;animation:ldBob 3.2s ease-in-out infinite}
+.tdl-logo .c2{animation-delay:.4s}.tdl-logo .c3{animation-delay:.8s}
+@keyframes ldBob{0%,100%{transform:none}50%{transform:translateY(-1.2px) scaleY(1.06)}}
+/* scroll progress */
+.ld-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--tdl-gold),#e8a06a);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+/* headline: words rise one by one, "calmly" in gold italic */
+.ld-h1{animation:none!important}
+.ld-ln{display:inline-block}
+.ld-wd{display:inline-block;opacity:0;transform:translateY(.45em) rotate(2deg);filter:blur(6px);animation:ldWd .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.12s + var(--i) * .11s)}
+@keyframes ldWd{to{opacity:1;transform:none;filter:none}}
+.ld-h1 em{font-style:italic;background:linear-gradient(90deg,var(--tdl-gold),#d9894f,var(--tdl-gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ldGlint 6s ease-in-out infinite;padding-right:.06em}
+@keyframes ldGlint{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+/* hero scene: parallax ridges, rising embers, a breathing sun */
+.ld-par{transform:translateY(calc(var(--py,0) * (var(--k) + 1) * 18px));transition:transform .2s linear}
+.ld-scenebox .ld-scene>rect:nth-of-type(2){animation:ldSun 7s ease-in-out infinite alternate;transform-origin:62% 46%}
+@keyframes ldSun{from{opacity:.75}to{opacity:1}}
+.ld-embers{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ld-embers i{position:absolute;left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff3c4;box-shadow:0 0 8px 2px rgba(255,214,150,.8);opacity:0;animation:ldEmber var(--du) linear infinite;animation-delay:var(--de)}
+@keyframes ldEmber{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}60%{opacity:.6}100%{opacity:0;transform:translate(40px,-560px)}}
+.ld-chat,.ld-tabs,.ld-livepill{z-index:2}
+/* a candle being born (illustration) */
+.ld-born{position:absolute;left:18px;bottom:70px;margin:0;width:262px;padding:10px 12px 8px;border-radius:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.45);z-index:2;color:#1d232b;text-align:left;animation:ldFloat 6s ease-in-out infinite}
+@keyframes ldFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ld-born figcaption{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+.ld-born figcaption span{font:500 9px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e949c}
+.ld-born svg{display:block;width:100%;height:auto;margin:4px 0 2px}
+.ld-born .now rect,.ld-born .now line{filter:drop-shadow(0 0 3px rgba(156,123,60,.5))}
+.ld-born p{margin:0;font:500 10px/1.4 "IBM Plex Mono",monospace;color:#5e6672;white-space:nowrap}
+.ld-born p b{font-weight:600}.ld-born p .up{color:#13945f}.ld-born p .dn{color:#d24b59}
+@media (max-width:860px){.ld-born{display:none}}
+/* second marquee: the modules, moving the other way */
+.ld-mq2{margin-top:26px}
+.ld-mq2 .ld-mqt{animation-direction:reverse;animation-duration:52s}
+.ld-mq2 li{font:600 15px/1 Manrope,Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--tdl-muted)!important;padding:10px 16px;border:1px solid var(--tdl-line2);border-radius:999px;background:var(--tdl-panel);display:flex;gap:10px;align-items:center}
+.ld-mq2 li span{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--tdl-gold)}
+.ld-mq2 ul{gap:12px;padding:0 6px}
+/* cards: a soft light under the pointer */
+.ld-plan,.ld-faq details,.ld-steps2 li,.ld-qwho button{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--tdl-gold) 12%,transparent),transparent 70%)}
+.ld-panel,.ld-player{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+/* member plan: a slowly turning gold edge */
+@property --ldang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.ld-ember .ld-pro{border:1px solid transparent;background:linear-gradient(var(--tdl-bg),var(--tdl-bg)) padding-box,conic-gradient(from var(--ldang),var(--tdl-gold),transparent 30%,#e8a06a 50%,transparent 70%,var(--tdl-gold)) border-box;animation:ldSpin 6s linear infinite}
+.ld-ember .ld-pro{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--tdl-gold) 12%,transparent),transparent 70%),linear-gradient(var(--tdl-bg),var(--tdl-bg)),conic-gradient(from var(--ldang),var(--tdl-gold),transparent 30%,#e8a06a 50%,transparent 70%,var(--tdl-gold));background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box}
+@keyframes ldSpin{to{--ldang:360deg}}
+/* stats: a gold line draws under each number */
+.ld-stats>div{position:relative}
+.ld-stats>div::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--tdl-gold);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+#ld-stats.in .ld-stats>div::after{width:60%}
+#ld-stats.in .ld-stats>div:nth-child(2)::after{transition-delay:.15s}#ld-stats.in .ld-stats>div:nth-child(3)::after{transition-delay:.3s}#ld-stats.in .ld-stats>div:nth-child(4)::after{transition-delay:.45s}
+/* night scene: stars twinkle, a shooting star now and then */
+.ld-star{animation:ldTw 3.6s ease-in-out infinite;animation-delay:var(--t)}
+@keyframes ldTw{50%{opacity:.15}}
+.ld-shoot{stroke-dasharray:90 400;stroke-dashoffset:90;animation:ldShoot 7s ease-in infinite 2s;opacity:.9}
+@keyframes ldShoot{0%{stroke-dashoffset:90;transform:translate(0,0);opacity:0}4%{opacity:1}12%{stroke-dashoffset:-300;transform:translate(-320px,170px);opacity:0}100%{opacity:0;transform:translate(-320px,170px)}}
+.ld-finalin{position:relative;z-index:1}
+/* steps: the active number glows */
+.ld-steps2 li{position:relative;padding-left:6px;padding-right:6px;border-radius:0}
+.ld-steps2 li.on::before{content:"";position:absolute;left:-14px;top:22px;width:3px;height:calc(100% - 44px);border-radius:3px;background:var(--tdl-gold);animation:ldGrowY .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes ldGrowY{from{transform:scaleY(0)}}
+@media (max-width:980px){.ld-steps2 li.on::before{left:-8px}}
+@media (prefers-reduced-motion:reduce){.ld-pill::after,.tdl-logo *,.ld-wd,.ld-h1 em,.ld-embers,.ld-born,.ld-star,.ld-shoot,.ld-ember .ld-pro,.ld-scenebox .ld-scene>rect{animation:none!important}
+  .ld-wd{opacity:1;transform:none;filter:none}.ld-embers,.ld-shoot{display:none}.ld-par{transform:none}}
+
+.tdl-welcome{all:unset;cursor:pointer;font:500 .72rem var(--f-mono,monospace);color:var(--gold);margin-top:4px}.tdl-welcome:hover{text-decoration:underline}</style>
+<script>
+/*
+ * The public landing page, shared by the website (gate.js shows it to signed-out visitors)
+ * and the Claude artifact (v9l.js shows it when the Desk opens).
+ * Everything on it is the Desk's own content: real features, real lessons and narration,
+ * real price settings, real sources. Example coaching and product panels are labelled.
+ * TDLLanding.render(host, config, { go(kind, email), legal: "<a>…", health: false })
+ */
+(function () {
+  "use strict";
+  if (window.TDLLanding) return;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const MARK = (s) => `<svg class="tdl-logo" width="${s}" height="${s}" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#F1E8D6"/><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="none" stroke="#9C7B3C" stroke-opacity=".28"/><g class="c1"><line x1="9" y1="7" x2="9" y2="23" stroke="#D24B59" stroke-width="1.6" stroke-linecap="round"/><rect x="6.5" y="11" width="5" height="8" rx="1" fill="#D24B59"/></g><g class="c2"><line x1="15" y1="5" x2="15" y2="22" stroke="#13945F" stroke-width="1.6" stroke-linecap="round"/><rect x="12.5" y="8" width="5" height="10" rx="1" fill="#13945F"/></g><g class="c3"><line x1="21" y1="4" x2="21" y2="17" stroke="#9C7B3C" stroke-width="1.6" stroke-linecap="round"/><rect x="18.5" y="6" width="5" height="7" rx="1" fill="#9C7B3C"/></g></svg>`;
+  const SHOW_C = [[62, 70, 58, 66], [66, 74, 63, 64], [64, 68, 55, 57], [57, 61, 50, 59], [59, 71, 58, 70], [70, 78, 68, 76], [76, 80, 71, 72], [72, 84, 71, 83], [83, 92, 81, 90], [90, 94, 85, 87], [87, 98, 86, 97], [97, 104, 95, 102]];
+  const SHOW_SVG = (() => {
+    const W = 520, H = 220, lo = 48, hi = 106, y = (v) => H - 14 - ((v - lo) / (hi - lo)) * (H - 28), cw = W / SHOW_C.length;
+    return `<svg class="tdl-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Illustration: candles forming an uptrend">` +
+      [0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" class="g"/>`).join("") +
+      SHOW_C.map(([o, h, l, c], i) => {
+        const x = i * cw + cw / 2, up = c >= o, top = y(Math.max(o, c)), bot = y(Math.min(o, c));
+        return `<g class="${up ? "u" : "d"}" style="--i:${i}"><line x1="${x}" x2="${x}" y1="${y(h)}" y2="${y(l)}"/><rect x="${x - cw * 0.28}" y="${top}" width="${cw * 0.56}" height="${Math.max(2, bot - top)}" rx="2"/></g>`;
+      }).join("") +
+      `<path class="trend" d="M ${cw * 0.5} ${y(59)} L ${cw * 3.5} ${y(52)} L ${cw * 6.5} ${y(73)} L ${cw * 9.5} ${y(86)} L ${cw * 11.5} ${y(100)}"/></svg>`;
+  })();
+  /* ---------------- public landing page (signed-out visitors) ----------------
+     Everything on it is the Desk's own content: real features, real price settings, real sources. */
+  const LAND_FAQ = [
+    ["Is this financial advice?", "No. The Desk is general education. It explains how markets, candles, risk and prop firm rules work, and never tells you to buy or sell. Every scenario comes with the level that would prove it wrong."],
+    ["What do I get for free?", "The free preview opens the first lessons and the course pages so you can try the teaching style. Membership unlocks every lesson, live prices and news, the AI research team, the trainer, the journal and sync."],
+    ["Where does the market data come from?", "Yahoo Finance, Nasdaq, the CFTC, the Fed, the RBA, the ECB, Coinbase and TradingView. Each number shows its source and the Sydney time it was read. Futures quotes can be delayed by about 10 minutes."],
+    ["Can I cancel any time?", "Yes. Manage subscription in your account opens Stripe's billing page, where you can cancel, change your card or download invoices. You keep access until the end of the period you paid for."],
+    ["Does it work on my phone?", "Yes. The Desk is built for phone and laptop, keeps your progress in sync, and lessons keep playing when you switch apps while the narration is on."],
+    ["I'm a complete beginner. Is that OK?", "That is who it is for. The path starts with what a candle is and builds one step at a time to market structure, risk and a written trading plan."],
+  ];
+  /* Hero scene: a sunset over ridges whose skyline is drawn from candles (an illustration, not data) */
+  const LD_SCENE = (night) => {
+    const W = 1440, H = 640, rnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const ridge = (seed, base, amp, step) => { const r = rnd(seed); let y = base, d = `M-80 ${H} L-80 ${base}`; for (let x = -80; x <= W + 80 + step; x += step) { y = Math.max(base - amp, Math.min(base + amp * 0.6, y + (r() - 0.52) * amp * 0.55)); d += ` L${x} ${y.toFixed(1)}`; } return d + ` L${W + 80} ${H} Z`; };
+    const sr = rnd(4242), stars = night ? Array.from({ length: 110 }, () => { const r = sr; return `<circle class="ld-star" style="--t:${(r() * 4).toFixed(2)}s" cx="${(r() * W).toFixed(0)}" cy="${(r() * 330).toFixed(0)}" r="${(r() * 1.3 + 0.3).toFixed(2)}" fill="#fff" opacity="${(r() * 0.6 + 0.25).toFixed(2)}"/>`; }).join("") : "";
+    const sky = night ? `<stop offset="0" stop-color="#121a33"/><stop offset=".55" stop-color="#3a2f55"/><stop offset="1" stop-color="#7d5a73"/>` : `<stop offset="0" stop-color="#f3c977"/><stop offset=".5" stop-color="#e8a06a"/><stop offset="1" stop-color="#b9707a"/>`;
+    const cols = night ? ["#2c2b4a", "#22223b", "#18182b", "#0f101c"] : ["#d89a7a", "#bf7c78", "#9c6474", "#6f4a5e"];
+    return `<svg class="ld-scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ldsky${night ? "n" : "d"}" x1="0" y1="0" x2="0" y2="1">${sky}</linearGradient>
+      <radialGradient id="ldsun${night ? "n" : "d"}" cx=".62" cy=".46" r=".34"><stop offset="0" stop-color="${night ? "#c9b6ff" : "#fff3c4"}" stop-opacity="${night ? ".25" : ".95"}"/><stop offset="1" stop-color="${night ? "#c9b6ff" : "#fff3c4"}" stop-opacity="0"/></radialGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#ldsky${night ? "n" : "d"})"/><rect width="${W}" height="${H}" fill="url(#ldsun${night ? "n" : "d"})"/>${stars}
+      <g class="ld-ridges">${[[11, 330, 70, 48], [29, 400, 80, 40], [47, 470, 70, 34], [83, 540, 60, 28]].map(([s, b, a, st], i) => `<g class="ld-par" style="--k:${i}"><path d="${ridge(s, b, a, st)}" fill="${cols[i]}" style="--d:${i}"/></g>`).join("")}</g>${night ? `<line class="ld-shoot" x1="1100" y1="60" x2="1180" y2="20" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : ""}</svg>`;
+  };
+  /* example situations for the hero (education, clearly labelled; no live numbers) */
+  const LD_SCEN = [
+    ["Breakout", "Example: price just pushed above yesterday's high on a big green candle.", "Before anything, mark where the idea is wrong: below the breakout candle's low. Size the trade from that stop, then wait for the candle to close.", "Is this breakout real?"],
+    ["Range day", "Example: price has bounced between the same two levels all morning.", "In a range the edges matter, not the middle. Note both levels, and what a close outside either one would change.", "Why does it keep reversing?"],
+    ["News spike", "Example: CPI just came out and NQ moved fast in one minute.", "News makes long wicks and wide spreads. Let the first 5-minute candle close, then read it like any other candle.", "Should I chase this move?"],
+  ];
+  /* the real narration and captions of "How a candle is born" (public/audio/w-candle.mp3) */
+  const LD_LESSON = { id: "w-candle", t: "How a candle is born", ch: [[0, 7.219], [7.219, 6.473], [13.692, 7.347], [21.039, 4.361], [25.4, 9.886], [35.286, 8.499], [43.785, 10.59], [54.375, 13.214]], total: 67.589,
+    cap: ["How a candle is born. Watch one candle form tick by tick and see where open, high, low and close come from.",
+      "Each candle is one slice of time. These are 1-hour candles, so each one is 60 minutes of trading.",
+      "Watch a new hour begin. The price ticks around: first down, then up, then settles. The candle grows as it happens.",
+      "Open: the first trade of the hour, at 101.00.",
+      "High and low: the furthest price went up (102.60) and down (100.30). These make the thin lines called wicks.",
+      "Close: the last trade, at 102.30. Close above open makes it a green (bullish) candle. Buyers won this hour.",
+      "The thick part between open and close is the body. Big body = conviction. Long wicks = rejection. That's how you read the fight inside every candle.",
+      "Open and close make the body; the high and low are the tips of the wicks. Close above open is a green candle; close below open is red. A big body shows conviction; a long wick shows rejection."],
+    names: ["Intro", "One slice of time", "A new hour", "Open", "High and low", "Close", "The body", "Recap"] };
+  const LD_QUOTES = [
+    ["Big body means conviction. Long wicks mean rejection. That's how you read the fight inside every candle.", "How a candle is born", "Module 2 · Candles"],
+    ["Decide where you are wrong before you decide how much to trade. The stop sets the size, not the other way round.", "Risk per trade", "Module 5 · Risk"],
+    ["A plan you wrote down on a calm day protects you from the decisions you'd make on a loud one.", "Trading psychology", "Module 9 · Mindset"],
+  ];
+  /* CME equity and metals futures: Sunday 6 pm to Friday 5 pm New York time, with a one-hour break each day at 5 pm */
+  function ldSession() {
+    const now = new Date(), f = (o) => new Intl.DateTimeFormat("en-AU", o).format(now);
+    const ny = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hour12: false }).formatToParts(now);
+    const wd = ny.find((p) => p.type === "weekday").value, h = +ny.find((p) => p.type === "hour").value % 24;
+    const open = !(wd === "Sat" || (wd === "Sun" && h < 18) || (wd === "Fri" && h >= 17) || h === 17);
+    return { open, syd: f({ timeZone: "Australia/Sydney", hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s/g, " ").toLowerCase() };
+  }
+  const ldWords = (s) => s.split(" ").map((w, i) => `<span style="--w:${i}">${w}</span>`).join(" ");
+
+  function render(g, c, opts) {
+    c = c || {}; opts = opts || {};
+    if (!document.getElementById("ld-serif")) { const l = document.createElement("link"); l.id = "ld-serif"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"; document.head.appendChild(l); }
+    const fp = c.freePreview || {}, price = c.priceLabel ? esc(c.priceLabel) : "Monthly plan";
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const steps = [
+      ["Learn the basics", "Short narrated lessons with captions, chapters and a quick check at the end. 11 modules, in order, from your first candle to a prop firm plan."],
+      ["Practise on the trainer", "Charts stream candle by candle and pause when a setup forms. Decide long, short or wait, then see how it played out."],
+      ["Research with the AI team", "Specialist agents read real candles, news and Fed odds. A lead analyst writes scenarios, each with the level that proves it wrong."],
+      ["Plan and journal", "Size every trade from its stop, log it in R, and watch your own equity curve tell you what works."],
+    ];
+    const mocks = [
+      `<div class="ld-m ld-m1"><div class="ld-mh"><b>How a candle is born</b><span>Module 2 · 1:08</span></div><div class="ld-mbar"><i></i></div>
+        <ol>${LD_LESSON.names.slice(0, 6).map((n, i) => `<li class="${i < 3 ? "done" : i === 3 ? "now" : ""}"><span>${i + 1}</span>${n}</li>`).join("")}</ol></div>`,
+      `<div class="ld-m ld-m2"><div class="ld-mh"><b>Trainer</b><span class="ld-mlive">Auto-play · Normal</span></div><div class="ld-mchart">${SHOW_SVG}</div>
+        <p class="ld-mnote"><b>Setup forming.</b> A pattern right at the 20 average in a clear trend.</p><div class="ld-mbtn"><span class="up">Go long</span><span class="dn">Go short</span><span>Let it pass</span></div></div>`,
+      `<div class="ld-m ld-m3"><div class="ld-mh"><b>AI research team</b><span>Gold futures</span></div>
+        <ul><li><i>T</i><div><b>Technical analyst</b><span>Trend and key levels from the daily and hourly candles <em>[e1]</em></span></div></li>
+        <li><i>N</i><div><b>News analyst</b><span>Headlines from the last 24 hours, each linked <em>[e2]</em></span></div></li>
+        <li><i>M</i><div><b>Macro analyst</b><span>Fed rate odds and the economic calendar <em>[e3]</em></span></div></li>
+        <li class="lead"><i>L</i><div><b>Lead analyst</b><span>Two scenarios, each with its invalidation level and the evidence behind it</span></div></li></ul></div>`,
+      `<div class="ld-m ld-m4"><div class="ld-mh"><b>Journal</b><span>Example entries</span></div>
+        <table><thead><tr><th>Setup</th><th>Risk</th><th>Result</th></tr></thead><tbody>
+        <tr><td>Pullback to 20 average</td><td>1R</td><td class="up">+2.0R</td></tr><tr><td>Range edge fade</td><td>1R</td><td class="dn">−1.0R</td></tr><tr><td>Breakout retest</td><td>1R</td><td class="up">+1.4R</td></tr></tbody></table>
+        <svg viewBox="0 0 300 70" class="ld-curve" aria-hidden="true"><path d="M0 60 L60 52 L100 56 L150 38 L190 44 L240 24 L300 14"/></svg></div>`,
+    ];
+    const navLinks = [["#ld-how", "How it works"], ["#ld-listen", "Lessons"], ["#ld-pricing", "Pricing"], ["#ld-faq", "FAQ"]];
+    g.innerHTML = `<div class="tdl-land ld-ember">
+      <header class="ld-nav"><i class="ld-prog" aria-hidden="true"></i><div class="ld-wrap ld-navin"><a class="ld-brand" href="#top">${MARK(28)}<b>Trading Desk</b></a>
+        <nav class="ld-links" aria-label="Page sections">${navLinks.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
+        <span class="ld-act"><button class="ld-signin" type="button" data-ld="in">Sign in</button><button class="ld-pill" type="button" data-ld="up">Get started</button></span></div></header>
+
+      <section class="ld-hero2" id="top"><div class="ld-wrap">
+        <a class="ld-announce" href="#ld-how"><i></i><span>New: Macro and Calendar tab<span class="ld-anx">, with Fed, RBA and ECB news</span></span><b aria-hidden="true">›</b></a>
+        <h1 class="ld-h1"><span class="ld-ln">${["Every", "candle,"].map((w, i) => `<span class="ld-wd" style="--i:${i}">${w}</span>`).join(" ")}</span><br><span class="ld-ln">${["explained", "<em>calmly.</em>"].map((w, i) => `<span class="ld-wd" style="--i:${i + 2}">${w}</span>`).join(" ")}</span></h1>
+        <p class="ld-sub">Narrated lessons, a trainer that streams charts and an AI research team on real market data. For beginners trading NQ, ES and gold on prop firm accounts.</p>
+        <div class="ld-ctas"><button class="ld-pill ld-lg" type="button" data-ld="up">Get started</button>${fp.enabled ? `<button class="ld-pill ld-lg ld-light" type="button" data-ld="preview">Try the free preview</button>` : ""}</div>
+      </div>
+      <div class="ld-stage"><div class="ld-scenebox">${LD_SCENE(false)}<div class="ld-embers" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--s:${2 + (i % 4)}px;--du:${7 + (i * 1.7) % 7}s;--de:${-(i * 0.9) % 9}s"></i>`).join("")}</div>
+        <figure class="ld-born" aria-label="Illustration: a candle forming tick by tick"><figcaption><b>A candle is born</b><span>Illustration</span></figcaption><svg viewBox="0 0 200 110" id="ldBornSvg"></svg><p id="ldBornOhlc"></p></figure>
+        <span class="ld-livepill" id="ldLive"><i></i><span></span></span>
+        <div class="ld-chat" aria-live="polite">
+          <p class="ld-b ld-sit"><i></i><span id="ldSit"></span></p>
+          <div class="ld-b ld-coach"><i></i><div><p id="ldCoach"></p><a href="#ld-how">See how</a></div></div>
+          <p class="ld-b ld-ask"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5v4M5 3v8M8 4v6M11 6v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span id="ldAsk"></span></p>
+          <p class="ld-by">Example coaching · <b>${MARK(14)} Trading Desk</b></p>
+        </div>
+        <div class="ld-tabs" role="tablist" aria-label="Example situations">${LD_SCEN.map((s, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-sc="${i}">${s[0]}</button>`).join("")}</div>
+      </div></div></section>
+
+      <section class="ld-marq" aria-label="Market data sources"><p>Market data from eight free sources, each one named next to its numbers</p>
+        <div class="ld-mq"><div class="ld-mqt">${[0, 1].map((k) => `<ul${k ? ' aria-hidden="true"' : ""}>${["Yahoo Finance", "Nasdaq", "CFTC", "Federal Reserve", "RBA", "ECB", "Coinbase", "TradingView"].map((s) => `<li>${s}</li>`).join("")}</ul>`).join("")}</div></div>
+        <div class="ld-mq ld-mq2" aria-label="The 11 modules"><div class="ld-mqt">${[0, 1].map((k) => `<ul${k ? ' aria-hidden="true"' : ""}>${["How markets work", "Candlesticks", "Risk first", "Market structure", "Levels and zones", "Core strategies", "Liquidity", "Multi-timeframe and execution", "Indicators and context", "Psychology and process", "The prop firm path"].map((s, i) => `<li><span>${String(i + 1).padStart(2, "0")}</span>${s}</li>`).join("")}</ul>`).join("")}</div></div></section>
+
+      <section class="ld-sec2" id="ld-how"><div class="ld-wrap">
+        <p class="ld-kick"><i></i>The Desk way</p>
+        <h2 class="ld-h2 ld-words">${ldWords("Built for traders who want to understand, not copy.")}</h2>
+        <div class="ld-canvas">
+          <div class="ld-canvas-l"><h3>One path, four habits</h3><p>Everything a beginner needs, in the order it makes sense.</p>
+            <ol class="ld-steps2">${steps.map(([t, d], i) => `<li data-st="${i}"${i === 0 ? ' class="on"' : ""}><button type="button"><span>0${i + 1}</span><b>${t}</b></button><p>${d}</p></li>`).join("")}</ol></div>
+          <div class="ld-canvas-r"><div class="ld-panelbg">${LD_SCENE(false)}</div><div class="ld-panel"><div class="ld-ph"><span>${MARK(16)} Trading Desk</span><span class="ld-pc"><b id="ldStepN">1</b>/4</span></div>
+            <div class="ld-ptabs"><span class="on">Phone</span><span>Laptop</span><span>Synced</span></div>
+            <div class="ld-mocks">${mocks.map((m, i) => `<div class="ld-mock${i === 0 ? " on" : ""}" data-mk="${i}">${m}</div>`).join("")}</div><span class="ld-illus">Illustration</span></div></div>
+        </div></div></section>
+
+      <section class="ld-sec2 ld-center" id="ld-listen"><div class="ld-wrap">
+        <p class="ld-kick"><i></i>Listen in</p>
+        <h2 class="ld-h2">Patient, every lesson.<br>Even at 2 a.m.</h2>
+        <p class="ld-lede">A real lesson, start to finish: the narration you hear inside the Desk, with captions that follow the voice.</p>
+        <div class="ld-listen"><div class="ld-panelbg">${LD_SCENE(false)}</div>
+          <div class="ld-player" id="ldPlayer">
+            <div class="ld-pl-h"><span class="ld-av">${MARK(34)}</span><div><b>${LD_LESSON.t}</b><span>Module 2 · narrated lesson</span></div><span class="ld-pl-t" id="ldT">0:00</span></div>
+            <div class="ld-wave" aria-hidden="true">${Array.from({ length: 64 }, (_, i) => `<i style="--h:${(0.25 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))).toFixed(2)}"></i>`).join("")}</div>
+            <div class="ld-tr" id="ldTr">${LD_LESSON.cap.map((s, i) => `<p data-c="${i}"><span>${LD_LESSON.names[i]}</span>${esc(s)}</p>`).join("")}</div>
+            <div class="ld-pl-b"><button type="button" class="ld-play" id="ldPlay" aria-label="Play the lesson narration"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3.5 1.5v11l9-5.5z"/></svg></button>
+              <input type="range" id="ldSeek" min="0" max="${Math.round(LD_LESSON.total * 10)}" value="0" aria-label="Position in the lesson"><span id="ldDur">0:00 / ${Math.floor(LD_LESSON.total / 60)}:${String(Math.round(LD_LESSON.total % 60)).padStart(2, "0")}</span></div>
+            <audio id="ldAudio" preload="none" src="audio/${LD_LESSON.id}.mp3"></audio>
+          </div>
+          <aside class="ld-side"><h4>Chapter</h4><p class="ld-chap" id="ldChap"><span>1/8</span>${LD_LESSON.names[0]}</p>
+            <h4>Check yourself</h4><p class="ld-q">Close above open makes the candle…</p><div class="ld-qa"><button type="button" data-qa="1">Green</button><button type="button" data-qa="0">Red</button></div><p class="ld-qr" id="ldQr" aria-live="polite"></p></aside>
+        </div></div></section>
+
+      <section class="ld-sec2" id="ld-stats"><div class="ld-wrap">
+        <p class="ld-kick"><i></i>The whole course</p>
+        <h2 class="ld-h2 ld-words">${ldWords("From first candle to a written plan.")}</h2>
+        <div class="ld-stats"><div><s>Scattered videos</s><b data-n="94">94</b><span>Lessons in one path</span></div><div><b data-n="11">11</b><span>Modules, in order</span></div><div><b data-n="105">105</b><span>Narrated recordings</span></div><div><b data-n="8">8</b><span>Free data sources, each named</span></div></div>
+      </div></section>
+
+      <section class="ld-sec2 ld-quotes"><div class="ld-wrap ld-qgrid">
+        <div><p class="ld-kick"><i></i>From the lessons</p><blockquote id="ldQuote"><span class="ld-qm">“</span><p>${ldWords(LD_QUOTES[0][0])}</p></blockquote></div>
+        <div class="ld-qwho" role="tablist" aria-label="Lesson quotes">${LD_QUOTES.map((q, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-q="${i}"><span class="ld-qav">${q[2].match(/\d+/)[0]}</span><span><b>${q[1]}</b><em>${q[2]}</em></span></button>`).join("")}</div>
+      </div></section>
+
+      <section class="ld-sec2 ld-center" id="ld-pricing"><div class="ld-wrap"><p class="ld-kick"><i></i>Pricing</p><h2 class="ld-h2 ld-words">${ldWords("Start free. Upgrade when it clicks.")}</h2>
+        <div class="ld-plans">
+          <article class="ld-plan"><h3>Free preview</h3><p class="ld-price">US$0</p><ul><li>${fp.enabled ? esc(fp.lessons) : "First"} narrated lessons</li><li>Course pages and flashcards</li><li>No card needed</li></ul>${fp.enabled ? `<button class="ld-pill ld-light block" type="button" data-ld="preview">Try the free preview</button>` : `<button class="ld-pill ld-light block" type="button" data-ld="up">Create a free account</button>`}</article>
+          <article class="ld-plan ld-pro"><span class="tdl-offer-tag ld-badge">${c.offer ? esc(c.offer.label) : "Most popular"}</span><h3>Member</h3><p class="ld-price">${price}</p>
+            <ul><li>All 94 lessons and the full path</li><li>Live prices, news, odds and calendar</li><li>AI research team and AI coach</li><li>Trainer, journal, sync and invoices</li></ul>
+            <button class="ld-pill block" type="button" data-ld="up">${c.trialDays ? `Start your ${esc(c.trialDays)}-day free trial` : "Become a member"}</button><p class="ld-fine">Billed securely by Stripe. Cancel any time.</p></article></div></div></section>
+
+      <section class="ld-sec2" id="ld-faq"><div class="ld-wrap ld-faqwrap"><p class="ld-kick"><i></i>Questions</p><h2 class="ld-h2 ld-words">${ldWords("Frequently asked")}</h2>
+        <div class="ld-faq">${LAND_FAQ.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}</div></div></section>
+
+      <section class="ld-final"><div class="ld-finalbox">${LD_SCENE(true)}<div class="ld-finalin">
+        <p class="ld-kick ld-kick-l"><i></i>Get started</p><h2 class="ld-h2">Calm charts.<br>Clearer plans.</h2>
+        <p>Create your account in a minute. Your progress follows you between phone and laptop.</p>
+        <form class="ld-mail" id="ldMail"><label class="sr-only" for="ldEmail">Email</label><input id="ldEmail" type="email" autocomplete="email" placeholder="you@example.com" required><button class="ld-pill ld-light" type="submit">Create account</button></form>
+        <p class="ld-alt2">Already a member? <button type="button" data-ld="in">Sign in</button></p>
+        <ul class="ld-trust"><li>Billing by Stripe</li><li>Cancel any time</li><li>Education only</li></ul></div></div></section>
+
+      <footer class="ld-foot2"><div class="ld-wrap"><div class="ld-fgrid">
+        <div class="ld-fbrand"><span>${MARK(24)} <b>Trading Desk</b></span><p>Learn US futures one candle at a time. General education, not financial advice.</p><a class="ld-status" href="/api/health" target="_blank" rel="noopener" id="ldStatus"><i></i><span>Checking status…</span></a></div>
+        <div><h5>Learn</h5><a href="#ld-how">How it works</a><a href="#ld-listen">Sample lesson</a><a href="#ld-stats">The course</a><a href="#ld-faq">FAQ</a></div>
+        <div><h5>Account</h5><button type="button" data-ld="up">Create account</button><button type="button" data-ld="in">Sign in</button><a href="#ld-pricing">Pricing</a>${fp.enabled ? `<button type="button" data-ld="preview">Free preview</button>` : ""}</div>
+        <div><h5>Legal</h5>${opts.legal || ""}</div></div>
+        <div class="ld-giant" aria-hidden="true">Trading Desk</div>
+        <div class="ld-fbot"><span>© ${new Date().getFullYear()} Kaushal's Trading Desk · Sydney · Powered by Kaushal Sapkota</span><span>US$ · Sydney time</span></div></div></footer>
+    </div>`;
+    g.scrollTop = 0;
+    const $ = (s) => g.querySelector(s), $$ = (s) => g.querySelectorAll(s);
+    if (opts.health === false) { const st = $("#ldStatus"); if (st) st.remove(); }
+    const go = (k, email) => { stopAll(); if (opts.go) opts.go(k, email); };
+    $$("[data-ld]").forEach((b) => b.addEventListener("click", () => go(b.dataset.ld)));
+    $("#ldMail").addEventListener("submit", (e) => { e.preventDefault(); go("up", $("#ldEmail").value.trim()); });
+    $$('.tdl-land a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault(); const h = a.getAttribute("href"), t = h === "#top" ? $(".ld-hero2") : $(h);
+      if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }));
+    const timers = [], alive = () => !!g.querySelector(".ld-ember") && document.contains(g), A = $("#ldAudio");
+    const stopAll = () => { timers.forEach(clearInterval); clearInterval(typing); timers.length = 0; g.removeEventListener("scroll", onScroll); A.pause(); };
+
+    /* live pill: the time in Sydney and whether US index and gold futures are trading now */
+    const live = () => { const el = $("#ldLive"); if (!el || !document.contains(g)) return stopAll(); const s = ldSession(); el.classList.toggle("closed", !s.open); el.querySelector("span").textContent = `Sydney ${s.syd} · futures ${s.open ? "open" : "closed"}`; };
+    live(); timers.push(setInterval(live, 20000));
+
+    /* hero conversation: a situation, then the coach's answer appears word by word */
+    let sc = 0, typing = 0;
+    const play = (i) => {
+      sc = i; clearInterval(typing);
+      $$(".ld-tabs [data-sc]").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.sc === i)));
+      const [, sit, coach, ask] = LD_SCEN[i], chat = $(".ld-chat");
+      $("#ldSit").textContent = sit; $("#ldAsk").textContent = ask;
+      chat.classList.remove("show"); void chat.offsetWidth; chat.classList.add("show");
+      const words = coach.split(" "), el = $("#ldCoach");
+      if (reduce) { el.textContent = coach; return; }
+      el.innerHTML = words.map((w) => `<span>${esc(w)}</span>`).join(" ");
+      let n = 0; const sp = el.querySelectorAll("span");
+      setTimeout(() => { typing = setInterval(() => { if (n >= sp.length) return clearInterval(typing); sp[n++].classList.add("on"); }, 85); }, 900);
+    };
+    $$(".ld-tabs [data-sc]").forEach((b) => b.addEventListener("click", () => { play(+b.dataset.sc); auto = false; }));
+    let auto = !reduce; play(0);
+    timers.push(setInterval(() => { if (auto && document.contains(g) && !document.hidden) play((sc + 1) % LD_SCEN.length); }, 11000));
+
+    /* steps: the panel follows the step in view; each step is also a button */
+    const setStep = (i) => {
+      $$(".ld-steps2 li").forEach((li) => li.classList.toggle("on", +li.dataset.st === i));
+      $$(".ld-mock").forEach((m) => m.classList.toggle("on", +m.dataset.mk === i));
+      $("#ldStepN").textContent = i + 1;
+    };
+    $$(".ld-steps2 li button").forEach((b) => b.addEventListener("click", () => setStep(+b.parentNode.dataset.st)));
+
+    /* listen in: the real narration, with the caption of the chapter being spoken */
+    const au = $("#ldAudio"), tr = $("#ldTr"), seek = $("#ldSeek"), pl = $("#ldPlayer");
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    const chapAt = (t) => { let k = 0; LD_LESSON.ch.forEach(([st], i) => { if (t >= st - 0.05) k = i; }); return k; };
+    let lastK = -1;
+    const paint = () => {
+      if (!alive()) return;
+      const t = au.currentTime || 0, k = chapAt(t);
+      $("#ldT").textContent = fmt(t); $("#ldDur").textContent = `${fmt(t)} / ${fmt(LD_LESSON.total)}`;
+      if (document.activeElement !== seek) seek.value = Math.round(t * 10);
+      if (k !== lastK) {
+        lastK = k; tr.querySelectorAll("p").forEach((p) => p.classList.toggle("on", +p.dataset.c === k));
+        $("#ldChap").innerHTML = `<span>${k + 1}/8</span>${LD_LESSON.names[k]}`;
+        const p = tr.querySelector(`[data-c="${k}"]`); if (p) tr.scrollTo({ top: p.offsetTop - tr.offsetTop - 8, behavior: reduce ? "auto" : "smooth" });
+      }
+    };
+    au.addEventListener("timeupdate", paint);
+    const btn = (on) => { if (!alive()) return; pl.classList.toggle("playing", on); const b = $("#ldPlay"); b.setAttribute("aria-label", on ? "Pause the lesson narration" : "Play the lesson narration");
+      b.querySelector("path").setAttribute("d", on ? "M3 2h3v10H3zM8 2h3v10H8z" : "M3.5 1.5v11l9-5.5z"); };
+    au.addEventListener("play", () => btn(true));
+    au.addEventListener("pause", () => btn(false));
+    au.addEventListener("ended", () => btn(false));
+    au.addEventListener("error", () => { btn(false); $("#ldT").textContent = "Audio unavailable"; });
+    $("#ldPlay").addEventListener("click", () => { if (au.paused) { au.play().catch(() => {}); } else au.pause(); });
+    seek.addEventListener("input", () => { au.currentTime = seek.value / 10; paint(); });
+    tr.addEventListener("click", (e) => { const p = e.target.closest("p[data-c]"); if (!p) return; au.currentTime = LD_LESSON.ch[+p.dataset.c][0] + 0.01; au.play().catch(() => {}); });
+    paint();
+    $$(".ld-qa button").forEach((b) => b.addEventListener("click", () => {
+      const ok = b.dataset.qa === "1"; $$(".ld-qa button").forEach((x) => x.classList.toggle("sel", x === b));
+      $("#ldQr").textContent = ok ? "Right. Buyers won that hour: it closed above where it opened." : "Not quite. Close below open is red; close above open is green.";
+      $("#ldQr").className = "ld-qr " + (ok ? "ok" : "no");
+    }));
+
+    /* quotes from the lessons */
+    $$(".ld-qwho [data-q]").forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.q; $$(".ld-qwho [data-q]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      const p = $("#ldQuote p"); p.innerHTML = ldWords(LD_QUOTES[i][0]); p.parentNode.classList.remove("in"); void p.offsetWidth; p.parentNode.classList.add("in");
+    }));
+
+    /* hero widget: one hourly candle forming tick by tick, like the first lesson (an illustration) */
+    { const svg = $("#ldBornSvg"), out = $("#ldBornOhlc"), done = []; let o = 101, h = 101, l = 101, c = 101, n = 0;
+      let y = (v) => v, draw = () => {
+        const all = [...done, [o, h, l, c]].slice(-7), lo = Math.min(...all.map((k) => k[2])) - 0.15, hi = Math.max(...all.map((k) => k[1])) + 0.15, span = Math.max(1.2, hi - lo);
+        y = (v) => 100 - ((v - lo) / span) * 90;
+        svg.innerHTML = all.map(([O, H, L, C], i) => { const x = 18 + i * 27, up = C >= O, col = up ? "#13945F" : "#D24B59", last = i === all.length - 1;
+          return `<g${last ? ' class="now"' : ""}><line x1="${x}" x2="${x}" y1="${y(H)}" y2="${y(L)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/><rect x="${x - 7}" y="${y(Math.max(O, C))}" width="14" height="${Math.max(1.5, Math.abs(y(O) - y(C)))}" rx="1.5" fill="${col}"/></g>`; }).join("") +
+          `<line x1="0" x2="200" y1="${y(c)}" y2="${y(c)}" stroke="#9C7B3C" stroke-dasharray="2 3" stroke-width="1"/>`;
+        out.innerHTML = `O ${o.toFixed(2)} <span>H ${h.toFixed(2)}</span> <span>L ${l.toFixed(2)}</span> <b class="${c >= o ? "up" : "dn"}">C ${c.toFixed(2)}</b>`;
+      };
+      const tick = () => { if (!alive()) return; if (++n > 28) { done.push([o, h, l, c]); o = h = l = c; n = 0; } else { c = Math.max(98.4, Math.min(104.6, c + (Math.random() - 0.48) * 0.35)); h = Math.max(h, c); l = Math.min(l, c); } draw(); };
+      if (reduce) { done.push([100.4, 101.2, 100, 101], [101, 101.6, 100.6, 100.8], [100.8, 102.6, 100.3, 102.3]); o = 102.3; h = 102.5; l = 102.1; c = 102.4; draw(); } else { draw(); timers.push(setInterval(tick, 180)); } }
+
+    /* a soft light follows the pointer over cards; the product panel tilts a little */
+    if (!reduce && matchMedia("(hover: hover)").matches) {
+      g.addEventListener("pointermove", (e) => { const el = e.target.closest && e.target.closest(".ld-plan, .ld-faq details, .ld-steps2 li, .ld-qwho button"); if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty("--mx", (e.clientX - r.left) + "px"); el.style.setProperty("--my", (e.clientY - r.top) + "px"); }, { passive: true });
+      $$(".ld-panel, .ld-player").forEach((pn) => { const box = pn.parentNode;
+        box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, yy = (e.clientY - r.top) / r.height - 0.5; pn.style.transform = `perspective(1000px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-yy * 6).toFixed(2)}deg)`; });
+        box.addEventListener("pointerleave", () => { pn.style.transform = ""; }); });
+    }
+
+    /* status: the same health check an uptime monitor reads */
+    let statusAsked = false;
+    const askStatus = () => {
+      if (statusAsked) return; statusAsked = true;
+      const st = $("#ldStatus"); if (!st) return;
+      (opts.health === false ? Promise.reject(new Error("off")) : fetch("/api/health", { cache: "no-store" })).then((r) => r.json().then((j) => ({ r, j }))).then(({ r, j }) => {
+        const ok = r.ok && j.ok; st.classList.add(ok ? "ok" : "bad");
+        st.querySelector("span").textContent = ok ? "All systems normal" : `${(j.checks || []).filter((x) => !x.ok).length || "Some"} part${(j.checks || []).filter((x) => !x.ok).length === 1 ? "" : "s"} degraded`;
+      }).catch(() => { st.classList.add("bad"); st.querySelector("span").textContent = "Status unavailable"; });
+    };
+
+    /* scroll: sticky nav shadow, headline words light up, sections rise in, the step in view drives the panel */
+    const nav = $(".ld-nav"), prog = $(".ld-prog"), wordsEls = [...$$(".ld-words")];
+    function onScroll() {
+      if (!alive()) return stopAll();
+      nav.classList.toggle("sc", g.scrollTop > 12);
+      const vh = g.clientHeight;
+      prog.style.transform = `scaleX(${Math.min(1, g.scrollTop / Math.max(1, g.scrollHeight - vh)).toFixed(4)})`;
+      if (!reduce) $$(".ld-scenebox, .ld-canvas-r, .ld-listen, .ld-finalbox").forEach((b) => { const r = b.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) b.style.setProperty("--py", ((vh / 2 - (r.top + r.height / 2)) / vh).toFixed(3)); });
+      wordsEls.forEach((h) => { const r = h.getBoundingClientRect(), sp = h.querySelectorAll("span"); const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.45))); const lit = Math.round(p * sp.length); sp.forEach((s, i) => s.classList.toggle("lit", reduce || i < lit)); });
+      let best = -1, bd = 1e9; $$(".ld-steps2 li").forEach((li) => { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * 0.5); if (r.top < vh * 0.8 && r.bottom > vh * 0.2 && d < bd) { bd = d; best = +li.dataset.st; } });
+      if (best >= 0 && matchMedia("(min-width: 981px)").matches && !$(`.ld-steps2 li.on[data-st="${best}"]`)) setStep(best);
+      const f = $(".ld-foot2"); if (f && f.getBoundingClientRect().top < vh + 200) askStatus();
+    }
+    g.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    if ("IntersectionObserver" in window && !reduce) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return; e.target.classList.add("in"); io.unobserve(e.target);
+        if (e.target.id === "ld-stats") e.target.querySelectorAll("b[data-n]").forEach((b) => { const n = +b.dataset.n, t0 = performance.now(); const f = (t) => { const p = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      }), { root: g, threshold: 0.15 });
+      $$(".ld-sec2, .ld-marq, .ld-final").forEach((s) => { s.classList.add("ld-rv"); io.observe(s); });
+      $("#ldQuote").classList.add("in");
+    }
+    /* leaving the landing (sign-in form, or the Desk opening) stops its timers and audio */
+    const mo = new MutationObserver(() => { if (!g.querySelector(".ld-ember")) { stopAll(); mo.disconnect(); } });
+    mo.observe(g, { childList: true });
+  }
+  window.TDLLanding = { render };
+})();
+
+/* =====================================================================
+   v9 L: the landing page inside the Claude artifact
+   - the website shows it from gate.js to signed-out visitors (with Clerk sign-in)
+   - inside Claude you are already signed in through Claude, so the landing opens when the
+     Desk starts (once per visit) and every button simply opens the Desk
+   - "Welcome page" in the sidebar footer brings it back
+   ===================================================================== */
+(function(){
+  if(window.TD_STANDALONE||(window.TDL&&window.TDL.landing))return; // website: gate.js owns the landing
+  const KEY="td_land_seen",html=document.documentElement;
+  function close(){const g=document.getElementById("tdl-gate");if(g)g.remove();html.classList.remove("tdl-gated");try{sessionStorage.setItem(KEY,"1");}catch(e){}
+    try{if(typeof render==="function")render();}catch(e){}}
+  function open(){
+    if(!window.TDLLanding)return;
+    let g=document.getElementById("tdl-gate");if(!g){g=document.createElement("div");g.id="tdl-gate";document.body.appendChild(g);}
+    html.classList.add("tdl-gated");
+    TDLLanding.render(g,{productName:"Kaushal's Trading Desk",freePreview:{enabled:false}},{
+      health:false,
+      legal:'<a href="#disclaimer" data-tdl-go="disclaimer">Disclaimer</a><a href="#terms" data-tdl-go="terms">Terms</a><a href="#privacy" data-tdl-go="privacy">Privacy</a>',
+      go:()=>close()});
+    /* legal links open the Desk's own pages */
+    g.querySelectorAll("[data-tdl-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();location.hash=a.dataset.tdlGo;}));
+  }
+  window.TDLandingOpen=open;
+  function addLink(){const f=document.querySelector(".sidefoot");if(!f||document.getElementById("tdlWelcome"))return;
+    const b=document.createElement("button");b.type="button";b.id="tdlWelcome";b.className="tdl-welcome";b.textContent="Welcome page";b.onclick=open;f.appendChild(b);}
+  function start(){addLink();let seen=false;try{seen=sessionStorage.getItem(KEY)==="1";}catch(e){}
+    /* a link to a lesson or page opens straight into the Desk */
+    const deep=location.hash&&!/^#(home)?$/.test(location.hash);
+    if(!seen&&!deep)open();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else setTimeout(start,0);
+})();
+
+</script><!--/ART-ONLY-->
 </body></html>

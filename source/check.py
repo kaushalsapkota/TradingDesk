@@ -53,6 +53,7 @@ async def main():
             else:
                 await r.abort()
         await ctx.route("**/*", route)
+        await ctx.add_init_script("try{sessionStorage.setItem('td_land_seen','1')}catch(e){}")  # skip the artifact landing (v9l)
         page = await ctx.new_page()
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)[:200]))

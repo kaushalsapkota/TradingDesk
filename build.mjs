@@ -54,6 +54,8 @@ if (input) {
 }
 if (!existsSync(SRC)) { console.error("No source page. Run: node build.mjs /path/to/desk.html"); process.exit(1); }
 let src = readFileSync(SRC, "utf8");
+// the artifact-only landing block (the site loads landing.js and gate.css as files instead)
+src = src.replace(/<!--ART-ONLY-->[\s\S]*?<!--\/ART-ONLY-->\s*/g, "");
 const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escText = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -184,6 +186,7 @@ ${wrapperStyle}
 <link rel="stylesheet" href="/gate.css">
 <script>window.TD_STANDALONE=true;</script>
 <script src="/runtime-shim.js"></script>
+<script src="/landing.js"></script>
 <script src="/gate.js"></script>
 </head>
 <body>
@@ -198,7 +201,7 @@ writeFileSync(path.join(PUB, "index.html"), out);
 console.log("wrote public/index.html", (out.length / 1024).toFixed(0) + " KB");
 
 // ---------------------------------------------------------------- 5. service worker with a build-specific cache name
-const SHELL = ["/", "/index.html", "/runtime-shim.js", "/gate.js", "/gate.css", "/" + LWC, "/manifest.webmanifest",
+const SHELL = ["/", "/index.html", "/runtime-shim.js", "/landing.js", "/gate.js", "/gate.css", "/" + LWC, "/manifest.webmanifest",
   "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png",
   "/legal/disclaimer.html", "/legal/privacy.html", "/legal/terms.html", "/legal/legal.css"];
 const h = createHash("sha256");
