@@ -41,7 +41,7 @@ async function main() {
   for (let i = 0; i < 50; i++) { try { const r = await fetch(BASE + "api/config"); if (r.ok) break; } catch {} await new Promise((r) => setTimeout(r, 200)); }
 
   const saved = new Map(); // key -> {kind, target, body}
-  let failed = 0;
+  let failed = 0; const errors = [];
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.on("response", async (res) => {
@@ -50,7 +50,7 @@ async function main() {
       if (u.pathname !== "/api/fetch" && u.pathname !== "/api/rss") return;
       const req = res.request(), key = keyFor(u.pathname, u.search, req.postData());
       if (!key) return;
-      if (res.status() !== 200) { failed++; return; }
+      if (res.status() !== 200) { failed++; if (errors.length < 30) { let t = ""; try { t = (await res.text()).slice(0, 200); } catch {} errors.push({ status: res.status(), url: (u.pathname === "/api/fetch" ? new URLSearchParams(u.search).get("url") : "rss").slice(0, 140), body: t }); } return; }
       const body = await res.text();
       const target = u.pathname === "/api/fetch" ? new URLSearchParams(u.search).get("url") : "rss";
       saved.set(key, { kind: u.pathname.slice(5), target, body });
@@ -75,7 +75,7 @@ async function main() {
 
   if (existsSync(OUT)) rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const index = { at: new Date().toISOString(), count: saved.size, failed, items: {} };
+  const index = { at: new Date().toISOString(), count: saved.size, failed, items: {}, errors };
   for (const [key, v] of saved) {
     writeFileSync(path.join(OUT, key + ".json"), v.body);
     index.items[key] = v.kind === "fetch" ? v.target.slice(0, 160) : "rss";
