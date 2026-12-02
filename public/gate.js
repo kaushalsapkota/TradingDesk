@@ -57,6 +57,8 @@
       </div>
     </aside>`;
 
+  // the site opens in the light design (the landing, sign-in and the Desk); a choice in the theme switch is kept
+  try { if (!localStorage.getItem("td_theme")) { localStorage.setItem("td_theme", "light"); html.dataset.theme = "light"; } } catch (e) {}
   const START_HASH = location.hash; // read before the Desk's router rewrites unknown addresses like #signup
   let mode = "unknown"; // full | preview | locked
   const cached = TDL.config;
@@ -151,9 +153,8 @@
      Clerk's own form signs people in (email, Google, password reset, verification codes).
      We then trade the Clerk session token for this site's account + licence tokens at
      /api/account {action:"clerk"}, so Stripe, sync and the data endpoints work as before. */
-  const gateDark = () => { const t = html.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
   const clerkLook = () => {
-    const d = gateDark();
+    const d = false; // sign-in always uses the light design, like the landing page
     return {
       variables: d
         ? { colorPrimary: "#C6A66A", colorText: "#F0EDE5", colorTextSecondary: "#A7AFBA", colorBackground: "#11151B", colorInputBackground: "#0B0E12", colorInputText: "#F0EDE5", colorNeutral: "#F0EDE5", colorDanger: "#EF6875", colorSuccess: "#36C995", colorTextOnPrimaryBackground: "#14110A", borderRadius: "12px", fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }

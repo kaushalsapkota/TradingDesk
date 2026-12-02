@@ -17,3 +17,6 @@ devBadges();
   function swap(){document.querySelectorAll(".brand > svg:not(.tdl-logo), .tb-logo > svg:not(.tdl-logo)").forEach(el=>{const sz=+el.getAttribute("width")||30;el.outerHTML=svg(sz,"tdlb"+(++n));});}
   swap();new MutationObserver(swap).observe(document.body||document.documentElement,{childList:true,subtree:true});
 })();
+
+/* the Desk opens in the light design; Dark (or Auto) stays one tap away in the theme switch */
+try{if(!localStorage.getItem("td_theme")){localStorage.setItem("td_theme","light");if(typeof applyTheme==="function")applyTheme();}}catch(e){}

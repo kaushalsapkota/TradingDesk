@@ -10104,6 +10104,9 @@ devBadges();
   swap();new MutationObserver(swap).observe(document.body||document.documentElement,{childList:true,subtree:true});
 })();
 
+/* the Desk opens in the light design; Dark (or Auto) stays one tap away in the theme switch */
+try{if(!localStorage.getItem("td_theme")){localStorage.setItem("td_theme","light");if(typeof applyTheme==="function")applyTheme();}}catch(e){}
+
 /* =====================================================================
    v9 M: Market Intelligence > Macro & Calendar
    Free sources only, no keys and no daily limits:
