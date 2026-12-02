@@ -190,9 +190,11 @@ The repo publishes itself to GitHub Pages on every push (`.github/workflows/page
 4. **Actions > GitHub Pages > Run workflow** (or push a commit). The site appears at `https://<user>.github.io/<repo>/`.
 5. In Clerk, a development key works on any address. A production (`pk_live_`) key needs the address added under Domains.
 
-On GitHub Pages there is no server, so visitors sign up and sign in with Clerk and then use the lessons, trainer, journal and
-everything that runs in the browser. Live prices, payments, sync and the AI coach need the server and switch on when the same repo is
-imported into Vercel with the variables below.
+On GitHub Pages there is no server. Visitors sign up and sign in with Clerk, then use the lessons, trainer, journal and everything
+in the browser. Market data comes from a snapshot the workflow takes every 30 minutes (`tools/snapshot.mjs`): it runs the same data
+service Vercel runs, opens every page of the Desk and saves what each one loads into `public/data/`; the Desk reads it from there and
+shows the time it was taken. Payments, sync and the AI coach need a live server and switch on when the same repo is imported into
+Vercel with the variables below. Scheduled snapshots only run from the repository's default branch.
 
 #### Sign-in with Clerk (replaces the built-in email + password)
 

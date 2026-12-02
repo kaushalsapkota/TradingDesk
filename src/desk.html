@@ -6118,7 +6118,7 @@ const Y_SPARK="https://query1.finance.yahoo.com/v8/finance/spark",Y_CHART="https
 const Z={failAt:{},mcp:undefined,mcpP:null,cache:new Map(),inflight:new Map(),state:null,code:null,busy:0,snapT:0,saveQ:Promise.resolve(),forceAt:{}};
 const zChartUrl=sym=>Y_CHART+String(sym).replace(/\^/g,"%5E");
 const zNow=()=>Math.floor(Date.now()/1000);
-const zAgo=ts=>{if(!ts)return "never";const s=zNow()-ts;return s<60?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago";};
+const zAgo=ts=>{if(!ts)return "never";if(window.TD_SNAP_AT)ts=Math.min(ts,window.TD_SNAP_AT);const s=zNow()-ts;return s<60?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago";};
 const zSyd=ts=>ts?new Date(ts*1000).toLocaleString("en-AU",{timeZone:"Australia/Sydney",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
 const zFresh=(at,src)=>at?`Updated ${zAgo(at)} · ${src}`:"";
 
@@ -7473,7 +7473,7 @@ function mkCarInit(){const root=$("#hc"),T=$("#hcT");if(!root||!T)return;const d
    ===================================================================== */
 const MK_IXTF={"1m":["1m","1d"],"5m":["5m","5d"],"15m":["15m","5d"],"1h":["1h","1mo"],"1d":["1d","1y"]};
 MK.ixSym="NQ=F";MK.ixTf="5m";MK.sig="";
-const mkAgo=ts=>{if(!ts)return "never";const s=Math.max(0,zNow()-ts);return s<60?s+" s ago":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" days ago";};
+const mkAgo=ts=>{if(!ts)return "never";if(window.TD_SNAP_AT)ts=Math.min(ts,window.TD_SNAP_AT);/* static copy: data is as old as its snapshot */const s=Math.max(0,zNow()-ts);return s<60?s+" s ago":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" days ago";};
 const mkFreshK=keys=>keys.every(k=>{const at=k==="q"?LM.qAt:(MK.d[k]||{}).at;return at&&zNow()-at<=(k==="q"?tdCadence().px:mkTTL(k))*1.5;});
 const mkSig=()=>JSON.stringify([mkTabKeys().map(k=>k==="q"?[LM.qAt,LM.err.quotes]:[(MK.d[k]||{}).at,MK.err[k]]),Z.state,MK.tab]);
 function mkPaintIf(){if(route.page!=="intel")return;const s=mkSig();if(s===MK.sig)return;
@@ -7552,7 +7552,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="mkIxSel"){MK.ixSym=e.target.value;mkPaint();mkLoadTab("chart");}});
 /* hub header: what the refresh cadence is and why */
 const mkCadNote=()=>{const C=tdCadence(),m=x=>x>=3600?Math.round(x/3600)+" h":x>=60?Math.round(x/60)+" min":x+" s";
-  return C.standalone?`Auto-refresh while this tab is visible: prices every ${m(C.px)}, charts, sectors and options every ${m(C.bars)}, news every ${m(C.news)}, CFTC every ${m(C.cot)}.`
+  return C.standalone?`${window.TD_SNAP_AT?"On this copy, market data is a snapshot taken every 30 minutes; the time it was taken shows at the bottom left.":`Auto-refresh while this tab is visible: prices every ${m(C.px)}, charts, sectors and options every ${m(C.bars)}, news every ${m(C.news)}, CFTC every ${m(C.cot)}.`}`
    :`Auto-refresh while this page is open: prices every ${m(C.px)}, following your Settings interval, because inside Claude each refresh uses one Zapier task. The deployed web version of the Desk refreshes every 30 s.`;};
 {const _v=VIEWS.intel;VIEWS.intel=sub=>_v(sub).replace('<div id="mkTop"></div>',`<p class="mk-cad"><i class="mk-dot on"></i><span id="mkCad">${mkCadNote()}</span></p><div id="mkTop"></div>`);}
 /* standalone build: v6d's price and news TTLs follow the cadence too (after v7s sets them from Settings) */

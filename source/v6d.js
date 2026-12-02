@@ -12,7 +12,7 @@ const Y_SPARK="https://query1.finance.yahoo.com/v8/finance/spark",Y_CHART="https
 const Z={failAt:{},mcp:undefined,mcpP:null,cache:new Map(),inflight:new Map(),state:null,code:null,busy:0,snapT:0,saveQ:Promise.resolve(),forceAt:{}};
 const zChartUrl=sym=>Y_CHART+String(sym).replace(/\^/g,"%5E");
 const zNow=()=>Math.floor(Date.now()/1000);
-const zAgo=ts=>{if(!ts)return "never";const s=zNow()-ts;return s<60?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago";};
+const zAgo=ts=>{if(!ts)return "never";if(window.TD_SNAP_AT)ts=Math.min(ts,window.TD_SNAP_AT);const s=zNow()-ts;return s<60?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago";};
 const zSyd=ts=>ts?new Date(ts*1000).toLocaleString("en-AU",{timeZone:"Australia/Sydney",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
 const zFresh=(at,src)=>at?`Updated ${zAgo(at)} · ${src}`:"";
 

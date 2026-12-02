@@ -1,11 +1,16 @@
 # Publishes the site to GitHub Pages on every push, with Clerk sign-in.
 # One-time setup in the repo: Settings > Pages > Source: "GitHub Actions";
 # Settings > Secrets and variables > Actions > Variables: CLERK_PUBLISHABLE_KEY = pk_test_... (public key, not the secret).
-# Live prices, payments and the AI coach need the server, so they run once the repo is on Vercel.
+# Market data: every 30 minutes the workflow runs the Desk's real data service, opens every page and saves
+# what it loads (prices, charts, news, odds, positioning) into public/data/, which the site reads.
+# Payments, sync and the AI coach need a live server, so they switch on when the repo is on Vercel.
+# Scheduled runs only start from the repository's default branch.
 name: GitHub Pages
 on:
   push:
     branches: [main, kaushals-trading-desk]
+  schedule:
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +31,11 @@ jobs:
         with:
           node-version: 22
       - run: node build.mjs
+      - name: Market data snapshot
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tools/snapshot.mjs
       - run: node tools/static-config.mjs
         env:
           CLERK_PUBLISHABLE_KEY: ${{ vars.CLERK_PUBLISHABLE_KEY }}

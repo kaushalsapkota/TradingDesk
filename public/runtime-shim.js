@@ -80,8 +80,71 @@
     if (!r || r.name === "AbortError" || (r.code && /cancelled|not_granted|rate_limited/.test(r.code))) return;
     TDL.report("script", "Unhandled: " + (r.message || r.code || String(r)).slice(0, 200));
   });
+  /* A static copy (GitHub Pages) has no /api: market data comes from the snapshot the Pages build saves
+     in data/ (tools/snapshot.mjs, every 30 minutes), keyed exactly as the snapshot keyed it. */
+  // SHA-256 (hex, first 24): the browser's own when it has one (https), else a small JS version
+  function sha256js(bytes) {
+    const K = [], H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) K[c++] = (Math.pow(n, 1 / 3) % 1) * 4294967296 | 0; }
+    const l = bytes.length, words = new Array(((l + 9 + 63) >> 6) << 4).fill(0);
+    for (let i = 0; i < l; i++) words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    words[l >> 2] |= 0x80 << (24 - (l % 4) * 8); words[words.length - 1] = l * 8;
+    const w = new Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let i = 0; i < words.length; i += 16) {
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let j = 0; j < 64; j++) {
+        w[j] = j < 16 ? words[i + j] : (r(w[j - 2], 17) ^ r(w[j - 2], 19) ^ (w[j - 2] >>> 10)) + w[j - 7] + (r(w[j - 15], 7) ^ r(w[j - 15], 18) ^ (w[j - 15] >>> 3)) + w[j - 16] | 0;
+        const t1 = h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + w[j] | 0, t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c)) | 0;
+        h = g; g = f; f = e; e = d + t1 | 0; d = c; c = b; b = a; a = t1 + t2 | 0;
+      }
+      [a, b, c, d, e, f, g, h].forEach((v, k) => { H[k] = H[k] + v | 0; });
+    }
+    return H.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+  const sha = async (t) => {
+    const bytes = new TextEncoder().encode(t);
+    if (window.crypto && crypto.subtle) { try { const b = await crypto.subtle.digest("SHA-256", bytes); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 24); } catch (e) {} }
+    return sha256js(bytes).slice(0, 24);
+  };
+  TDL.snapshot = null; // {at, count} once data/index.json has loaded
+  const snapIndex = () => (TDL._snapP = TDL._snapP || fetch("data/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { TDL.snapshot = j; if (j && j.at) window.TD_SNAP_AT = Math.floor(Date.parse(j.at) / 1000); return j; }));
+  const jsonRes = (status, obj, extra) => new Response(typeof obj === "string" ? obj : JSON.stringify(obj), { status, headers: Object.assign({ "content-type": "application/json" }, extra || {}) });
+  async function staticApi(path, opts) {
+    const u = new URL(path, location.href), name = u.pathname.replace(/^.*\/api\//, "");
+    let key = null, direct = null;
+    if (name === "fetch") { const target = u.searchParams.get("url") || ""; key = await sha("fetch " + target); direct = target; }
+    else if (name === "rss") { let urls = []; try { urls = JSON.parse(opts.body || "{}").urls || []; } catch (e) {} key = await sha("rss " + urls.join("\n")); }
+    else if (name === "config") return jsonRes(200, TDL.config || {});
+    else return jsonRes(503, { error: { code: "server_unavailable", message: "This copy of the Desk has no server for that." } });
+    const idx = await snapIndex();
+    if (idx && idx.items && idx.items[key]) {
+      const r = await fetch("data/" + key + ".json", { cache: "no-cache" }).catch(() => null);
+      if (r && r.ok) return jsonRes(200, await r.text(), { "x-cache": "snapshot", "x-snapshot-at": idx.at });
+    }
+    // not in the snapshot: sources that allow browsers to read them directly still work
+    if (direct) {
+      try { const r = await fetch(direct, { signal: opts.signal }); if (r.ok) return jsonRes(200, { results: [await r.json()] }); } catch (e) { if (e && e.name === "AbortError") throw e; }
+    }
+    return jsonRes(503, { error: { code: "upstream_error", message: "This data isn't in the latest market snapshot. It refreshes every 30 minutes.", retryable: true, retryAfterMs: 60000 } });
+  }
+  /* on a static copy, say how fresh the market data is: every number's source shows in the Desk,
+     and this pill gives the Sydney time the snapshot was taken */
+  function snapPill() {
+    if (!(TDL.config && TDL.config.staticSite) || document.getElementById("tdl-snap")) return;
+    snapIndex().then((j) => {
+      if (!j || !j.at || document.getElementById("tdl-snap")) return;
+      const t = new Date(j.at), el = document.createElement("div");
+      el.id = "tdl-snap"; el.setAttribute("role", "status");
+      const syd = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "short", hour: "numeric", minute: "2-digit" }).format(t);
+      el.textContent = "Market data snapshot · " + syd + " Sydney · refreshes every 30 min";
+      el.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font:500 11px/1.2 'IBM Plex Mono',monospace;padding:7px 10px;border-radius:999px;background:rgba(246,243,236,.92);color:#5E6672;border:1px solid #DDD5C6;backdrop-filter:blur(8px);pointer-events:none;max-width:calc(100vw - 24px)";
+      document.body.appendChild(el);
+    });
+  }
+  (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => TDL.getConfig().then(snapPill), { once: true }) : setTimeout(() => TDL.getConfig().then(snapPill), 0));
   TDL.api = function (path, opts) {
     opts = opts || {};
+    if (TDL.config && TDL.config.staticSite && /\/api\//.test(String(path))) return staticApi(String(path), opts);
     return fetch(path, Object.assign({}, opts, { headers: TDL.headers(opts.headers) })).then((res) => {
       // the site's own endpoints failing (5xx) is worth knowing about; upstream limits and sign-in are not
       if (res.status >= 500 && !/^\/api\/(report|ai)\b/.test(path)) TDL.report("api", res.status + " from " + String(path).split("?")[0]);
