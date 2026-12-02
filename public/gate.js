@@ -223,7 +223,7 @@
         ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
         <div class="tdl-tabs" role="tablist"><button type="button" role="tab" data-step="in" aria-selected="${step !== "up"}">Sign in</button><button type="button" role="tab" data-step="up" aria-selected="${step === "up"}">Create account</button></div>
         ${c.clerk ? `<div id="tdl-clerk" class="tdl-clerk" aria-busy="true"><p class="tdl-msg">Loading secure sign-in…</p></div>
-        <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? "After you sign up, choose your plan: " + priceTxt(c) + "." : ""}</p>` : `<form id="tdl-form" novalidate>
+        <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? (c.requireLicense ? "After you sign up, choose your plan: " + priceTxt(c) + "." : "Free to join. Your account opens every lesson, the trainer and the journal.") : ""}</p>` : `<form id="tdl-form" novalidate>
           ${step === "up" ? `<label class="tdl-label" for="tdl-name">Name</label><input class="tdl-input" id="tdl-name" autocomplete="name" maxlength="80">` : ""}
           <label class="tdl-label" for="tdl-email">Email</label>
           <input class="tdl-input" id="tdl-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
