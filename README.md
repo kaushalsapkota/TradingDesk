@@ -182,6 +182,8 @@ Cancelled or unpaid subscriptions lose access within a day (licence tokens are s
 
 #### Sign-in with Clerk (replaces the built-in email + password)
 
+**Quickest working sign-in on a new deploy:** set only `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` on Vercel and redeploy. Visitors then see the landing page, sign up or sign in with Clerk (email code, Google), and the whole Desk opens once they're signed in; signing out locks it again (`REQUIRE_SIGN_IN=false` turns this off). Add the Stripe variables and `REQUIRE_LICENSE=true` later to put the paid plan behind sign-in. In the Clerk dashboard, add your Vercel domain under **Domains** (production keys need it; development keys work on any domain).
+
 When `CLERK_PUBLISHABLE_KEY` is set, the sign-in and sign-up screens use [Clerk](https://clerk.com): email codes, password reset, Google and other social logins, bot protection and "Sign-in & security" settings, all styled to match the Desk. The built-in password sign-up is switched off. Stripe works exactly as above: after Clerk signs someone in, the server checks Clerk's token, opens (or reuses) the account for that verified email, and the subscription is tied to it.
 
 1. **Clerk Dashboard > your application > API keys:** copy the **publishable key** (`pk_test_...` or `pk_live_...`) and the **secret key** (`sk_test_...` / `sk_live_...`).

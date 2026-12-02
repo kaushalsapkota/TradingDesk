@@ -15,6 +15,8 @@ export function publicConfig() {
     accounts: provider === "stripe",
     // Clerk sign-in (public key only; the secret key stays on the server)
     clerk: clerkEnabled() ? { publishableKey: clerkPublishableKey(), frontendApi: frontendApi() } : null,
+    // with Clerk keys set, visitors sign in before the Desk opens, even without a paid plan (REQUIRE_SIGN_IN=false turns that off)
+    signInRequired: clerkEnabled() && !licenseRequired() && envBool("REQUIRE_SIGN_IN", true),
     trialDays: envInt("TRIAL_DAYS", 0),
     offer: provider === "stripe" && offerActive() ? { label: env("OFFER_LABEL", "Launch offer"), ends: env("OFFER_ENDS", "") } : null,
     buyUrl: env("BUY_URL", ""),

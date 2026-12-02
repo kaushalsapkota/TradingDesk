@@ -636,3 +636,22 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 .ld-kick i{animation:ldDot 2.6s ease-in-out infinite}
 @keyframes ldDot{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--tdl-gold) 22%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--tdl-gold) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.ld-kick i{animation:none}.ld-scenebox::after{display:none}}
+/* artifact sign-in card (v9l): the viewer's Claude account */
+.v9l-sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(20,16,10,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s ease}
+.v9l-sheet.in{opacity:1}
+.v9l-card{width:min(420px,100%);background:var(--tdl-bg);color:var(--tdl-ink);border:1px solid var(--tdl-line2);border-radius:22px;padding:28px 24px 20px;display:grid;gap:12px;justify-items:center;text-align:center;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.5);transform:translateY(14px) scale(.98);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.v9l-sheet.in .v9l-card{transform:none}
+.v9l-card h2{margin:4px 0 0;font:400 34px/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.v9l-sub{margin:0;color:var(--tdl-muted);font-size:15px}
+.v9l-me{display:flex;gap:12px;align-items:center;width:100%;padding:12px;border:1px solid var(--tdl-line2);border-radius:14px;background:var(--tdl-panel);text-align:left;margin:6px 0 2px}
+.v9l-me[aria-busy="true"] .v9l-av{animation:ldPulseAv 1s ease-in-out infinite alternate}
+@keyframes ldPulseAv{to{opacity:.45}}
+.v9l-av{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--tdl-gold) 22%,transparent)}
+.v9l-av img{width:100%;height:100%;object-fit:cover;display:block}
+.v9l-id{display:grid;min-width:0}.v9l-id b{font:700 15px/1.3 Manrope,Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v9l-id small{color:var(--tdl-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.v9l-fine{margin:2px 0 0;color:var(--tdl-faint);font-size:12.5px;line-height:1.5}
+.v9l-back{all:unset;cursor:pointer;color:var(--tdl-muted);font-size:13.5px;padding:6px}
+.v9l-back:hover{color:var(--tdl-gold)}.v9l-back:focus-visible{outline:2px solid var(--tdl-gold);border-radius:6px}
+@media (prefers-reduced-motion:reduce){.v9l-sheet,.v9l-card{transition:none}}

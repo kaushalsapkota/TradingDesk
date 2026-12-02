@@ -63,7 +63,7 @@
   const tokenNow = !!TDL.licToken();
   const wantsPreview = LS.get("tdl_mode") === "preview";
   // Decide synchronously whether to hide the page while we check, so it never flashes.
-  if (!cached || (cached.requireLicense && !tokenNow && !(wantsPreview && cached.freePreview && cached.freePreview.enabled))) html.classList.add("tdl-boot");
+  if (!cached || (cached.requireLicense && !tokenNow && !(wantsPreview && cached.freePreview && cached.freePreview.enabled)) || (cached.signInRequired && LS.get("tdl_clerk_in") !== "1")) html.classList.add("tdl-boot");
   if (cached && cached.ai && !cached.ai.enabled) html.classList.add("tdl-noai");
 
   function gateShell(inner) {
@@ -188,7 +188,7 @@
     return j;
   }
   async function signOutAll(c) {
-    LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode");
+    LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); LS.del("tdl_clerk_in");
     if (c && c.clerk) { try { const C = await loadClerk(c); await C.signOut(); } catch (e) {} }
   }
   const priceTxt = (c) => (c.priceLabel ? esc(c.priceLabel) : "Monthly plan") + (c.trialDays ? ` · ${esc(c.trialDays)}-day free trial` : "");
@@ -249,6 +249,7 @@
         if (done) return;
         done = true;
         say("Opening your account…");
+        if (!c.requireLicense) { LS.set("tdl_clerk_in", "1"); say("Welcome. Opening the Desk…", "ok"); setTimeout(() => location.reload(), 300); return; }
         try {
           const j = await clerkExchange(C);
           if (j.lic) { say("Welcome. Opening the Desk…", "ok"); LS.del("tdl_mode"); setTimeout(() => location.reload(), 300); return; }
@@ -498,7 +499,7 @@
         <div class="tdl-row"><button class="tdl-btn gold" type="button" data-sync-in>Turn on sync</button></div>`}
       <p class="tdl-msg" id="tdl-dmsg" role="status" aria-live="polite"></p>
       <h3>${c.accounts ? "Membership" : "Licence"}</h3>
-      ${c.accounts ? acctSection(c) : !c.requireLicense ? `<p>No licence is needed on this site.</p>` : lic && TDL.licToken() ? `<p><span class="tdl-status on"><i></i>Active on this device</span></p><p>Checked until ${esc(new Date(lic.exp * 1000).toLocaleDateString())}; it renews automatically while the licence is valid.</p><div class="tdl-row"><button class="tdl-btn" type="button" data-lic-out>Remove licence from this device</button></div>` : `<p>You're using the free preview.</p><div class="tdl-row"><button class="tdl-btn gold" type="button" data-tdl-unlock>Enter a licence key</button></div>`}
+      ${c.accounts ? acctSection(c) : c.clerk && c.signInRequired ? clerkSection(c) : !c.requireLicense ? `<p>No licence is needed on this site.</p>` : lic && TDL.licToken() ? `<p><span class="tdl-status on"><i></i>Active on this device</span></p><p>Checked until ${esc(new Date(lic.exp * 1000).toLocaleDateString())}; it renews automatically while the licence is valid.</p><div class="tdl-row"><button class="tdl-btn" type="button" data-lic-out>Remove licence from this device</button></div>` : `<p>You're using the free preview.</p><div class="tdl-row"><button class="tdl-btn gold" type="button" data-tdl-unlock>Enter a licence key</button></div>`}
       <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
     </div>`;
     document.body.appendChild(d);
@@ -528,6 +529,7 @@
       if (t.closest("[data-acct-portal]")) { say("Opening the billing portal…"); try { await TDL.account.portal(); } catch (er) { say(er.message || "Couldn't open billing.", "bad"); } return; }
       if (t.closest("[data-acct-profile]")) { close(); try { await TDL.account.profile(); } catch (er) {} return; }
       if (t.closest("[data-acct-out]")) { TDL.account.signOut(); return; }
+      if (t.closest("[data-clerk-profile]")) { close(); loadClerk(TDL.config || {}).then((C) => C.openUserProfile && C.openUserProfile({ appearance: clerkLook() }), () => {}); return; }
       if (t.closest("[data-lic-out]")) { LS.del("tdl_lic"); LS.del("tdl_mode"); location.reload(); }
     });
     document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
@@ -592,12 +594,34 @@
     showAccount(c, /[?&]checkout=cancelled\b/.test(location.search) ? "Checkout was cancelled. Nothing was charged." : "", "plan");
   }
 
+  /* ---------------- sign-in-only site (Clerk keys set, no paid plan yet) ----------------
+     Visitors see the landing page and sign up or sign in with Clerk; once signed in, the whole
+     Desk opens. Clerk stays the source of truth: signing out there locks the Desk again. */
+  async function clerkFreeBoot(c) {
+    if (wantsForm()) return landingOr(c);
+    let C = null;
+    try { C = await loadClerk(c); }
+    catch (e) { TDL.report && TDL.report("signin", "Clerk did not load: " + e.message); LS.del("tdl_clerk_in"); return showAccount(c, e.message + " (sign-in service)", "in"); }
+    if (C.user) {
+      LS.set("tdl_clerk_in", "1"); mode = "full"; html.classList.remove("tdl-boot");
+      TDL.clerkUser = C.user;
+      C.addListener(({ user }) => { if (!user && LS.get("tdl_clerk_in") === "1") { LS.del("tdl_clerk_in"); location.reload(); } });
+      return;
+    }
+    LS.del("tdl_clerk_in"); landingOr(c);
+  }
+  const clerkSection = (c) => {
+    const u = TDL.clerkUser, e = u && u.primaryEmailAddress && u.primaryEmailAddress.emailAddress;
+    return `<p><span class="tdl-status on"><i></i>Signed in</span>${e ? ` as <b>${esc(e)}</b>` : ""}</p><div class="tdl-row"><button class="tdl-btn" type="button" data-clerk-profile>Manage account</button><button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>`;
+  };
+
   /* ---------------- boot ---------------- */
   onReady(() => {
     wireSyncLabel();
     TDL.getConfig().then((c) => {
       if (!c) { html.classList.remove("tdl-boot"); mode = "full"; return; } // static hosting without the API: just run
       html.classList.toggle("tdl-noai", !(c.ai && c.ai.enabled));
+      if (!c.requireLicense && c.clerk && c.signInRequired) return clerkFreeBoot(c);
       if (!c.requireLicense) { mode = "full"; html.classList.remove("tdl-boot"); return; }
       if (c.accounts && c.clerk) return clerkBoot(c);
       if (c.accounts && /[?&]checkout=success\b/.test(location.search) && acctTok()) return afterCheckout(c);
