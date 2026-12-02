@@ -166,17 +166,26 @@
   let clerkP = null;
   function loadClerk(c) {
     if (clerkP) return clerkP;
-    clerkP = new Promise((res, rej) => {
-      if (window.Clerk && typeof window.Clerk.load === "function") return res(window.Clerk);
+    // Clerk JS v6 (Core 3): the sign-in screens come in a separate bundle (@clerk/ui@1), loaded first
+    // and handed to Clerk.load(). Both are served from the app's own Frontend API host.
+    const add = (src, attrs) => new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = `https://${c.clerk.frontendApi}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
-      s.async = true;
-      s.crossOrigin = "anonymous";
-      s.setAttribute("data-clerk-publishable-key", c.clerk.publishableKey);
-      s.onload = () => (window.Clerk ? res(window.Clerk) : rej(new Error("The sign-in service didn't start.")));
-      s.onerror = () => rej(new Error("Couldn't load the sign-in service. Check your connection and try again."));
+      s.src = src; s.async = true; s.crossOrigin = "anonymous";
+      Object.entries(attrs || {}).forEach(([k, v]) => s.setAttribute(k, v));
+      s.onload = res; s.onerror = () => rej(new Error("Couldn't load the sign-in service. Check your connection and try again."));
       document.head.appendChild(s);
-    }).then(async (C) => { if (!C.loaded) await C.load({ appearance: clerkLook() }); return C; });
+    });
+    const host = `https://${c.clerk.frontendApi}/npm`;
+    clerkP = (async () => {
+      if (!(window.Clerk && typeof window.Clerk.load === "function")) {
+        if (!window.__internal_ClerkUICtor) await add(`${host}/@clerk/ui@1/dist/ui.browser.js`);
+        await add(`${host}/@clerk/clerk-js@6/dist/clerk.browser.js`, { "data-clerk-publishable-key": c.clerk.publishableKey });
+      }
+      const C = window.Clerk;
+      if (!C || typeof C.load !== "function") throw new Error("The sign-in service didn't start.");
+      if (!C.loaded) await C.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance: clerkLook() });
+      return C;
+    })();
     clerkP.catch(() => { clerkP = null; });
     return clerkP;
   }
