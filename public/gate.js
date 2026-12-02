@@ -21,8 +21,15 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const onReady = (fn) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn, { once: true }) : fn());
 
-  /* the Desk's own mark (same as the sidebar): three candles on a soft gold tile */
-  const MARK = (s) => `<svg class="tdl-logo" width="${s}" height="${s}" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#F1E8D6"/><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="none" stroke="#9C7B3C" stroke-opacity=".28"/><g class="c1"><line x1="9" y1="7" x2="9" y2="23" stroke="#D24B59" stroke-width="1.6" stroke-linecap="round"/><rect x="6.5" y="11" width="5" height="8" rx="1" fill="#D24B59"/></g><g class="c2"><line x1="15" y1="5" x2="15" y2="22" stroke="#13945F" stroke-width="1.6" stroke-linecap="round"/><rect x="12.5" y="8" width="5" height="10" rx="1" fill="#13945F"/></g><g class="c3"><line x1="21" y1="4" x2="21" y2="17" stroke="#9C7B3C" stroke-width="1.6" stroke-linecap="round"/><rect x="18.5" y="6" width="5" height="7" rx="1" fill="#9C7B3C"/></g></svg>`;
+  /* the Desk's monogram: a gold T whose stem is a candle, and a D; strokes draw in, the candle fills */
+  let markN = 0;
+  const MARK = (s) => { const id = "tdg" + (++markN);
+    return `<svg class="tdl-logo" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="30" y2="28"><stop offset="0" stop-color="#E2C27E"/><stop offset=".55" stop-color="#B8893A"/><stop offset="1" stop-color="#8E6A2C"/></linearGradient></defs>` +
+      `<path class="lg-t" d="M3.5 7.5h14" stroke="url(#${id})" stroke-width="2.6" stroke-linecap="round" fill="none"/>` +
+      `<path class="lg-w" d="M10.5 7.5v18" stroke="url(#${id})" stroke-width="1.5" stroke-linecap="round" fill="none"/>` +
+      `<rect class="lg-c" x="7.6" y="11" width="5.8" height="10.5" rx="1.4" fill="url(#${id})"/>` +
+      `<path class="lg-d" d="M19 7.5h2.6a9.25 9.25 0 0 1 0 18.5H19z" stroke="url(#${id})" stroke-width="2.6" stroke-linejoin="round" fill="none"/>` +
+      `<circle class="lg-s" cx="24.6" cy="11.4" r="1.1" fill="#fff" opacity="0"/></svg>`; };
 
   /* Laptop sign-in: the left half shows what the Desk is (an illustration, not market data) */
   const SHOW_C = [[62, 70, 58, 66], [66, 74, 63, 64], [64, 68, 55, 57], [57, 61, 50, 59], [59, 71, 58, 70], [70, 78, 68, 76], [76, 80, 71, 72], [72, 84, 71, 83], [83, 92, 81, 90], [90, 94, 85, 87], [87, 98, 86, 97], [97, 104, 95, 102]];

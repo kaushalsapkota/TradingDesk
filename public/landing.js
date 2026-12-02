@@ -9,7 +9,15 @@
   "use strict";
   if (window.TDLLanding) return;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-  const MARK = (s) => `<svg class="tdl-logo" width="${s}" height="${s}" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#F1E8D6"/><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="none" stroke="#9C7B3C" stroke-opacity=".28"/><g class="c1"><line x1="9" y1="7" x2="9" y2="23" stroke="#D24B59" stroke-width="1.6" stroke-linecap="round"/><rect x="6.5" y="11" width="5" height="8" rx="1" fill="#D24B59"/></g><g class="c2"><line x1="15" y1="5" x2="15" y2="22" stroke="#13945F" stroke-width="1.6" stroke-linecap="round"/><rect x="12.5" y="8" width="5" height="10" rx="1" fill="#13945F"/></g><g class="c3"><line x1="21" y1="4" x2="21" y2="17" stroke="#9C7B3C" stroke-width="1.6" stroke-linecap="round"/><rect x="18.5" y="6" width="5" height="7" rx="1" fill="#9C7B3C"/></g></svg>`;
+  /* the Desk's monogram: a gold T whose stem is a candle, and a D; strokes draw in, the candle fills */
+  let markN = 0;
+  const MARK = (s) => { const id = "tdlg" + (++markN);
+    return `<svg class="tdl-logo" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="30" y2="28"><stop offset="0" stop-color="#E2C27E"/><stop offset=".55" stop-color="#B8893A"/><stop offset="1" stop-color="#8E6A2C"/></linearGradient></defs>` +
+      `<path class="lg-t" d="M3.5 7.5h14" stroke="url(#${id})" stroke-width="2.6" stroke-linecap="round" fill="none"/>` +
+      `<path class="lg-w" d="M10.5 7.5v18" stroke="url(#${id})" stroke-width="1.5" stroke-linecap="round" fill="none"/>` +
+      `<rect class="lg-c" x="7.6" y="11" width="5.8" height="10.5" rx="1.4" fill="url(#${id})"/>` +
+      `<path class="lg-d" d="M19 7.5h2.6a9.25 9.25 0 0 1 0 18.5H19z" stroke="url(#${id})" stroke-width="2.6" stroke-linejoin="round" fill="none"/>` +
+      `<circle class="lg-s" cx="24.6" cy="11.4" r="1.1" fill="#fff" opacity="0"/></svg>`; };
   const SHOW_C = [[62, 70, 58, 66], [66, 74, 63, 64], [64, 68, 55, 57], [57, 61, 50, 59], [59, 71, 58, 70], [70, 78, 68, 76], [76, 80, 71, 72], [72, 84, 71, 83], [83, 92, 81, 90], [90, 94, 85, 87], [87, 98, 86, 97], [97, 104, 95, 102]];
   const SHOW_SVG = (() => {
     const W = 520, H = 220, lo = 48, hi = 106, y = (v) => H - 14 - ((v - lo) / (hi - lo)) * (H - 28), cw = W / SHOW_C.length;
@@ -290,6 +298,9 @@
 
     /* a soft light follows the pointer over cards; the product panel tilts a little */
     if (!reduce && matchMedia("(hover: hover)").matches) {
+      /* gold buttons lean towards the pointer; the hero scene has a light that follows it */
+      $$(".ld-pill:not(.block)").forEach((b) => { b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1)}px)`; }); b.addEventListener("pointerleave", () => { b.style.transform = ""; }); });
+      const sb = $(".ld-scenebox"); if (sb) sb.addEventListener("pointermove", (e) => { const r = sb.getBoundingClientRect(); sb.style.setProperty("--lx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); sb.style.setProperty("--ly", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }, { passive: true });
       g.addEventListener("pointermove", (e) => { const el = e.target.closest && e.target.closest(".ld-plan, .ld-faq details, .ld-steps2 li, .ld-qwho button"); if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty("--mx", (e.clientX - r.left) + "px"); el.style.setProperty("--my", (e.clientY - r.top) + "px"); }, { passive: true });
       $$(".ld-panel, .ld-player").forEach((pn) => { const box = pn.parentNode;
         box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, yy = (e.clientY - r.top) / r.height - 0.5; pn.style.transform = `perspective(1000px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-yy * 6).toFixed(2)}deg)`; });

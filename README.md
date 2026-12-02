@@ -137,6 +137,20 @@ The `api/*.mjs` files are thin wrappers around the same handlers in `netlify/fun
 
 ## Selling access
 
+### Your live setup (done on 2 Dec 2026)
+
+Already created in the Stripe account **Kaushal sapkota** (live mode):
+
+| What | ID |
+|---|---|
+| Product: Kaushal's Trading Desk Membership | `prod_VjVjrGMFftHXEa` |
+| Price: US$29 a month | `price_1Ui2i6GJOgSb68VDagQH6oI2` |
+| Customer portal (cancel at period end, change card, invoices, update email) | `bpc_1Ui2k3GJOgSb68VDfnKXaFcL` (the account default) |
+
+Set on Vercel: `STRIPE_PRICE_ID=price_1Ui2i6GJOgSb68VDagQH6oI2`, `PRICE_LABEL=US$29 a month`, `TRIAL_DAYS=7`,
+`STRIPE_PORTAL_CONFIG=bpc_1Ui2k3GJOgSb68VDfnKXaFcL`, plus `STRIPE_SECRET_KEY` (Developers > API keys) and
+`STRIPE_WEBHOOK_SECRET` from the webhook endpoint you add after the first deploy (step 4 below, with your Vercel URL).
+
 ### Stripe monthly subscription with accounts (recommended for "everyone can learn" monthly plans)
 
 Learners create an account (email and password), pay monthly through Stripe Checkout, and manage or cancel in the Stripe customer portal. The server only unlocks paid features after Stripe confirms the payment (signed webhook), so a browser can never mark itself as paid.
@@ -157,8 +171,9 @@ Learners create an account (email and password), pay monthly through Stripe Chec
 | `STRIPE_PRICE_ID` | `price_...` |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` |
 | `SITE_URL` | `https://your-domain.com` |
-| `PRICE_LABEL` | `US$19 / month` |
-| `TRIAL_DAYS` | optional, for example `7` |
+| `PRICE_LABEL` | `US$29 a month` |
+| `TRIAL_DAYS` | `7` (card required, charged after the trial unless cancelled) |
+| `STRIPE_PORTAL_CONFIG` | optional, a `bpc_...` portal configuration |
 | `ANTHROPIC_API_KEY` | for the AI coach and AI research team |
 
 7. Test with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC) in test mode, then switch the keys to live.

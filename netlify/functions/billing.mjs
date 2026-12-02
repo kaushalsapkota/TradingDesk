@@ -53,7 +53,7 @@ export default async (req) => {
       await updateUser(userKey(u.email), (cur) => (cur ? { ...cur, stripeCustomer: customer } : null));
     }
     if (body.action === "portal") {
-      const p = await stripe("POST", "billing_portal/sessions", { customer, return_url: base + "/#settings" });
+      const p = await stripe("POST", "billing_portal/sessions", { customer, return_url: base + "/#settings", ...(env("STRIPE_PORTAL_CONFIG") ? { configuration: env("STRIPE_PORTAL_CONFIG") } : {}) });
       return json({ url: p.url });
     }
     if (body.action === "checkout") {
