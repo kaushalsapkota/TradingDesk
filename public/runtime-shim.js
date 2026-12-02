@@ -119,13 +119,24 @@
     const idx = await snapIndex();
     if (idx && idx.items && idx.items[key]) {
       const r = await fetch("data/" + key + ".json", { cache: "no-cache" }).catch(() => null);
-      if (r && r.ok) return jsonRes(200, await r.text(), { "x-cache": "snapshot", "x-snapshot-at": idx.at });
+      if (r && r.ok) { const t = await r.text(); if (t.includes('"dataSource":"CNBC"')) markSource("CNBC"); return jsonRes(200, t, { "x-cache": "snapshot", "x-snapshot-at": idx.at }); }
     }
     // not in the snapshot: sources that allow browsers to read them directly still work
     if (direct) {
       try { const r = await fetch(direct, { signal: opts.signal }); if (r.ok) return jsonRes(200, { results: [await r.json()] }); } catch (e) { if (e && e.name === "AbortError") throw e; }
     }
     return jsonRes(503, { error: { code: "upstream_error", message: "This data isn't in the latest market snapshot. It refreshes every 30 minutes.", retryable: true, retryAfterMs: 60000 } });
+  }
+  /* when Yahoo Finance isn't answering, prices come from CNBC: say so, since the Desk's labels name Yahoo */
+  function markSource(name) {
+    if (window.TD_PX_SRC === name) return; window.TD_PX_SRC = name;
+    const show = () => {
+      let el = document.getElementById("tdl-src");
+      if (!el) { el = document.createElement("div"); el.id = "tdl-src"; el.setAttribute("role", "status"); document.body.appendChild(el);
+        el.style.cssText = "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font:500 11px/1.2 'IBM Plex Mono',monospace;padding:7px 10px;border-radius:999px;background:rgba(246,243,236,.92);color:#5E6672;border:1px solid #DDD5C6;backdrop-filter:blur(8px);pointer-events:none;max-width:calc(100vw - 24px)"; if (innerWidth < 760) el.style.bottom = "calc(48px + env(safe-area-inset-bottom))"; }
+      el.textContent = "Futures, index and FX prices from " + name + " right now (Yahoo Finance isn't answering)";
+    };
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show, { once: true });
   }
   /* on a static copy, say how fresh the market data is: every number's source shows in the Desk,
      and this pill gives the Sydney time the snapshot was taken */
@@ -148,6 +159,7 @@
     return fetch(path, Object.assign({}, opts, { headers: TDL.headers(opts.headers) })).then((res) => {
       // the site's own endpoints failing (5xx) is worth knowing about; upstream limits and sign-in are not
       if (res.status >= 500 && !/^\/api\/(report|ai)\b/.test(path)) TDL.report("api", res.status + " from " + String(path).split("?")[0]);
+      if (res.headers.get("x-source") === "cnbc") markSource("CNBC");
       return res;
     });
   };

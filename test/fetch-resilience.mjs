@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 process.env.SESSION_SECRET = "f".repeat(40);
 process.env.FETCH_CACHE_SECONDS = "0"; // every call goes upstream unless the source is refusing
+process.env.CNBC_FALLBACK = "false"; // this file checks Yahoo alone; test/cnbc.mjs covers the CNBC fallback
 
 const Y = { q1: 200, q2: 200, calls: [] };
 globalThis.fetch = async (url) => {

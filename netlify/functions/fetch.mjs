@@ -2,8 +2,9 @@
 // Replaces the Zapier "Webhooks GET" call the page used inside Claude.
 // Returns {"results":[<upstream JSON>]} (the envelope the page already parses).
 import { env, json, err, rateLimit, limited, requireAccess, accessSubject, licenseRequired, fetchWithTimeout, readCapped, UA } from "../lib/common.mjs";
+import { cnbcForYahoo } from "../lib/cnbc.mjs";
 
-const DEFAULT_HOSTS = ["query1.finance.yahoo.com", "query2.finance.yahoo.com", "gamma-api.polymarket.com", "api.nasdaq.com", "publicreporting.cftc.gov", "www.okx.com"];
+const DEFAULT_HOSTS = ["query1.finance.yahoo.com", "query2.finance.yahoo.com", "quote.cnbc.com", "ts-api.cnbc.com", "gamma-api.polymarket.com", "api.nasdaq.com", "publicreporting.cftc.gov", "www.okx.com"];
 // Some hosts refuse bare server requests; send what a browser on their own site would.
 const HOST_HEADERS = {
   "api.nasdaq.com": { accept: "application/json, text/plain, */*", "accept-language": "en-US,en;q=0.9", origin: "https://www.nasdaq.com", referer: "https://www.nasdaq.com/" },
@@ -44,7 +45,19 @@ export default async (req, context) => {
   const stale = () => (hit && Date.now() - hit.at < STALE_MS
     ? new Response(hit.body, { status: 200, headers: { "content-type": "application/json", "x-cache": "stale", "x-data-age": String(Math.round((Date.now() - hit.at) / 1000)), ...cacheHeaders } })
     : null);
-  if ((cooldown.get(host) || 0) > Date.now()) return stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
+  // Yahoo refusing or failing: answer the same request from CNBC's public feed (same shape, dataSource "CNBC")
+  const isYahoo = /^query[12]\.finance\.yahoo\.com$/.test(host);
+  const fallback = async () => {
+    if (!isYahoo || env("CNBC_FALLBACK") === "false") return null;
+    try {
+      const data = await cnbcForYahoo(key);
+      if (!data) return null;
+      const body = JSON.stringify({ results: [data] });
+      cache.set(key, { at: Date.now(), body });
+      return new Response(body, { status: 200, headers: { "content-type": "application/json", "x-cache": "miss", "x-source": "cnbc", ...cacheHeaders } });
+    } catch { return null; }
+  };
+  if ((cooldown.get(host) || 0) > Date.now()) return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
 
   // Yahoo serves the same data from two hosts that are limited separately
   const tries = [key];
@@ -61,8 +74,9 @@ export default async (req, context) => {
     }
     if (res.status !== 429 && res.status < 500) break;
   }
-  if (!res) return stale() || err(504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
-  if (res.status === 429) { cooldown.set(host, Date.now() + COOLDOWN_MS); return stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 }); }
+  if (!res) return (await fallback()) || stale() || err(504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
+  if (res.status === 429) { cooldown.set(host, Date.now() + COOLDOWN_MS); return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 }); }
+  if (!res.ok && isYahoo && (res.status >= 500 || res.status === 401 || res.status === 403)) { const fb = await fallback(); if (fb) return fb; }
   if (!res.ok) return (res.status >= 500 && stale()) || err(502, "tool_error", `The data source returned HTTP ${res.status}.`, { upstreamStatus: res.status, detail: text.slice(0, 300) });
   let data;
   try { data = JSON.parse(text); } catch { return err(502, "tool_error", "The data source didn't return JSON."); }
