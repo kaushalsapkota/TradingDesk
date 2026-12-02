@@ -44,7 +44,7 @@ const BRAND_SVG='<svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="tr
 const THM_IC={system:"auto",light:"sun",dark:"moon"},THM_L={system:"Theme: automatic",light:"Theme: light",dark:"Theme: dark"};
 function shellInit(){const tb=$(".topbar");if(!tb||tb.dataset.v5f)return;tb.dataset.v5f="1";
   const mb=$("#menuBtn"),tt=$("#topTitle"),clk=$("#topClock");mb.innerHTML=ix("menu",20);
-  const logo=document.createElement("a");logo.className="tb-logo";logo.href="#home";logo.setAttribute("aria-label","Trading Desk home");logo.innerHTML=BRAND_SVG+`<span><b>Trading Desk</b><small>Kaushal</small></span>`;
+  const logo=document.createElement("a");logo.className="tb-logo";logo.href="#home";logo.setAttribute("aria-label","Trading Desk home");logo.innerHTML=BRAND_SVG+`<span><b>Trading Desk</b><small>Learn · Practise · Plan</small></span>`;
   const sw=document.createElement("div");sw.className="tb-search";sw.innerHTML=`<button class="iconbtn tb-sback" aria-label="Close search">${ix("chevl",20)}</button>
    <label class="tb-sbox">${ix("search",18)}<input id="qSearch" type="search" placeholder="Search lessons, topics, patterns" autocomplete="off" aria-label="Search the Desk" role="combobox" aria-expanded="false" aria-controls="qRes"></label><div class="tb-res" id="qRes" role="listbox" hidden></div>`;
   const right=document.createElement("div");right.className="tb-right";
@@ -213,7 +213,7 @@ function homeNewsHTML(){const n=(LM.news||[]).slice(0,4);
   return `<span class="tile-k">Headlines</span>${n.length?n.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${x.hi?`<i class="zd-hi" title="High impact" aria-label="High impact"></i>`:""}${esc(x.title)}</a>`).join(""):`<p class="small muted">Headlines appear here once Live news loads through your Zapier connector.</p>`}<a class="small" href="#news">All news</a>`;}
 VIEWS.home=()=>{const np=S.settings.region==="np",curPh=PATH.find(p=>!S.done.includes(p.id))||PATH[PATH.length-1],donePh=PATH.filter(p=>S.done.includes(p.id)).length,pct=Math.round(donePh/PATH.length*100);
   const s=jStats(),R=readiness(),rd=R.filter(r=>r[1]).length,hr=+new Intl.DateTimeFormat("en-AU",{timeZone:np?"Asia/Kathmandu":"Australia/Sydney",hour:"numeric",hour12:false}).format(new Date());
-  const greet=hr<5?"Good evening":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",nm=(S.settings.name||"Kaushal").split(" ")[0];
+  const greet=hr<5?"Good evening":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",nm=(S.settings.name||"trader").split(" ")[0];
   const unw=LESSONS.filter(l=>!lDone(l.id)),{l:hl}=nextLesson();
   return `${head(np?"NEPSE mode · Kathmandu time":"Today · USD markets · Sydney time",`${greet}, ${esc(nm)}`,`One focus at a time. You're in <b>${esc(curPh.w)}: ${esc(curPh.t)}</b>.`)}
   ${heroHTML()}

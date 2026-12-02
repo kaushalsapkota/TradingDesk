@@ -28,7 +28,7 @@ if (existsSync(path.join(ROOT, ".env"))) {
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
 }
-const NAME = process.env.PRODUCT_NAME || "Kaushal's Trading Desk";
+const NAME = process.env.PRODUCT_NAME || "Trading Desk";
 const DESC = process.env.PRODUCT_DESCRIPTION || "Learn to trade step by step: animated candlestick and price action lessons, a practice trainer, journal, risk tools and live market data. General education, not financial advice.";
 const SITE = (process.env.SITE_URL || process.env.URL || "").replace(/\/+$/, "");
 
@@ -138,8 +138,40 @@ const COPY = [
   [/until the Zapier connector is allowed for this page/g, "right now"],
   [/ and suggest allowing the Zapier connector for this page/g, ""],
 ];
-// Buyers shouldn't be greeted as "Kaushal": fall back to GREETING_NAME (default "trader") until they set their name.
-COPY.push([/\(S\.settings\.name\|\|"Kaushal"\)/g, `(S.settings.name||${JSON.stringify(process.env.GREETING_NAME || "trader")})`]);
+// Greet people as GREETING_NAME to GREETING_NAME (default "trader") until they set their name.
+COPY.push([/\(S\.settings\.name\|\|"(?:Kaushal|trader)"\)/g, `(S.settings.name||${JSON.stringify(process.env.GREETING_NAME || "trader")})`]);
+// The website is its own product, for everyone: no wording about Claude. These run after the specific
+// rewrites above. Code uses lowercase `claude` (window.claude, claude.use), which these never touch.
+COPY.push(
+  [/You sign in with your Claude account\. The Desk never sees or stores a password\./g, "You sign in with your email or Google through our sign-in provider. The Desk never sees or stores a password."],
+  [/Signed in with your Claude account/g, "Signed in"],
+  [/Signed in with Claude/g, "Signed in"],
+  [/Claude handles sign-in/g, "Sign-in is handled by our sign-in provider"],
+  [/Claude sign-in/g, "Sign-in"],
+  [/[Yy]our Claude password/g, "Your password"],
+  [/From your Claude sign-in:/g, "From your sign-in:"],
+  [/the Desk's storage on Claude/g, "the Desk's storage"],
+  [/[Ss]ign in to Claude/g, (m) => (m[0] === "S" ? "Sign in" : "sign in")],
+  [/signed in to Claude/g, "signed in"],
+  [/(?:your|the) Claude desktop app's (?:built-in )?browser/g, "your browser"],
+  [/(?:your|the) Claude app's (?:built-in )?browser/g, "your browser"],
+  [/Claude's browser panel/g, "the browser panel"],
+  [/(?:in |through |via )?(?:the |your )?Claude desktop app(?: on your (?:Mac|laptop))?/g, "in your browser"],
+  [/(?:in |through |via )?(?:the |your )?Claude app/g, "in your browser"],
+  [/(?:your|their) (?:own )?Claude account/g, "your account"],
+  [/Claude account/g, "account"],
+  [/Claude sync/g, "sync"],
+  [/Anthropic's Claude artifact platform/g, "the web"],
+  [/asking Claude directly in chat/g, "using the AI coach"],
+  [/Claude needs your OK/g, "Your browser needs your OK"],
+  [/processed by Claude\./g, "processed by our AI provider."],
+  [/Sign-in is handled by Claude\./g, "Sign-in is handled by our sign-in provider."],
+  [/Claude pages are blocked/g, "Embedded pages are blocked"],
+  [/Open the Desk in Claude while signed in/g, "Sign in"],
+  [/\bClaude's\b/g, "the Desk's"],
+  [/(?<![\w./$"'`-])Claude\b(?![-.(])/g, "the Desk"],
+  [/([.!?] |>)the Desk\b/g, "$1The Desk"],
+);
 const missed = [];
 for (const [find, rep] of COPY) {
   const before = body;
@@ -191,10 +223,12 @@ ${wrapperStyle}
 </head>
 <body>
 `;
-const out = head + body.trim() + "\n</body>\n</html>\n";
+const out = (head + body.trim() + "\n</body>\n</html>\n")
+  // relative links: the same build works at a domain root (Vercel) and under /<repo>/ (GitHub Pages)
+  .replace(/(\b(?:href|src))="\/(?!\/)/g, '$1="./');
 
 // sanity: shim must come before the first inline page script
-const iShim = out.indexOf('<script src="/runtime-shim.js">');
+const iShim = out.indexOf('<script src="./runtime-shim.js">');
 const iFirst = out.indexOf("<script>", out.indexOf("<body>"));
 if (iShim < 0 || (iFirst >= 0 && iShim > iFirst)) { console.error("shim is not before the first script"); process.exit(1); }
 writeFileSync(path.join(PUB, "index.html"), out);

@@ -1,6 +1,6 @@
 /*
  * The public landing page, shared by the website (gate.js shows it to signed-out visitors)
- * and the Claude artifact (v9l.js shows it when the Desk opens).
+ * and the artifact preview (v9l.js shows it when the Desk opens).
  * Everything on it is the Desk's own content: real features, real lessons and narration,
  * real price settings, real sources. Example coaching and product panels are labelled.
  * TDLLanding.render(host, config, { go(kind, email), legal: "<a>…", health: false })
@@ -199,7 +199,7 @@
         <div><h5>Account</h5><button type="button" data-ld="up">Create account</button><button type="button" data-ld="in">Sign in</button><a href="#ld-pricing">Pricing</a>${fp.enabled ? `<button type="button" data-ld="preview">Free preview</button>` : ""}</div>
         <div><h5>Legal</h5>${opts.legal || ""}</div></div>
         <div class="ld-giant" aria-hidden="true">Trading Desk</div>
-        <div class="ld-fbot"><span>© ${new Date().getFullYear()} Kaushal's Trading Desk · Sydney · Powered by Kaushal Sapkota</span><span>US$ · Sydney time</span></div></div></footer>
+        <div class="ld-fbot"><span>© ${new Date().getFullYear()} Trading Desk · Sydney</span><span>US$ · Sydney time</span></div></div></footer>
     </div>`;
     g.scrollTop = 0;
     const $ = (s) => g.querySelector(s), $$ = (s) => g.querySelectorAll(s);

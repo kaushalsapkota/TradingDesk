@@ -8,7 +8,7 @@ export function publicConfig() {
   const provider = env("LICENSE_PROVIDER", "none").toLowerCase();
   const previewLessons = envInt("FREE_PREVIEW_LESSONS", 3);
   return {
-    productName: env("PRODUCT_NAME", "Kaushal's Trading Desk"),
+    productName: env("PRODUCT_NAME", "Trading Desk"),
     requireLicense: licenseRequired(),
     licenseProvider: provider,
     misconfigured: licenseRequired() && (!secret() || !["lemonsqueezy", "gumroad", "dev", "stripe"].includes(provider) || (provider === "stripe" && !(env("STRIPE_SECRET_KEY") && env("STRIPE_PRICE_ID") && storeAvailable())) || (clerkEnabled() && (!clerkSecretKey() || !frontendApi()))),

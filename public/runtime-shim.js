@@ -91,9 +91,9 @@
   TDL.config = getJ("tdl_config");
   TDL.getConfig = function (fresh) {
     if (!TDL._configP || fresh) {
-      TDL._configP = fetch("/api/config", { cache: "no-store" })
-        .then((r) => (r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null))
-        .catch(() => null)
+      const getJ = (u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null)).catch(() => null);
+      // a site with the API (Vercel) answers /api/config; a static copy (GitHub Pages) ships config.json
+      TDL._configP = getJ("/api/config").then((c) => c || getJ("config.json").then((s) => (s ? { ...s, staticSite: true } : null)))
         .then((c) => {
           if (c) { TDL.config = c; LS.set("tdl_config", JSON.stringify(c)); }
           return TDL.config || null;

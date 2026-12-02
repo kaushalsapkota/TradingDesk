@@ -220,7 +220,7 @@ function tsProfileHTML(){const st=TSPF.state;
   if(st==="nosign")return `<div class="ts-alert"><b>Sign in to Claude to keep a private profile.</b><span class="small">Your profile is only saved in your own private area of your Claude account, never on this device. Open the Desk in Claude while signed in, then come back here.</span></div>`;
   const p=TSPF.data||PF_DEF,cs=tsCountries(),zs=tsZones();
   return `<form id="pfForm" class="ts-form" novalidate>
-   <div class="ts-f ts-wide"><label for="pfName">Display name</label><input id="pfName" name="name" autocomplete="name" maxlength="60" value="${esc(p.name)}" placeholder="Kaushal Sapkota"><span class="ts-hint">Used for your greeting on Today and on your avatar.</span></div>
+   <div class="ts-f ts-wide"><label for="pfName">Display name</label><input id="pfName" name="name" autocomplete="name" maxlength="60" value="${esc(p.name)}" placeholder="Your name"><span class="ts-hint">Used for your greeting on Today and on your avatar.</span></div>
    <div class="ts-f"><label for="pfCountry">Country</label><select id="pfCountry" name="country" autocomplete="country">${cs.map(([c,n])=>`<option value="${c}"${c===p.country?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
    <div class="ts-f"><label for="pfTz">Time zone</label><select id="pfTz" name="tz">${zs.map(z=>`<option${z===p.tz?" selected":""}>${esc(z)}</option>`).join("")}</select></div>
    <div class="ts-f ts-wide"><label for="pfPhone">Phone <span class="muted">(optional)</span></label><input id="pfPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" value="${esc(p.phone)}" placeholder="+61 412 345 678" aria-describedby="pfPhoneH"><span class="ts-hint" id="pfPhoneH">Saved only in your private profile. The Desk never calls, texts or shares it.</span></div>
@@ -289,7 +289,7 @@ function tsDataHTML(){const sync=($("#syncState")||{}).textContent||"";
    <div class="ts-f"><label for="tsDelIn">Type <b>DELETE</b> to confirm</label><input id="tsDelIn" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(TSS.del)}"></div>
    <div class="ts-btns"><button class="btn ts-danger" type="button" id="tsDel"${TSS.del==="DELETE"?"":" disabled"}>${ix("bin",18)} Delete everything</button><span class="small" role="status" aria-live="polite" id="tsDelMsg">${esc(TSS.delMsg)}</span></div></div>`;}
 
-function tsAboutHTML(){return `${tsRow("Version",`Kaushal's Trading Desk ${TS_VER} · ${TS_DATE}`,`<span class="pill">v${TS_VER}</span>`)}
+function tsAboutHTML(){return `${tsRow("Version",`Trading Desk ${TS_VER} · ${TS_DATE}`,`<span class="pill">v${TS_VER}</span>`)}
   <div class="ts-sub"><h3>What's new</h3><ol class="ts-new">${TS_NEW.map(([d,t])=>`<li><span class="tiny muted mono">${d}</span><span class="small">${esc(t)}</span></li>`).join("")}</ol></div>
   <div class="ts-sub"><h3>Policies and sources</h3><div class="ts-links"><a href="#privacy">${ix("shield",18)} Privacy policy</a><a href="#terms">${ix("doc",18)} Terms of use</a><a href="#disclaimer">${ix("warn",18)} Disclaimer</a><a href="#refs">${ix("book",18)} Sources library</a></div>
    <p class="small muted">The Desk is for education only. It isn't financial advice, and trading can lose you money. Read the <a href="#disclaimer">disclaimer</a>.</p></div>`;}
@@ -357,7 +357,7 @@ async function tsUserDocs(){const c=await tsCaps(),id=await tsId();if(!c.db||!id
 async function tsExport(){const msg=t=>{TSS.exp=t;const m=$("#tsExpMsg");if(m)m.textContent=t;};msg("Preparing your file…");
   let docs={};try{docs=(await tsUserDocs()).docs;}catch{}
   const cache=Object.keys(docs).filter(k=>k==="live"||/^rx_/.test(k)),other={};Object.keys(docs).forEach(k=>{if(!["profile","state","journal"].includes(k)&&!cache.includes(k))other[k]=docs[k];});
-  const out={app:"Kaushal's Trading Desk",version:TS_VER,exportedAt:new Date().toISOString(),signedIn:!!TSPF.signed,
+  const out={app:"Trading Desk",version:TS_VER,exportedAt:new Date().toISOString(),signedIn:!!TSPF.signed,
     profile:docs.profile||TSPF.data||null,
     progress:{completedSteps:S.done||[],lessonsWatched:S.seen||[],lessonProgress:S.prog||{},flashcards:S.cards||{},readiness:S.ready||{},trainer:S.trainer||{},settings:S.settings||{}},
     notes:S.notes||[],journal:J||[],
@@ -387,7 +387,7 @@ const tsDoc=(eb,h,lede,secs)=>`<div class="ts-page">${head(eb,h,lede)}<article c
   <p class="ts-docfoot small muted"><a href="#privacy">Privacy</a> · <a href="#terms">Terms of use</a> · <a href="#disclaimer">Disclaimer</a> · <a href="#settings">Settings</a></p></article></div>`;
 VIEWS.privacy=()=>tsDoc("Privacy","Privacy policy","How the Desk handles your information, in plain English.",[
  ["The short version",`<ul><li>You sign in with your Claude account. The Desk never sees or stores a password.</li><li>Your profile, progress and journal are kept in your own private area of the Desk's storage, which other viewers can't read.</li><li>Your phone number is optional. If you add it, it's stored only in your private profile and never used to contact you.</li><li>No ads, no analytics, no trackers, no cookies. Your data is never sold or shared.</li><li>You can download or delete everything from <a href="#settings">Settings</a> at any time.</li></ul>`],
- ["Who runs the Desk","<p>Kaushal's Trading Desk is a personal learning project by Kaushal Sapkota, built as a page that runs on Anthropic's Claude artifact platform. It isn't a company product and isn't run by Anthropic.</p>"],
+ ["Who runs the Desk","<p>Trading Desk is an independent learning project for people learning to trade US futures. It's general education, not a financial service.</p>"],
  ["What the Desk keeps",`<p><b>From your Claude sign-in:</b> an anonymous account ID that lets the Desk find your private storage. If the platform shares it, your display name may be used to suggest a name for your profile.</p>
   <p><b>Your profile:</b> display name, country, time zone, phone number (optional), trading focus, experience, prop firm (optional) and goal. You type all of it, and you can leave most of it blank.</p>
   <p><b>Your learning data:</b> course progress, flashcard results, notes, trainer scores, trade journal entries, and a saved copy of the market data you last loaded.</p>
@@ -402,9 +402,9 @@ VIEWS.privacy=()=>tsDoc("Privacy","Privacy policy","How the Desk handles your in
  ["Your choices",`<ul><li><b>See and correct:</b> edit your profile any time in <a href="#profile">Profile</a>.</li><li><b>Download:</b> Settings, Data &amp; privacy, Download my data gives you a JSON file of everything.</li><li><b>Delete:</b> Settings, Data &amp; privacy, Delete my data permanently removes your synced data and this device's copy.</li><li><b>Sign out on this device:</b> clears the device copy and leaves your synced data in your Claude account.</li></ul>`],
  ["How long it's kept","<p>Until you delete it, or until the Desk itself is deleted. Device data stays until you sign out on that device, clear your browser data or delete your data in Settings.</p>"],
  ["Children","<p>The Desk is about trading, which carries real financial risk. It isn't intended for anyone under 18.</p>"],
- ["Changes and contact","<p>If this policy changes, the date at the top changes and the update is noted in Settings, What's new. For privacy questions, contact the Desk's owner, Kaushal, through the same channel you were given access to the Desk.</p>"]]);
+ ["Changes and contact","<p>If this policy changes, the date at the top changes and the update is noted in Settings, What's new. For privacy questions, contact the Desk through the support address on the website.</p>"]]);
 VIEWS.terms=()=>tsDoc("Terms","Terms of use","The ground rules for using the Desk.",[
- ["Using the Desk","<p>By using Kaushal's Trading Desk you agree to these terms. If you don't agree, please don't use it.</p>"],
+ ["Using the Desk","<p>By using Trading Desk you agree to these terms. If you don't agree, please don't use it.</p>"],
  ["Education only, not financial advice",`<p>Everything on the Desk is general information for learning: lessons, examples, the AI coach, the trainer, the market data and the tools. It doesn't take into account your objectives, financial situation or needs, and it isn't a recommendation to buy, sell or hold anything.</p><p>The Desk and its author don't hold an Australian Financial Services Licence and don't give personal financial advice. Before acting on anything, consider whether it suits you and talk to a licensed adviser.</p>`],
  ["Your trades are your responsibility",`<p>You alone decide whether and how to trade, and you're responsible for the results, including losses. Trading futures, forex, CFDs and other leveraged products can lose more than you put in. See the <a href="#disclaimer">disclaimer</a>.</p>`],
  ["Market data may be wrong or late",`<p>Prices, news, odds and other data come from third parties through your Zapier connection, and are often delayed, incomplete or occasionally wrong. Charts in lessons are simulated or illustrative unless they say otherwise. Never rely on the Desk for live trading decisions; check your broker or the exchange.</p>`],

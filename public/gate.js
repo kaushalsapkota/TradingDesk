@@ -45,7 +45,7 @@
   })();
   const SHOWCASE = `<aside class="tdl-show" aria-hidden="true">
       <div class="tdl-show-in">
-        <span class="tdl-eyebrow">Kaushal's Trading Desk</span>
+        <span class="tdl-eyebrow">Trading Desk</span>
         <h2>Read the market <em>one candle</em> at a time.</h2>
         <p>Narrated lessons, a practice trainer, an AI research team and live markets for NQ, ES and gold, in one calm place.</p>
         <div class="tdl-frame">${SHOW_SVG}<span class="tdl-tag">Illustration</span></div>
@@ -73,7 +73,7 @@
     return g;
   }
   function legalLinks(c) {
-    return `<a href="/legal/disclaimer.html">Disclaimer</a><a href="/legal/terms.html">Terms</a><a href="/legal/privacy.html">Privacy</a>${c && c.supportEmail ? `<a href="mailto:${esc(c.supportEmail)}">Support</a>` : ""}`;
+    return `<a href="legal/disclaimer.html">Disclaimer</a><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a>${c && c.supportEmail ? `<a href="mailto:${esc(c.supportEmail)}">Support</a>` : ""}`;
   }
 
   function showUnlock(c, note) {
@@ -537,7 +537,7 @@
   TDL.openAccount = openDialog;
 
   /* ---------------- public landing page (signed-out visitors) ----------------
-     The page itself lives in landing.js (shared with the Claude artifact). */
+     The page itself lives in landing.js (shared with the artifact preview). */
   function showLanding(c) {
     mode = "locked";
     html.classList.add("tdl-gated"); html.classList.remove("tdl-boot");
@@ -545,6 +545,7 @@
     if (!g) { g = document.createElement("div"); g.id = "tdl-gate"; document.body.appendChild(g); }
     const run = () => window.TDLLanding.render(g, c, {
       legal: legalLinks(c),
+      ...(c.staticSite ? { health: false } : {}),
       go: (k, email) => {
         if (k === "preview") { LS.set("tdl_mode", "preview"); location.reload(); return; }
         TDL._prefill = email || ""; showAccount(c, "", k === "up" ? "up" : "in");
@@ -642,6 +643,6 @@
     });
   });
   if ("serviceWorker" in navigator && window.isSecureContext && !/[?&]nosw\b/.test(location.search)) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+    window.addEventListener("load", () => { if (!(TDL.config && TDL.config.staticSite)) navigator.serviceWorker.register("/sw.js").catch(() => {}); });
   }
 })();

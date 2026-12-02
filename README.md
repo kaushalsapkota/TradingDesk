@@ -1,6 +1,6 @@
-# Kaushal's Trading Desk (standalone)
+# Trading Desk (standalone)
 
-A self-hosted, installable version of Kaushal's Trading Desk: a trading education app with animated lessons, flashcards, a practice trainer, a journal, risk and funded-account tools, live market data, news, Polymarket odds and an AI coach.
+A self-hosted, installable version of Trading Desk: a trading education app with animated lessons, flashcards, a practice trainer, a journal, risk and funded-account tools, live market data, news, Polymarket odds and an AI coach.
 
 The Desk was first built to run inside claude.ai. This project runs the same page on your own website, with:
 
@@ -107,7 +107,7 @@ The `api/*.mjs` files are thin wrappers around the same handlers in `netlify/fun
 |---|---|---|
 | `SESSION_SECRET` | **Yes** | 32+ random characters used to sign licence and sync tokens. Make one: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Changing it signs everyone out. |
 | `SITE_URL` | Recommended | Your site address, e.g. `https://desk.example.com`. Used for share previews. |
-| `PRODUCT_NAME` | Optional | Defaults to "Kaushal's Trading Desk". |
+| `PRODUCT_NAME` | Optional | Defaults to "Trading Desk". |
 | `SUPPORT_EMAIL` | Recommended | Shown on the unlock screen and dialog. |
 | `GREETING_NAME` | Optional | Name used in "Good evening, ..." until a user sets their own (default "trader"). |
 | `REQUIRE_LICENSE` | For selling | `true` shows the unlock screen and protects the live data, coach and sync. |
@@ -143,7 +143,7 @@ Already created in the Stripe account **Kaushal sapkota** (live mode):
 
 | What | ID |
 |---|---|
-| Product: Kaushal's Trading Desk Membership | `prod_VjVjrGMFftHXEa` |
+| Product: Trading Desk Membership | `prod_VjVjrGMFftHXEa` |
 | Price: US$29 a month | `price_1Ui2i6GJOgSb68VDagQH6oI2` |
 | Customer portal (cancel at period end, change card, invoices, update email) | `bpc_1Ui2k3GJOgSb68VDfnKXaFcL` (the account default) |
 
@@ -179,6 +179,20 @@ Learners create an account (email and password), pay monthly through Stripe Chec
 7. Test with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC) in test mode, then switch the keys to live.
 
 Cancelled or unpaid subscriptions lose access within a day (licence tokens are short-lived and renew from the account). `node test/billing.mjs` checks the whole flow with Stripe mocked.
+
+#### Run it from GitHub (GitHub Pages) with Clerk sign-in
+
+The repo publishes itself to GitHub Pages on every push (`.github/workflows/pages.yml`). One-time setup in the GitHub repo:
+
+1. **Settings > Pages > Build and deployment > Source:** choose **GitHub Actions**.
+2. **Settings > Environments > github-pages:** if it lists branch rules, add the branch you push to.
+3. **Settings > Secrets and variables > Actions > Variables > New repository variable:** `CLERK_PUBLISHABLE_KEY` = your `pk_test_...` key (the publishable key is public; never put the secret key here).
+4. **Actions > GitHub Pages > Run workflow** (or push a commit). The site appears at `https://<user>.github.io/<repo>/`.
+5. In Clerk, a development key works on any address. A production (`pk_live_`) key needs the address added under Domains.
+
+On GitHub Pages there is no server, so visitors sign up and sign in with Clerk and then use the lessons, trainer, journal and
+everything that runs in the browser. Live prices, payments, sync and the AI coach need the server and switch on when the same repo is
+imported into Vercel with the variables below.
 
 #### Sign-in with Clerk (replaces the built-in email + password)
 

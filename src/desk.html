@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Kaushal's Trading Desk</title>
+<title>Trading Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -5306,7 +5306,7 @@ const BRAND_SVG='<svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="tr
 const THM_IC={system:"auto",light:"sun",dark:"moon"},THM_L={system:"Theme: automatic",light:"Theme: light",dark:"Theme: dark"};
 function shellInit(){const tb=$(".topbar");if(!tb||tb.dataset.v5f)return;tb.dataset.v5f="1";
   const mb=$("#menuBtn"),tt=$("#topTitle"),clk=$("#topClock");mb.innerHTML=ix("menu",20);
-  const logo=document.createElement("a");logo.className="tb-logo";logo.href="#home";logo.setAttribute("aria-label","Trading Desk home");logo.innerHTML=BRAND_SVG+`<span><b>Trading Desk</b><small>Kaushal</small></span>`;
+  const logo=document.createElement("a");logo.className="tb-logo";logo.href="#home";logo.setAttribute("aria-label","Trading Desk home");logo.innerHTML=BRAND_SVG+`<span><b>Trading Desk</b><small>Learn · Practise · Plan</small></span>`;
   const sw=document.createElement("div");sw.className="tb-search";sw.innerHTML=`<button class="iconbtn tb-sback" aria-label="Close search">${ix("chevl",20)}</button>
    <label class="tb-sbox">${ix("search",18)}<input id="qSearch" type="search" placeholder="Search lessons, topics, patterns" autocomplete="off" aria-label="Search the Desk" role="combobox" aria-expanded="false" aria-controls="qRes"></label><div class="tb-res" id="qRes" role="listbox" hidden></div>`;
   const right=document.createElement("div");right.className="tb-right";
@@ -5475,7 +5475,7 @@ function homeNewsHTML(){const n=(LM.news||[]).slice(0,4);
   return `<span class="tile-k">Headlines</span>${n.length?n.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${x.hi?`<i class="zd-hi" title="High impact" aria-label="High impact"></i>`:""}${esc(x.title)}</a>`).join(""):`<p class="small muted">Headlines appear here once Live news loads through your Zapier connector.</p>`}<a class="small" href="#news">All news</a>`;}
 VIEWS.home=()=>{const np=S.settings.region==="np",curPh=PATH.find(p=>!S.done.includes(p.id))||PATH[PATH.length-1],donePh=PATH.filter(p=>S.done.includes(p.id)).length,pct=Math.round(donePh/PATH.length*100);
   const s=jStats(),R=readiness(),rd=R.filter(r=>r[1]).length,hr=+new Intl.DateTimeFormat("en-AU",{timeZone:np?"Asia/Kathmandu":"Australia/Sydney",hour:"numeric",hour12:false}).format(new Date());
-  const greet=hr<5?"Good evening":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",nm=(S.settings.name||"Kaushal").split(" ")[0];
+  const greet=hr<5?"Good evening":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",nm=(S.settings.name||"trader").split(" ")[0];
   const unw=LESSONS.filter(l=>!lDone(l.id)),{l:hl}=nextLesson();
   return `${head(np?"NEPSE mode · Kathmandu time":"Today · USD markets · Sydney time",`${greet}, ${esc(nm)}`,`One focus at a time. You're in <b>${esc(curPh.w)}: ${esc(curPh.t)}</b>.`)}
   ${heroHTML()}
@@ -8778,7 +8778,7 @@ function tsProfileHTML(){const st=TSPF.state;
   if(st==="nosign")return `<div class="ts-alert"><b>Sign in to Claude to keep a private profile.</b><span class="small">Your profile is only saved in your own private area of your Claude account, never on this device. Open the Desk in Claude while signed in, then come back here.</span></div>`;
   const p=TSPF.data||PF_DEF,cs=tsCountries(),zs=tsZones();
   return `<form id="pfForm" class="ts-form" novalidate>
-   <div class="ts-f ts-wide"><label for="pfName">Display name</label><input id="pfName" name="name" autocomplete="name" maxlength="60" value="${esc(p.name)}" placeholder="Kaushal Sapkota"><span class="ts-hint">Used for your greeting on Today and on your avatar.</span></div>
+   <div class="ts-f ts-wide"><label for="pfName">Display name</label><input id="pfName" name="name" autocomplete="name" maxlength="60" value="${esc(p.name)}" placeholder="Your name"><span class="ts-hint">Used for your greeting on Today and on your avatar.</span></div>
    <div class="ts-f"><label for="pfCountry">Country</label><select id="pfCountry" name="country" autocomplete="country">${cs.map(([c,n])=>`<option value="${c}"${c===p.country?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
    <div class="ts-f"><label for="pfTz">Time zone</label><select id="pfTz" name="tz">${zs.map(z=>`<option${z===p.tz?" selected":""}>${esc(z)}</option>`).join("")}</select></div>
    <div class="ts-f ts-wide"><label for="pfPhone">Phone <span class="muted">(optional)</span></label><input id="pfPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" value="${esc(p.phone)}" placeholder="+61 412 345 678" aria-describedby="pfPhoneH"><span class="ts-hint" id="pfPhoneH">Saved only in your private profile. The Desk never calls, texts or shares it.</span></div>
@@ -8847,7 +8847,7 @@ function tsDataHTML(){const sync=($("#syncState")||{}).textContent||"";
    <div class="ts-f"><label for="tsDelIn">Type <b>DELETE</b> to confirm</label><input id="tsDelIn" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(TSS.del)}"></div>
    <div class="ts-btns"><button class="btn ts-danger" type="button" id="tsDel"${TSS.del==="DELETE"?"":" disabled"}>${ix("bin",18)} Delete everything</button><span class="small" role="status" aria-live="polite" id="tsDelMsg">${esc(TSS.delMsg)}</span></div></div>`;}
 
-function tsAboutHTML(){return `${tsRow("Version",`Kaushal's Trading Desk ${TS_VER} · ${TS_DATE}`,`<span class="pill">v${TS_VER}</span>`)}
+function tsAboutHTML(){return `${tsRow("Version",`Trading Desk ${TS_VER} · ${TS_DATE}`,`<span class="pill">v${TS_VER}</span>`)}
   <div class="ts-sub"><h3>What's new</h3><ol class="ts-new">${TS_NEW.map(([d,t])=>`<li><span class="tiny muted mono">${d}</span><span class="small">${esc(t)}</span></li>`).join("")}</ol></div>
   <div class="ts-sub"><h3>Policies and sources</h3><div class="ts-links"><a href="#privacy">${ix("shield",18)} Privacy policy</a><a href="#terms">${ix("doc",18)} Terms of use</a><a href="#disclaimer">${ix("warn",18)} Disclaimer</a><a href="#refs">${ix("book",18)} Sources library</a></div>
    <p class="small muted">The Desk is for education only. It isn't financial advice, and trading can lose you money. Read the <a href="#disclaimer">disclaimer</a>.</p></div>`;}
@@ -8915,7 +8915,7 @@ async function tsUserDocs(){const c=await tsCaps(),id=await tsId();if(!c.db||!id
 async function tsExport(){const msg=t=>{TSS.exp=t;const m=$("#tsExpMsg");if(m)m.textContent=t;};msg("Preparing your file…");
   let docs={};try{docs=(await tsUserDocs()).docs;}catch{}
   const cache=Object.keys(docs).filter(k=>k==="live"||/^rx_/.test(k)),other={};Object.keys(docs).forEach(k=>{if(!["profile","state","journal"].includes(k)&&!cache.includes(k))other[k]=docs[k];});
-  const out={app:"Kaushal's Trading Desk",version:TS_VER,exportedAt:new Date().toISOString(),signedIn:!!TSPF.signed,
+  const out={app:"Trading Desk",version:TS_VER,exportedAt:new Date().toISOString(),signedIn:!!TSPF.signed,
     profile:docs.profile||TSPF.data||null,
     progress:{completedSteps:S.done||[],lessonsWatched:S.seen||[],lessonProgress:S.prog||{},flashcards:S.cards||{},readiness:S.ready||{},trainer:S.trainer||{},settings:S.settings||{}},
     notes:S.notes||[],journal:J||[],
@@ -8945,7 +8945,7 @@ const tsDoc=(eb,h,lede,secs)=>`<div class="ts-page">${head(eb,h,lede)}<article c
   <p class="ts-docfoot small muted"><a href="#privacy">Privacy</a> · <a href="#terms">Terms of use</a> · <a href="#disclaimer">Disclaimer</a> · <a href="#settings">Settings</a></p></article></div>`;
 VIEWS.privacy=()=>tsDoc("Privacy","Privacy policy","How the Desk handles your information, in plain English.",[
  ["The short version",`<ul><li>You sign in with your Claude account. The Desk never sees or stores a password.</li><li>Your profile, progress and journal are kept in your own private area of the Desk's storage, which other viewers can't read.</li><li>Your phone number is optional. If you add it, it's stored only in your private profile and never used to contact you.</li><li>No ads, no analytics, no trackers, no cookies. Your data is never sold or shared.</li><li>You can download or delete everything from <a href="#settings">Settings</a> at any time.</li></ul>`],
- ["Who runs the Desk","<p>Kaushal's Trading Desk is a personal learning project by Kaushal Sapkota, built as a page that runs on Anthropic's Claude artifact platform. It isn't a company product and isn't run by Anthropic.</p>"],
+ ["Who runs the Desk","<p>Trading Desk is an independent learning project for people learning to trade US futures. It's general education, not a financial service.</p>"],
  ["What the Desk keeps",`<p><b>From your Claude sign-in:</b> an anonymous account ID that lets the Desk find your private storage. If the platform shares it, your display name may be used to suggest a name for your profile.</p>
   <p><b>Your profile:</b> display name, country, time zone, phone number (optional), trading focus, experience, prop firm (optional) and goal. You type all of it, and you can leave most of it blank.</p>
   <p><b>Your learning data:</b> course progress, flashcard results, notes, trainer scores, trade journal entries, and a saved copy of the market data you last loaded.</p>
@@ -8960,9 +8960,9 @@ VIEWS.privacy=()=>tsDoc("Privacy","Privacy policy","How the Desk handles your in
  ["Your choices",`<ul><li><b>See and correct:</b> edit your profile any time in <a href="#profile">Profile</a>.</li><li><b>Download:</b> Settings, Data &amp; privacy, Download my data gives you a JSON file of everything.</li><li><b>Delete:</b> Settings, Data &amp; privacy, Delete my data permanently removes your synced data and this device's copy.</li><li><b>Sign out on this device:</b> clears the device copy and leaves your synced data in your Claude account.</li></ul>`],
  ["How long it's kept","<p>Until you delete it, or until the Desk itself is deleted. Device data stays until you sign out on that device, clear your browser data or delete your data in Settings.</p>"],
  ["Children","<p>The Desk is about trading, which carries real financial risk. It isn't intended for anyone under 18.</p>"],
- ["Changes and contact","<p>If this policy changes, the date at the top changes and the update is noted in Settings, What's new. For privacy questions, contact the Desk's owner, Kaushal, through the same channel you were given access to the Desk.</p>"]]);
+ ["Changes and contact","<p>If this policy changes, the date at the top changes and the update is noted in Settings, What's new. For privacy questions, contact the Desk through the support address on the website.</p>"]]);
 VIEWS.terms=()=>tsDoc("Terms","Terms of use","The ground rules for using the Desk.",[
- ["Using the Desk","<p>By using Kaushal's Trading Desk you agree to these terms. If you don't agree, please don't use it.</p>"],
+ ["Using the Desk","<p>By using Trading Desk you agree to these terms. If you don't agree, please don't use it.</p>"],
  ["Education only, not financial advice",`<p>Everything on the Desk is general information for learning: lessons, examples, the AI coach, the trainer, the market data and the tools. It doesn't take into account your objectives, financial situation or needs, and it isn't a recommendation to buy, sell or hold anything.</p><p>The Desk and its author don't hold an Australian Financial Services Licence and don't give personal financial advice. Before acting on anything, consider whether it suits you and talk to a licensed adviser.</p>`],
  ["Your trades are your responsibility",`<p>You alone decide whether and how to trade, and you're responsible for the results, including losses. Trading futures, forex, CFDs and other leveraged products can lose more than you put in. See the <a href="#disclaimer">disclaimer</a>.</p>`],
  ["Market data may be wrong or late",`<p>Prices, news, odds and other data come from third parties through your Zapier connection, and are often delayed, incomplete or occasionally wrong. Charts in lessons are simulated or illustrative unless they say otherwise. Never rely on the Desk for live trading decisions; check your broker or the exchange.</p>`],
@@ -10880,7 +10880,7 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 <script>
 /*
  * The public landing page, shared by the website (gate.js shows it to signed-out visitors)
- * and the Claude artifact (v9l.js shows it when the Desk opens).
+ * and the artifact preview (v9l.js shows it when the Desk opens).
  * Everything on it is the Desk's own content: real features, real lessons and narration,
  * real price settings, real sources. Example coaching and product panels are labelled.
  * TDLLanding.render(host, config, { go(kind, email), legal: "<a>…", health: false })
@@ -11079,7 +11079,7 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
         <div><h5>Account</h5><button type="button" data-ld="up">Create account</button><button type="button" data-ld="in">Sign in</button><a href="#ld-pricing">Pricing</a>${fp.enabled ? `<button type="button" data-ld="preview">Free preview</button>` : ""}</div>
         <div><h5>Legal</h5>${opts.legal || ""}</div></div>
         <div class="ld-giant" aria-hidden="true">Trading Desk</div>
-        <div class="ld-fbot"><span>© ${new Date().getFullYear()} Kaushal's Trading Desk · Sydney · Powered by Kaushal Sapkota</span><span>US$ · Sydney time</span></div></div></footer>
+        <div class="ld-fbot"><span>© ${new Date().getFullYear()} Trading Desk · Sydney</span><span>US$ · Sydney time</span></div></div></footer>
     </div>`;
     g.scrollTop = 0;
     const $ = (s) => g.querySelector(s), $$ = (s) => g.querySelectorAll(s);
@@ -11228,67 +11228,27 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 })();
 
 /* =====================================================================
-   v9 L: the landing page and sign-in inside the Claude artifact
+   v9 L: the landing page inside the artifact preview
    - the website shows the landing from gate.js to signed-out visitors, with Clerk sign-in
-   - inside Claude, the viewer's Claude account is their Desk account: Sign in / Get started
-     open a sign-in card showing who they are (name, photo, email from claude.use("user")),
-     and "Continue" opens the Desk as them. Progress already saves to that account (db).
-   - the landing opens when the Desk starts (once per visit); "Welcome page" in the sidebar
-     footer brings it back; deep links open straight into the Desk
+   - the artifact preview has no sign-in: the landing opens when the Desk starts (once per
+     visit) and every button simply opens the Desk
+   - "Welcome page" in the sidebar footer brings it back; deep links open straight into the Desk
    ===================================================================== */
 (function(){
   if(window.TD_STANDALONE||(window.TDL&&window.TDL.landing))return; // website: gate.js owns the landing
   const KEY="td_land_seen",html=document.documentElement;
-  let who=null;
-  const me=()=>who||(who=(async()=>{try{const u=window.claude&&window.claude.use?await window.claude.use("user"):null;return u?await u.me():null;}catch(e){return null;}})());
   function close(){const g=document.getElementById("tdl-gate");if(g)g.remove();html.classList.remove("tdl-gated");try{sessionStorage.setItem(KEY,"1");}catch(e){}
     try{if(typeof render==="function")render();}catch(e){}}
-  const LOGO='<svg class="tdl-logo" width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="tdlsg" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="30" y2="28"><stop offset="0" stop-color="#E2C27E"/><stop offset=".55" stop-color="#B8893A"/><stop offset="1" stop-color="#8E6A2C"/></linearGradient></defs><path class="lg-t" d="M3.5 7.5h14" stroke="url(#tdlsg)" stroke-width="2.6" stroke-linecap="round" fill="none"/><path class="lg-w" d="M10.5 7.5v18" stroke="url(#tdlsg)" stroke-width="1.5" stroke-linecap="round" fill="none"/><rect class="lg-c" x="7.6" y="11" width="5.8" height="10.5" rx="1.4" fill="url(#tdlsg)"/><path class="lg-d" d="M19 7.5h2.6a9.25 9.25 0 0 1 0 18.5H19z" stroke="url(#tdlsg)" stroke-width="2.6" stroke-linejoin="round" fill="none"/></svg>';
-  /* the sign-in card: real identity from the viewer's Claude account */
-  function signIn(kind,typed){
-    const g=document.getElementById("tdl-gate");if(!g)return close();
-    let s=g.querySelector(".v9l-sheet");if(s)s.remove();
-    s=document.createElement("div");s.className="v9l-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.setAttribute("aria-labelledby","v9lH");
-    s.innerHTML=`<div class="v9l-card">${LOGO}<h2 id="v9lH"></h2><p class="v9l-sub"></p>
-      <div class="v9l-me" aria-busy="true"><span class="v9l-av"></span><span class="v9l-id"><b>Checking your account…</b><small></small></span></div>
-      <button type="button" class="ld-pill ld-lg block v9l-go" disabled>Continue</button>
-      <p class="v9l-fine">Your Claude account is your Desk account here: progress, journal, flashcards and notes are saved to it. On the website you sign in with an email code or Google instead.</p>
-      <button type="button" class="v9l-back">Back to home</button></div>`;
-    s.querySelector("h2").textContent=kind==="up"?"Create your account":"Sign in";
-    s.querySelector(".v9l-sub").textContent=kind==="up"?"One step: your Claude account sets it up.":"Welcome back to the Desk.";
-    g.appendChild(s);requestAnimationFrame(()=>s.classList.add("in"));
-    const goBtn=s.querySelector(".v9l-go"),back=s.querySelector(".v9l-back");
-    const shut=()=>{s.classList.remove("in");setTimeout(()=>s.remove(),250);};
-    back.onclick=shut;s.addEventListener("click",e=>{if(e.target===s)shut();});
-    s.addEventListener("keydown",e=>{if(e.key==="Escape")shut();});
-    me().then(v=>{
-      const box=s.querySelector(".v9l-me"),av=s.querySelector(".v9l-av"),b=s.querySelector(".v9l-id b"),sm=s.querySelector(".v9l-id small");
-      box.removeAttribute("aria-busy");
-      if(v&&v.id){
-        if(v.avatarUrl){const im=document.createElement("img");im.src=v.avatarUrl;im.alt="";av.appendChild(im);}
-        b.textContent=v.name||"Your Claude account";sm.textContent=v.email||"Signed in with Claude";
-        goBtn.textContent=kind==="up"?"Create my account":"Continue as "+(v.name?v.name.split(" ")[0]:"me");
-        try{localStorage.setItem("td_signed_in","1");}catch(e){}
-      }else{
-        b.textContent="Not signed in to Claude";sm.textContent="You can still use the Desk; progress stays on this device.";
-        goBtn.textContent="Open the Desk";
-      }
-      if(typed&&v&&v.email&&typed.toLowerCase()!==String(v.email).toLowerCase())sm.textContent=v.email+" (your Claude account's email)";
-      goBtn.disabled=false;goBtn.focus();
-    });
-    goBtn.onclick=()=>{goBtn.disabled=true;goBtn.textContent="Opening the Desk…";setTimeout(close,350);};
-  }
   function open(){
     if(!window.TDLLanding)return;
     let g=document.getElementById("tdl-gate");if(!g){g=document.createElement("div");g.id="tdl-gate";document.body.appendChild(g);}
     html.classList.add("tdl-gated");
-    TDLLanding.render(g,{productName:"Kaushal's Trading Desk",priceLabel:"US$29 a month",trialDays:7,freePreview:{enabled:false}},{
+    TDLLanding.render(g,{productName:"Trading Desk",priceLabel:"US$29 a month",trialDays:7,freePreview:{enabled:false}},{
       health:false,
       legal:'<a href="#disclaimer" data-tdl-go="disclaimer">Disclaimer</a><a href="#terms" data-tdl-go="terms">Terms</a><a href="#privacy" data-tdl-go="privacy">Privacy</a>',
-      go:(k,email)=>(k==="in"||k==="up"?signIn(k,email):close())});
+      go:()=>close()});
     /* legal links open the Desk's own pages */
     g.querySelectorAll("[data-tdl-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();location.hash=a.dataset.tdlGo;}));
-    me();
   }
   window.TDLandingOpen=open;
   function addLink(){const f=document.querySelector(".sidefoot");if(!f||document.getElementById("tdlWelcome"))return;
