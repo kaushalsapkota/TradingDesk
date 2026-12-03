@@ -180,6 +180,21 @@ Learners create an account (email and password), pay monthly through Stripe Chec
 
 Cancelled or unpaid subscriptions lose access within a day (licence tokens are short-lived and renew from the account). `node test/billing.mjs` checks the whole flow with Stripe mocked.
 
+#### Membership with Clerk Billing (works on GitHub Pages and on Vercel)
+
+Plans, checkout, invoices and cancelling all run through Clerk, so the subscription works even on GitHub Pages where there is no
+server. One-time setup in the Clerk Dashboard (app `magnetic-crab-7`):
+
+1. **Billing > Settings:** enable Billing for users. In development, keep the **Clerk development gateway** (Stripe test mode: card `4242 4242 4242 4242`). For production, connect your own Stripe account.
+2. **Billing > Subscription plans > Plans for Users > Add plan:** name **Member**, key (slug) **`member`**, US$29 monthly, free trial 7 days, **Publicly available** on.
+3. That's all: `site.json` already names the plan (`"billing": {"plan": "member"}`). On Vercel set `CLERK_BILLING_PLAN=member`.
+
+Signed-in people without the plan get the free preview (learning path, first 3 lessons, candlesticks, flashcards) and a pricing
+table; members get everything. Settings and Profile show the account (name, email, photo from Clerk), the plan, **Manage
+subscription and invoices** (Clerk's profile, Billing tab) and **Sign out**, which signs out of Clerk and clears this device's copy.
+If no plan exists in Clerk, nobody is locked out. On a static site the lock is in the page (the lessons ship with it); the AI coach
+on Vercel checks the Clerk session and plan on the server.
+
 #### Run it from GitHub (GitHub Pages) with Clerk sign-in
 
 The repo publishes itself to GitHub Pages on every push (`.github/workflows/pages.yml`). One-time setup in the GitHub repo:

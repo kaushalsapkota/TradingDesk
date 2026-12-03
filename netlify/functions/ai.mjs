@@ -6,7 +6,8 @@
 //   {"t":"error","code":"...","message":"..."}
 // Tool calls are NOT executed here: when stop_reason is "tool_use" the browser runs the
 // page's own tool functions and calls this endpoint again with the tool results.
-import { env, envInt, err, rateLimit, limited, requireAccess, accessSubject, readJson } from "../lib/common.mjs";
+import { env, envInt, envBool, err, rateLimit, limited, requireAccess, accessSubject, readJson, licenseRequired } from "../lib/common.mjs";
+import { clerkEnabled, verifyClerkToken, siteOrigins } from "../lib/clerk.mjs";
 import { getJSON, setJSON, storeAvailable } from "../lib/store.mjs";
 
 const SYSTEM = `You are the AI coach inside an educational trading app used mostly by beginners in Australia and Nepal.
@@ -60,7 +61,17 @@ export default async (req, context) => {
   if (!key) return err(404, "sampling_disabled", "The AI coach isn't configured on this site.");
   const denied = requireAccess(req);
   if (denied) return denied;
-  const subject = accessSubject(req, context);
+  let subject = accessSubject(req, context);
+  // a sign-in-only site (Clerk, no licence): the AI coach costs money per answer, so it needs a signed-in
+  // account, and an active membership when the site sells one through Clerk Billing
+  if (!licenseRequired() && clerkEnabled() && envBool("REQUIRE_SIGN_IN", true)) {
+    let claims = null;
+    try { claims = await verifyClerkToken(req.headers.get("x-clerk-token") || "", siteOrigins(req)); } catch (e) { return err(503, "server_unavailable", "Sign-in check is unavailable. Try again in a minute.", { retryable: true }); }
+    if (!claims) return err(401, "not_granted", "Sign in to use the AI coach.");
+    const plan = env("CLERK_BILLING_PLAN");
+    if (plan && typeof claims.pla === "string" && !claims.pla.split(",").some((p) => p.split(":").pop() === plan)) return err(403, "not_granted", "The AI coach is part of the membership.");
+    subject = "clerk:" + claims.sub;
+  }
   const rl = rateLimit("ai|" + subject, envInt("AI_RATE_PER_10MIN", 30), 10 * 60_000);
   if (!rl.ok) return limited(rl);
 

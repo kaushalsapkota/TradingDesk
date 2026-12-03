@@ -1,3 +1,9 @@
 {
-  "clerkPublishableKey": "pk_test_bWFnbmV0aWMtY3JhYi03LmNsZXJrLmFjY291bnRzLmRldiQ"
+  "clerkPublishableKey": "pk_test_bWFnbmV0aWMtY3JhYi03LmNsZXJrLmFjY291bnRzLmRldiQ",
+  "billing": {
+    "plan": "member",
+    "label": "US$29 a month",
+    "trialDays": 7,
+    "previewLessons": 3
+  }
 }

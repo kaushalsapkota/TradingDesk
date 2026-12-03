@@ -198,7 +198,9 @@
     return j;
   }
   async function signOutAll(c) {
-    LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); LS.del("tdl_clerk_in");
+    LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); LS.del("tdl_clerk_in"); LS.del("tdl_member");
+    // a shared phone or laptop: the next person shouldn't see this person's progress, journal or notes
+    try { if (typeof tsWipeLocal === "function") tsWipeLocal(); } catch (e) {}
     if (c && c.clerk) { try { const C = await loadClerk(c); await C.signOut(); } catch (e) {} }
   }
   const priceTxt = (c) => (c.priceLabel ? esc(c.priceLabel) : "Monthly plan") + (c.trialDays ? ` · ${esc(c.trialDays)}-day free trial` : "");
@@ -233,7 +235,7 @@
         ${note ? `<div class="tdl-warn">${esc(note)}</div>` : ""}
         <div class="tdl-tabs" role="tablist"><button type="button" role="tab" data-step="in" aria-selected="${step !== "up"}">Sign in</button><button type="button" role="tab" data-step="up" aria-selected="${step === "up"}">Create account</button></div>
         ${c.clerk ? `<div id="tdl-clerk" class="tdl-clerk" aria-busy="true"><p class="tdl-msg">Loading secure sign-in…</p></div>
-        <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? (c.requireLicense ? "After you sign up, choose your plan: " + priceTxt(c) + "." : "Free to join. Your account opens every lesson, the trainer and the journal.") : ""}</p>` : `<form id="tdl-form" novalidate>
+        <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? (c.requireLicense ? "After you sign up, choose your plan: " + priceTxt(c) + "." : c.clerkBilling ? "Free to join: your account opens the free preview. Membership" + (c.clerkBilling.label ? " (" + esc(c.clerkBilling.label) + (c.clerkBilling.trialDays ? ", " + esc(c.clerkBilling.trialDays) + "-day free trial" : "") + ")" : "") + " unlocks everything." : "Free to join. Your account opens every lesson, the trainer and the journal.") : ""}</p>` : `<form id="tdl-form" novalidate>
           ${step === "up" ? `<label class="tdl-label" for="tdl-name">Name</label><input class="tdl-input" id="tdl-name" autocomplete="name" maxlength="80">` : ""}
           <label class="tdl-label" for="tdl-email">Email</label>
           <input class="tdl-input" id="tdl-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
@@ -372,6 +374,10 @@
     return true;
   }
   function lockCardHTML(c) {
+    if (planKey(c)) return `<div class="tdl-lockcard"><span class="tdl-status"><i></i>Members</span>
+      <h2>This part of the Desk is for members</h2>
+      <p>Your free preview includes the learning path, the first ${esc((c.freePreview || {}).lessons || 0)} video lessons, candlesticks and flashcards. Membership opens everything else: the trainer, journal, live markets, the AI research team and the coach.</p>
+      <div class="tdl-row"><button class="tdl-btn gold" type="button" data-tdl-unlock>See plans${c.clerkBilling && c.clerkBilling.label ? " · " + esc(c.clerkBilling.label) : ""}</button><button class="tdl-btn" type="button" data-clerk-profile>My account</button></div></div>`;
     return `<div class="tdl-lockcard"><span class="tdl-status"><i></i>Full version</span>
       <h2>This part of the Desk comes with a licence</h2>
       <p>The free preview includes the learning path, the first ${esc((c.freePreview || {}).lessons || 0)} video lessons, candlesticks and flashcards. Unlock everything else, including the trainer, journal, live markets and the AI coach, with a licence key.</p>
@@ -398,7 +404,7 @@
     apply();
     const b = document.createElement("div");
     b.id = "tdl-banner";
-    b.innerHTML = `<span>Free preview</span><button class="tdl-btn gold" type="button" data-tdl-unlock>Unlock the full Desk</button>`;
+    b.innerHTML = planKey(c) ? `<span>Free preview</span><button class="tdl-btn gold" type="button" data-tdl-unlock>Become a member</button>` : `<span>Free preview</span><button class="tdl-btn gold" type="button" data-tdl-unlock>Unlock the full Desk</button>`;
     document.body.appendChild(b);
   }
   function markNav(c) {
@@ -409,8 +415,18 @@
       if (!lock && a.hasAttribute("data-tdl-lock")) a.removeAttribute("data-tdl-lock");
     });
   }
+  // account buttons anywhere in the Desk (Settings card, lock cards, plans); the account dialog handles its own
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-clerk-profile], [data-acct-out]");
+    if (!t || t.closest("#tdl-dialog")) return;
+    e.preventDefault();
+    if (t.hasAttribute("data-acct-out")) { TDL.account.signOut(); return; }
+    const p = document.getElementById("tdl-plans"); if (p) p.remove();
+    loadClerk(TDL.config || {}).then((C) => C.openUserProfile && C.openUserProfile({ appearance: clerkLook() }), () => {});
+  });
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-tdl-unlock]");
+    if (t && TDL.config && planKey(TDL.config) && TDL.clerk) { e.preventDefault(); showClerkPlans(TDL.config); return; }
     if (t && TDL.config) { e.preventDefault(); if (TDL.config.accounts) showAccount(TDL.config, "", acctTok() ? "plan" : "up"); else showUnlock(TDL.config); }
   });
 
@@ -557,7 +573,8 @@
       legal: legalLinks(c),
       ...(c.staticSite ? { health: false } : {}),
       go: (k, email) => {
-        if (k === "preview") { LS.set("tdl_mode", "preview"); location.reload(); return; }
+        if (k === "preview" && !(c.clerk && c.signInRequired)) { LS.set("tdl_mode", "preview"); location.reload(); return; }
+        if (k === "preview") k = "up"; // with sign-in on, the free preview starts with a free account
         TDL._prefill = email || ""; showAccount(c, "", k === "up" ? "up" : "in");
         const s = document.getElementById("tdl-gate"); if (s) s.scrollTop = 0;
       },
@@ -614,12 +631,151 @@
     try { C = await loadClerk(c); }
     catch (e) { TDL.report && TDL.report("signin", "Clerk did not load: " + e.message); LS.del("tdl_clerk_in"); return showAccount(c, e.message + " (sign-in service)", "in"); }
     if (C.user) {
-      LS.set("tdl_clerk_in", "1"); mode = "full"; html.classList.remove("tdl-boot");
-      TDL.clerkUser = C.user;
-      C.addListener(({ user }) => { if (!user && LS.get("tdl_clerk_in") === "1") { LS.del("tdl_clerk_in"); location.reload(); } });
+      LS.set("tdl_clerk_in", "1");
+      TDL.clerkUser = C.user; TDL.clerk = C;
+      const st = await memberState(C, c); TDL.member = st;
+      C.addListener(({ user }) => {
+        if (!user && LS.get("tdl_clerk_in") === "1") { LS.del("tdl_clerk_in"); location.reload(); return; }
+        if (user) { TDL.clerkUser = user; linkProfile(C); paintAccount(c); }
+        // a new subscription unlocks the whole Desk straight away
+        if (st.gated && !st.member && hasPlan(C, c)) { LS.set("tdl_member", "1"); location.reload(); }
+      });
+      onReady(() => { linkProfile(C); wireSignOut(c); wireProfileSave(); watchAccount(c); [1500, 5000].forEach((t) => setTimeout(() => linkProfile(C), t)); });
+      if (st.gated && !st.member) {
+        LS.del("tdl_member");
+        startPreview(c);
+        // right after signing up (or from a "See plans" link), show the plans once
+        let seen = false; try { seen = sessionStorage.getItem("tdl_plans_seen") === "1"; } catch (e) {}
+        if (!seen || /^#plans$/.test(START_HASH)) { try { sessionStorage.setItem("tdl_plans_seen", "1"); } catch (e) {} setTimeout(() => showClerkPlans(c), 600); }
+        return;
+      }
+      if (st.gated) LS.set("tdl_member", "1");
+      mode = "full"; html.classList.remove("tdl-boot");
       return;
     }
-    LS.del("tdl_clerk_in"); landingOr(c);
+    LS.del("tdl_clerk_in"); LS.del("tdl_member"); landingOr(c);
+  }
+
+  /* ---------------- membership with Clerk Billing ----------------
+     Plans live in the Clerk Dashboard (Billing). When the site names a plan (site.json "billing.plan",
+     or CLERK_BILLING_PLAN on Vercel) and that plan exists, signed-in people without it get the free
+     preview and a pricing table; members get everything. If no plan exists yet, nobody is locked out. */
+  const planKey = (c) => (c.clerkBilling && c.clerkBilling.plan) || "";
+  const hasPlan = (C, c) => { try { return !!(C.session && C.session.checkAuthorization && C.session.checkAuthorization({ plan: planKey(c) })); } catch (e) { return false; } };
+  async function memberState(C, c) {
+    if (!planKey(c)) return { gated: false, member: true };
+    let plans = null;
+    try { const res = C.billing && C.billing.getPlans ? await C.billing.getPlans({ for: "user" }) : null; plans = res && (res.data || res); } catch (e) { plans = null; }
+    if (!Array.isArray(plans) || !plans.length) return { gated: false, member: true, noPlans: true };
+    const plan = plans.find((p) => p.slug === planKey(c)) || null;
+    return { gated: true, member: hasPlan(C, c), plan };
+  }
+  function showClerkPlans(c) {
+    const C = TDL.clerk; if (!C) return;
+    let d = document.getElementById("tdl-plans"); if (d) d.remove();
+    d = document.createElement("div"); d.id = "tdl-plans"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "tdl-plans-h");
+    const cb = c.clerkBilling || {};
+    d.innerHTML = `<div class="tdl-plans-card"><button class="tdl-plans-x" type="button" aria-label="Close">×</button>
+      <div class="tdl-plans-top">${MARK(40)}<div><small>Membership</small><h2 id="tdl-plans-h">Choose your plan</h2></div></div>
+      <p class="tdl-plans-sub">Every lesson, the trainer and journal, live markets, the AI research team and the coach.${cb.trialDays ? ` Start with a ${esc(cb.trialDays)}-day free trial.` : ""} Cancel any time from your profile.</p>
+      <div class="tdl-plans-slot" id="tdl-plans-slot" aria-busy="true"><div class="tdl-skel"></div></div>
+      <div class="tdl-plans-foot"><button class="tdl-btn" type="button" data-tdl-plans-close>Continue with the free preview</button><button class="tdl-linkbtn" type="button" data-clerk-profile>Manage subscription</button></div>
+      <p class="tdl-plans-fine">Payments are processed securely by Stripe through Clerk. General education only, not financial advice.</p></div>`;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => d.classList.add("in"));
+    const slot = d.querySelector("#tdl-plans-slot");
+    const close = () => { try { C.unmountPricingTable && C.unmountPricingTable(slot); } catch (e) {} d.classList.remove("in"); setTimeout(() => d.remove(), 250); };
+    d.querySelector(".tdl-plans-x").onclick = close; d.querySelector("[data-tdl-plans-close]").onclick = close;
+    d.addEventListener("click", (e) => { if (e.target === d) close(); });
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
+    try {
+      slot.innerHTML = ""; slot.removeAttribute("aria-busy");
+      C.mountPricingTable(slot, { appearance: clerkLook(), forOrganizations: false, newSubscriptionRedirectUrl: location.origin + location.pathname + "#home" });
+    } catch (e) { slot.innerHTML = `<p class="tdl-msg bad">Plans couldn't load: ${esc(e.message)}</p>`; }
+  }
+  TDL.showPlans = () => showClerkPlans(TDL.config || {});
+
+  /* ---------------- one account everywhere: the Clerk profile drives the Desk profile ---------------- */
+  function linkProfile(C) {
+    const w = TDL.who ? TDL.who() : null; if (!w || !TDL.clerkUser || !w.name || w.name === "You") return;
+    let changed = false;
+    try {
+      // the greeting and display name come from the account
+      if (typeof S !== "undefined" && S.settings && S.settings.name !== w.name) { S.settings.name = w.name; if (typeof save === "function") save(); changed = true; }
+    } catch (e) {}
+    try {
+      // the Desk's private profile shows the same name, email and photo
+      if (typeof TSPF !== "undefined" && TSPF) {
+        TSPF.me = Object.assign({}, TSPF.me || {}, { name: w.name, email: w.email, avatarUrl: w.avatar });
+        if (TSPF.data && TSPF.data.name !== w.name) {
+          TSPF.data.name = w.name; changed = true;
+          if (TSPF.id && typeof pfSave === "function") pfSave(Object.assign({}, TSPF.data)).catch(() => {});
+          try { localStorage.setItem("td_pname", w.name.split(/\s+/)[0]); } catch (e) {}
+        }
+        if (typeof tsPaintAll === "function") tsPaintAll();
+      }
+    } catch (e) {}
+    if (changed) { try { if (typeof render === "function" && !(typeof busyPage === "function" && busyPage())) render(); } catch (e) {} }
+  }
+  // a name typed in the Desk's profile goes back to the account, so both always match
+  function wireProfileSave() {
+    try {
+      if (typeof pfSave !== "function" || pfSave.__tdl) return;
+      const orig = pfSave;
+      const wrapped = async function (v) {
+        const out = await orig.apply(this, arguments);
+        const u = TDL.clerkUser, name = v && String(v.name || "").trim();
+        if (u && name && TDL.who && name !== TDL.who().name && typeof u.update === "function") {
+          const parts = name.split(/\s+/);
+          try { await u.update({ firstName: parts[0], lastName: parts.slice(1).join(" ") }); } catch (e) {}
+        }
+        return out;
+      };
+      wrapped.__tdl = true; window.pfSave = wrapped;
+    } catch (e) {}
+  }
+  // signing out anywhere in the Desk signs out of the account too
+  function wireSignOut(c) {
+    try {
+      if (typeof tsSignOut === "function" && !tsSignOut.__tdl) {
+        const orig = tsSignOut;
+        const wrapped = function () { const r = orig.apply(this, arguments); signOutAll(c).then(() => { LS.del("tdl_clerk_in"); LS.del("tdl_member"); }); return r; };
+        wrapped.__tdl = true; window.tsSignOut = wrapped;
+      }
+    } catch (e) {}
+  }
+  // an "Account and membership" card at the top of Settings and Profile
+  function accountCardHTML(c) {
+    const w = TDL.who(), st = TDL.member || {}, cb = c.clerkBilling || {};
+    const plan = !st.gated ? (st.noPlans ? "Free account" : "Full access") : st.member ? (st.plan && st.plan.name && !/^member$/i.test(st.plan.name) ? `Member · ${esc(st.plan.name)}` : "Member · active") : "Free preview";
+    return `<section class="tdl-acct" aria-label="Your account">
+      <div class="tdl-acct-who">${/^https:\/\//.test(w.avatar || "") ? `<img src="${esc(w.avatar)}" alt="" width="52" height="52">` : `<span class="tdl-acct-av">${esc((w.name || "?").slice(0, 1).toUpperCase())}</span>`}
+        <div><b>${esc(w.name)}</b><span>${esc(w.email || "")}</span></div>
+        <span class="tdl-acct-plan ${st.member && st.gated ? "on" : ""}"><i></i>${plan}</span></div>
+      <div class="tdl-acct-row">
+        <button class="tdl-btn" type="button" data-clerk-profile>Edit profile and security</button>
+        ${st.gated ? (st.member ? `<button class="tdl-btn" type="button" data-clerk-profile>Manage subscription and invoices</button>` : `<button class="tdl-btn gold" type="button" data-tdl-unlock>See plans${cb.label ? " · " + esc(cb.label) : ""}</button>`) : ""}
+        <button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>
+      <p class="tdl-acct-note">Name, email, password, two-step sign-in and devices are managed in your account${st.gated ? "; your plan, payment method and invoices too" : ""}. Changes show here straight away.</p></section>`;
+  }
+  function paintAccount(c) {
+    const app = document.getElementById("app"); if (!app || !TDL.clerkUser) return;
+    const onPage = /^#(settings|profile)\b/.test(location.hash);
+    const old = app.querySelector(".tdl-acct");
+    if (!onPage) { if (old) old.remove(); return; }
+    const htmlNow = accountCardHTML(c);
+    if (old && old.dataset.h === htmlNow.length + "") return;
+    if (old) old.remove();
+    // right under the page title
+    const head = app.querySelector(".ts-page > .head, .head");
+    if (head) head.insertAdjacentHTML("afterend", htmlNow); else app.insertAdjacentHTML("afterbegin", htmlNow);
+    const card = app.querySelector(".tdl-acct"); if (card) card.dataset.h = htmlNow.length + "";
+  }
+  function watchAccount(c) {
+    const app = document.getElementById("app"); if (!app) return;
+    new MutationObserver(() => { if (!app.querySelector(".tdl-acct") && /^#(settings|profile)\b/.test(location.hash)) paintAccount(c); }).observe(app, { childList: true, subtree: false });
+    window.addEventListener("hashchange", () => setTimeout(() => paintAccount(c), 0));
+    paintAccount(c);
   }
   const clerkSection = (c) => {
     const u = TDL.clerkUser, e = u && u.primaryEmailAddress && u.primaryEmailAddress.emailAddress;

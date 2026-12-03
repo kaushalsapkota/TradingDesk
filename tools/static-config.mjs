@@ -15,8 +15,12 @@ const cfg = {
   accounts: false,
   clerk: fapi ? { publishableKey: pk, frontendApi: fapi } : null,
   signInRequired: !!fapi,
-  trialDays: 0, offer: null, buyUrl: "", priceLabel: process.env.PRICE_LABEL || "", supportEmail: process.env.SUPPORT_EMAIL || "",
-  freePreview: { enabled: false, lessons: 0, pages: [] },
+  trialDays: (site.billing && +site.billing.trialDays) || 0, offer: null, buyUrl: "", priceLabel: process.env.PRICE_LABEL || (site.billing && site.billing.label) || "", supportEmail: process.env.SUPPORT_EMAIL || "",
+  // membership through Clerk Billing (plans live in the Clerk Dashboard); site.json "billing"
+  clerkBilling: fapi && site.billing && site.billing.plan ? { plan: String(site.billing.plan), label: site.billing.label || "", trialDays: +site.billing.trialDays || 0 } : null,
+  freePreview: fapi && site.billing && site.billing.plan
+    ? { enabled: true, lessons: +(site.billing.previewLessons || 3), pages: site.billing.previewPages || ["home", "path", "guide", "watch", "candles", "cards", "sources", "settings", "profile", "privacy", "terms", "disclaimer"] }
+    : { enabled: false, lessons: 0, pages: [] },
   ai: { enabled: false },
   sync: { enabled: false },
 };

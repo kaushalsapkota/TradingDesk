@@ -1,0 +1,49 @@
+<style>
+/* ---- v10 M: the Desk shares the landing's type, buttons and motion ---- */
+.head h1{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif!important;font-weight:400!important;letter-spacing:-.02em!important;line-height:1!important;font-size:clamp(2.3rem,4.4vw,3.7rem)!important;font-stretch:normal!important}
+.head .eyebrow{display:inline-flex;align-items:center;gap:8px}
+.head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);animation:v10dot 2.6s ease-in-out infinite}
+@keyframes v10dot{50%{box-shadow:0 0 0 6px transparent}}
+.v10w{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(5px);animation:v10word .75s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--k) * 70ms)}
+@keyframes v10word{to{opacity:1;transform:none;filter:none}}
+/* gold pill buttons with the landing's light sweep */
+.btn{border-radius:999px!important;transition:transform .18s ease,box-shadow .2s,border-color .2s,background .2s}
+.btn:active{transform:translateY(1px)}
+.btn.gold{position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 86%,#fff),var(--gold))!important;color:#fff!important;border-color:color-mix(in srgb,var(--gold) 80%,#000)!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 22px -12px color-mix(in srgb,var(--gold) 80%,transparent)}
+.btn.gold:hover{transform:translateY(-1px)}
+.btn.gold::after{content:"";position:absolute;inset:-2px auto -2px -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);animation:v10shine 6s ease-in-out infinite;pointer-events:none}
+@keyframes v10shine{0%,72%{left:-60%}100%{left:130%}}
+/* cards rise in when a page opens, and lift a little under the pointer */
+.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi{animation:v10rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--v10i,0) * 45ms)}
+@keyframes v10rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (hover:hover){.card{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s}.mk-tile{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+  .mk-tile:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(40,30,10,.35)}}
+/* prices that move: a flash and a nudge when a quote changes */
+.mk-tki,.mk-tile{position:relative}
+.mk-tki.v10up,.mk-tki.v10dn{animation:v10tk 1.2s ease}
+.mk-tki.v10up span{animation:v10upc 1.2s ease}.mk-tki.v10dn span{animation:v10dnc 1.2s ease}
+.mk-tile.v10up{animation:v10tileUp 1.3s ease}.mk-tile.v10dn{animation:v10tileDn 1.3s ease}
+.mk-tile.v10up .mk-tp b{animation:v10upc 1.3s ease}.mk-tile.v10dn .mk-tp b{animation:v10dnc 1.3s ease}
+@keyframes v10tk{30%{transform:translateY(-1px)}}
+@keyframes v10upc{0%,60%{color:var(--up)}}
+@keyframes v10dnc{0%,60%{color:var(--down)}}
+@keyframes v10tileUp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 45%,transparent)}25%{box-shadow:0 0 0 4px color-mix(in srgb,var(--up) 22%,transparent);background:color-mix(in srgb,var(--up) 7%,var(--panel))}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes v10tileDn{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--down) 45%,transparent)}25%{box-shadow:0 0 0 4px color-mix(in srgb,var(--down) 22%,transparent);background:color-mix(in srgb,var(--down) 7%,var(--panel))}100%{box-shadow:0 0 0 0 transparent}}
+/* the live dot breathes */
+.mk-dot.on{animation:v10live 1.8s ease-in-out infinite}
+@keyframes v10live{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 55%,transparent)}60%{box-shadow:0 0 0 6px transparent}}
+/* NQ radar: the shape grows into place from the centre, the points pop, then it breathes */
+.mk-spw svg polygon[stroke="#3B78C4"]{transform-box:view-box;transform-origin:150px 150px;animation:v10radar 1.1s cubic-bezier(.2,.8,.2,1.15) both,v10breath 4s 1.2s ease-in-out infinite}
+.mk-spw svg circle[fill="#3B78C4"]{transform-box:fill-box;transform-origin:center;animation:v10pop .5s cubic-bezier(.2,.8,.2,1.4) both;animation-delay:.7s}
+@keyframes v10radar{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes v10breath{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes v10pop{from{transform:scale(0)}to{transform:none}}
+/* gauges: the needle swings to its reading */
+.mk-gauge svg line{transform-box:view-box;transform-origin:100px 100px;animation:v10needle 1.1s cubic-bezier(.2,.8,.2,1.2) both}
+@keyframes v10needle{from{transform:rotate(-90deg)}to{transform:none}}
+/* sparklines and chart lines draw in when a page opens */
+.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path[stroke]:not([stroke="none"]),.v10fresh .mk-white svg polyline{stroke-dasharray:1400;stroke-dashoffset:1400;animation:v10draw 1.3s .15s ease forwards}
+@keyframes v10draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.v10w,.head .eyebrow::before,.btn.gold::after,.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi,.mk-tki,.mk-tki span,.mk-tile,.mk-tile .mk-tp b,.mk-dot.on,.mk-spw svg polygon,.mk-spw svg circle,.mk-gauge svg line,.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path,.v10fresh .mk-white svg polyline{animation:none!important}
+  .v10w{opacity:1;transform:none;filter:none}.v10fresh .mk-tile svg polyline,.v10fresh .mk-white svg polyline{stroke-dashoffset:0}}
+</style>

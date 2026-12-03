@@ -4663,6 +4663,55 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
 @keyframes v9tGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 0%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent)}}
 @media (prefers-reduced-motion:reduce){.player.v9t-live .screen::after,.player.v9t-setup #tLong,.player.v9t-setup #tShort{animation:none}}
 </style>
+<style>
+/* ---- v10 M: the Desk shares the landing's type, buttons and motion ---- */
+.head h1{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif!important;font-weight:400!important;letter-spacing:-.02em!important;line-height:1!important;font-size:clamp(2.3rem,4.4vw,3.7rem)!important;font-stretch:normal!important}
+.head .eyebrow{display:inline-flex;align-items:center;gap:8px}
+.head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);animation:v10dot 2.6s ease-in-out infinite}
+@keyframes v10dot{50%{box-shadow:0 0 0 6px transparent}}
+.v10w{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(5px);animation:v10word .75s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--k) * 70ms)}
+@keyframes v10word{to{opacity:1;transform:none;filter:none}}
+/* gold pill buttons with the landing's light sweep */
+.btn{border-radius:999px!important;transition:transform .18s ease,box-shadow .2s,border-color .2s,background .2s}
+.btn:active{transform:translateY(1px)}
+.btn.gold{position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 86%,#fff),var(--gold))!important;color:#fff!important;border-color:color-mix(in srgb,var(--gold) 80%,#000)!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 22px -12px color-mix(in srgb,var(--gold) 80%,transparent)}
+.btn.gold:hover{transform:translateY(-1px)}
+.btn.gold::after{content:"";position:absolute;inset:-2px auto -2px -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);animation:v10shine 6s ease-in-out infinite;pointer-events:none}
+@keyframes v10shine{0%,72%{left:-60%}100%{left:130%}}
+/* cards rise in when a page opens, and lift a little under the pointer */
+.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi{animation:v10rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--v10i,0) * 45ms)}
+@keyframes v10rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (hover:hover){.card{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s}.mk-tile{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+  .mk-tile:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(40,30,10,.35)}}
+/* prices that move: a flash and a nudge when a quote changes */
+.mk-tki,.mk-tile{position:relative}
+.mk-tki.v10up,.mk-tki.v10dn{animation:v10tk 1.2s ease}
+.mk-tki.v10up span{animation:v10upc 1.2s ease}.mk-tki.v10dn span{animation:v10dnc 1.2s ease}
+.mk-tile.v10up{animation:v10tileUp 1.3s ease}.mk-tile.v10dn{animation:v10tileDn 1.3s ease}
+.mk-tile.v10up .mk-tp b{animation:v10upc 1.3s ease}.mk-tile.v10dn .mk-tp b{animation:v10dnc 1.3s ease}
+@keyframes v10tk{30%{transform:translateY(-1px)}}
+@keyframes v10upc{0%,60%{color:var(--up)}}
+@keyframes v10dnc{0%,60%{color:var(--down)}}
+@keyframes v10tileUp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 45%,transparent)}25%{box-shadow:0 0 0 4px color-mix(in srgb,var(--up) 22%,transparent);background:color-mix(in srgb,var(--up) 7%,var(--panel))}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes v10tileDn{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--down) 45%,transparent)}25%{box-shadow:0 0 0 4px color-mix(in srgb,var(--down) 22%,transparent);background:color-mix(in srgb,var(--down) 7%,var(--panel))}100%{box-shadow:0 0 0 0 transparent}}
+/* the live dot breathes */
+.mk-dot.on{animation:v10live 1.8s ease-in-out infinite}
+@keyframes v10live{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 55%,transparent)}60%{box-shadow:0 0 0 6px transparent}}
+/* NQ radar: the shape grows into place from the centre, the points pop, then it breathes */
+.mk-spw svg polygon[stroke="#3B78C4"]{transform-box:view-box;transform-origin:150px 150px;animation:v10radar 1.1s cubic-bezier(.2,.8,.2,1.15) both,v10breath 4s 1.2s ease-in-out infinite}
+.mk-spw svg circle[fill="#3B78C4"]{transform-box:fill-box;transform-origin:center;animation:v10pop .5s cubic-bezier(.2,.8,.2,1.4) both;animation-delay:.7s}
+@keyframes v10radar{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes v10breath{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes v10pop{from{transform:scale(0)}to{transform:none}}
+/* gauges: the needle swings to its reading */
+.mk-gauge svg line{transform-box:view-box;transform-origin:100px 100px;animation:v10needle 1.1s cubic-bezier(.2,.8,.2,1.2) both}
+@keyframes v10needle{from{transform:rotate(-90deg)}to{transform:none}}
+/* sparklines and chart lines draw in when a page opens */
+.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path[stroke]:not([stroke="none"]),.v10fresh .mk-white svg polyline{stroke-dasharray:1400;stroke-dashoffset:1400;animation:v10draw 1.3s .15s ease forwards}
+@keyframes v10draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.v10w,.head .eyebrow::before,.btn.gold::after,.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi,.mk-tki,.mk-tki span,.mk-tile,.mk-tile .mk-tp b,.mk-dot.on,.mk-spw svg polygon,.mk-spw svg circle,.mk-gauge svg line,.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path,.v10fresh .mk-white svg polyline{animation:none!important}
+  .v10w{opacity:1;transform:none;filter:none}.v10fresh .mk-tile svg polyline,.v10fresh .mk-white svg polyline{stroke-dashoffset:0}}
+</style>
 
 <script>
 "use strict";
@@ -10208,6 +10257,69 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="s"||e.key==="S"){const b=document.getElementById("tShort");if(b&&!b.disabled)b.click();}});
 
 /* =====================================================================
+   v10 M: the Desk shares the landing page's look and motion
+   - page titles in the landing's serif (Instrument Serif), words rising in on each page
+   - cards rise in one after another when a page opens; gold pill buttons with a light sweep
+   - prices move: when a quote changes, its tile or ticker flashes green or red and the number
+     counts to the new value; the NQ radar, gauges and sparklines animate as they redraw
+   Everything respects "reduce motion".
+   ===================================================================== */
+(function(){
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* the landing's display serif */
+  if(!document.getElementById("v10-serif")){const l=document.createElement("link");l.id="v10-serif";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";document.head.appendChild(l);}
+
+  /* ---------- page entrance ---------- */
+  const app=()=>document.getElementById("app");
+  function enter(){
+    const a=app();if(!a)return;
+    a.classList.remove("v10fresh");void a.offsetWidth;a.classList.add("v10fresh");
+    clearTimeout(enter.t);enter.t=setTimeout(()=>a.classList.remove("v10fresh"),1800);
+    // stagger the cards
+    let i=0;a.querySelectorAll(".card, .mk-tile, .kpi, .tdl-acct").forEach(c=>{if(i<24)c.style.setProperty("--v10i",i++);});
+    // headline words rise in
+    const h=a.querySelector(".head h1");
+    if(h&&!h.querySelector(".v10w")&&h.children.length===0&&!reduce){
+      const words=h.textContent.trim().split(/\s+/);
+      h.innerHTML=words.map((w,k)=>`<span class="v10w" style="--k:${k}">${w.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}</span>`).join(" ");
+    }
+  }
+  let lastKey="";
+  const pageKey=()=>{const a=app(),h=a&&a.querySelector(".head h1");return location.hash.split("/")[0]+"|"+(h?h.textContent:"");};
+  window.addEventListener("hashchange",()=>setTimeout(()=>{lastKey=pageKey();enter();},30));
+
+  /* ---------- prices that move ---------- */
+  const LAST=new Map();
+  const numOf=t=>{const n=parseFloat(String(t||"").replace(/[^\d.\-−]/g,"").replace("−","-"));return Number.isFinite(n)?n:null;};
+  function fmtLike(sample,v){
+    const dec=(String(sample).split(".")[1]||"").replace(/[^\d]/g,"").length,comma=/\d,\d/.test(sample);
+    let s=Math.abs(v).toFixed(dec);if(comma){const [i,f]=s.split(".");s=i.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(f!=null?"."+f:"");}
+    const pre=(String(sample).match(/^[^\d−\-]*/)||[""])[0];return pre+(v<0?"−":"")+s;
+  }
+  function countTo(el,from,to){
+    if(reduce)return;const finalText=el.textContent,t0=performance.now(),dur=650;
+    const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);if(!el.isConnected)return;
+      el.textContent=p<1?fmtLike(finalText,from+(to-from)*e):finalText;if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  }
+  function check(key,el,box){
+    if(!el)return;const v=numOf(el.textContent);if(v==null)return;
+    const old=LAST.get(key);LAST.set(key,v);if(old==null||old===v)return;
+    box.classList.remove("v10up","v10dn");void box.offsetWidth;box.classList.add(v>old?"v10up":"v10dn");
+    countTo(el,old,v);
+  }
+  function scan(){
+    document.querySelectorAll(".mk-tkg").forEach((g,gi)=>g.querySelectorAll(".mk-tki").forEach(a=>{const b=a.querySelector("b");check("tk"+gi+":"+(b?b.textContent:""),a.querySelector("span"),a);}));
+    document.querySelectorAll(".mk-tile[data-sym]").forEach(t=>check("tile:"+t.dataset.sym,t.querySelector(".mk-tp b"),t));
+  }
+  let pend=0;
+  new MutationObserver(()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;scan();const k=pageKey();if(k!==lastKey){lastKey=k;enter();}});})
+    .observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState!=="loading")setTimeout(()=>{lastKey=pageKey();enter();scan();},50);
+  else document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{lastKey=pageKey();enter();scan();},50),{once:true});
+})();
+
+/* =====================================================================
    v5 Z — wire-up
    ===================================================================== */
 {const _render=render;render=function(){_render();try{tabbar();}catch(e){}};}
@@ -10871,6 +10983,40 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 .v9l-back{all:unset;cursor:pointer;color:var(--tdl-muted);font-size:13.5px;padding:6px}
 .v9l-back:hover{color:var(--tdl-gold)}.v9l-back:focus-visible{outline:2px solid var(--tdl-gold);border-radius:6px}
 @media (prefers-reduced-motion:reduce){.v9l-sheet,.v9l-card{transition:none}}
+
+/* ===================== v10: membership (Clerk Billing) and the account card ===================== */
+#tdl-plans{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:20px;background:rgba(29,24,16,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .25s ease;overflow-y:auto;color-scheme:light}
+#tdl-plans.in{opacity:1}
+.tdl-plans-card{position:relative;width:min(980px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:#F6F3EC;color:#1D232B;border:1px solid #DDD5C6;border-radius:24px;padding:28px 28px 20px;
+  box-shadow:0 40px 100px -30px rgba(40,30,10,.5);transform:translateY(16px) scale(.985);transition:transform .4s cubic-bezier(.2,.7,.2,1);font:15px/1.55 Inter,-apple-system,sans-serif}
+#tdl-plans.in .tdl-plans-card{transform:none}
+.tdl-plans-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid #DDD5C6;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#5E6672}
+.tdl-plans-top{display:flex;gap:14px;align-items:center}
+.tdl-plans-top small{display:block;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#9C7B3C}
+.tdl-plans-top h2{margin:6px 0 0;font:400 40px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.tdl-plans-sub{margin:14px 0 18px;color:#5E6672;max-width:62ch}
+.tdl-plans-slot{min-height:220px}
+.tdl-skel{height:220px;border-radius:16px;background:linear-gradient(90deg,#EFE9DD 0%,#F7F3EA 50%,#EFE9DD 100%);background-size:200% 100%;animation:tdlSkel 1.2s linear infinite}
+@keyframes tdlSkel{to{background-position:-200% 0}}
+.tdl-plans-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.tdl-plans-fine{margin:12px 0 0;color:#8E949C;font-size:12.5px}
+.tdl-acct{margin:0 0 18px;padding:18px;border:1px solid var(--line,#DDD5C6);border-radius:18px;background:var(--panel,#fff);display:grid;gap:14px;animation:tdlRise .5s cubic-bezier(.2,.7,.2,1) both}
+.tdl-acct-who{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tdl-acct-who img,.tdl-acct-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
+.tdl-acct-av{display:grid;place-items:center;background:var(--gold-soft,rgba(156,123,60,.14));color:var(--gold,#9C7B3C);font:700 20px/1 Manrope,sans-serif}
+.tdl-acct-who b{display:block;font:700 18px/1.25 Manrope,Inter,sans-serif}
+.tdl-acct-who div span{color:var(--muted,#5E6672);font-size:14px}
+.tdl-acct-plan{margin-left:auto;display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#DDD5C6);font:600 12.5px/1 Inter,sans-serif;color:var(--muted,#5E6672)}
+.tdl-acct-plan i{width:8px;height:8px;border-radius:50%;background:#C9A15A}
+.tdl-acct-plan.on{color:var(--up,#13945F);border-color:color-mix(in srgb,var(--up,#13945F) 40%,transparent)}.tdl-acct-plan.on i{background:var(--up,#13945F);box-shadow:0 0 0 4px color-mix(in srgb,var(--up,#13945F) 18%,transparent)}
+.tdl-acct-row{display:flex;flex-wrap:wrap;gap:8px}
+.tdl-acct .tdl-btn{border-radius:999px;padding:10px 16px}
+.tdl-acct-note{margin:0;color:var(--muted,#5E6672);font-size:13px}
+@media (max-width:560px){.tdl-acct-plan{margin-left:0}.tdl-plans-card{padding:22px 16px 16px}.tdl-plans-top h2{font-size:32px}}
+@media (prefers-reduced-motion:reduce){#tdl-plans,.tdl-plans-card,.tdl-acct{transition:none;animation:none}.tdl-skel{animation:none}}
+/* buttons inside the Desk follow the Desk's own colours */
+.tdl-acct,.tdl-lockcard{--tdl-ink:var(--ink,#1D232B);--tdl-line2:var(--line2,#D6CEBF);--tdl-gold:var(--gold,#9C7B3C);--tdl-gold-ink:#fff;--tdl-muted:var(--muted,#5E6672)}
+#tdl-plans{--tdl-ink:#1D232B;--tdl-line2:#DDD5C6;--tdl-gold:#9C7B3C;--tdl-gold-ink:#fff;--tdl-muted:#5E6672}
 
 .tdl-welcome{all:unset;cursor:pointer;font:500 .72rem var(--f-mono,monospace);color:var(--gold);margin-top:4px}.tdl-welcome:hover{text-decoration:underline}</style>
 <script>

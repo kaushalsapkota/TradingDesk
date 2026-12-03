@@ -109,6 +109,55 @@
   TDL.snapshot = null; // {at, count} once data/index.json has loaded
   const snapIndex = () => (TDL._snapP = TDL._snapP || fetch("data/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { TDL.snapshot = j; if (j && j.at) window.TD_SNAP_AT = Math.floor(Date.parse(j.at) / 1000); return j; }));
   const jsonRes = (status, obj, extra) => new Response(typeof obj === "string" ? obj : JSON.stringify(obj), { status, headers: Object.assign({ "content-type": "application/json" }, extra || {}) });
+  /* Live prices on a static copy: the snapshot is refreshed every 30 minutes, so each time the Desk
+     refreshes, ask CNBC's public quote feed straight from the browser and lay the latest price over the
+     snapshot's series. If the browser isn't allowed to (CORS), the snapshot is used as before. */
+  const CN_FUT = { "NQ=F": "@ND.1", "MNQ=F": "@ND.1", "ES=F": "@SP.1", "MES=F": "@SP.1", "YM=F": "@DJ.1", "RTY=F": "@TFS.1", "GC=F": "@GC.1", "MGC=F": "@GC.1", "SI=F": "@SI.1", "CL=F": "@CL.1", "MCL=F": "@CL.1", "NG=F": "@NG.1" };
+  const CN_SPECIAL = { "^GSPC": ".SPX", "^TNX": "US10Y", "DX-Y.NYB": ".DXY" };
+  const cnSym = (y) => { y = String(y || "").toUpperCase(); if (CN_FUT[y]) return CN_FUT[y]; if (CN_SPECIAL[y]) return CN_SPECIAL[y]; if (/^\^[A-Z0-9]+$/.test(y)) return "." + y.slice(1);
+    let m = y.match(/^([A-Z]{3})USD=X$/); if (m) return m[1] + "="; m = y.match(/^USD([A-Z]{3})=X$/); if (m) return m[1] + "="; m = y.match(/^([A-Z]{2,5})-USD$/); if (m) return m[1] + ".CB="; return /^[A-Z.]{1,6}$/.test(y) ? y : null; };
+  const cnNum = (v) => { const n = parseFloat(String(v == null ? "" : v).replace(/[,%$]/g, "")); return Number.isFinite(n) ? n : null; };
+  let cnBlocked = false;
+  async function cnQuotes(syms, signal) {
+    if (cnBlocked || !syms.length) return null;
+    try {
+      const r = await fetch("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" + encodeURIComponent(syms.join("|")) + "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1", { signal, cache: "no-store" });
+      if (!r.ok) return null;
+      const j = await r.json(), out = {};
+      [].concat((j && j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote) || []).forEach((q) => { if (q && q.code === 0 && cnNum(q.last) != null) out[q.symbol] = { last: cnNum(q.last), prev: cnNum(q.previous_day_closing), t: Math.floor((Date.parse(q.last_time) || Date.now()) / 1000) }; });
+      return out;
+    } catch (e) { if (e && e.name === "AbortError") throw e; cnBlocked = true; return null; } // CORS or network: stay on the snapshot
+  }
+  async function liveOverlay(target, baseText, signal) {
+    let u; try { u = new URL(target); } catch (e) { return null; }
+    if (!/finance\.yahoo\.com$/.test(u.hostname)) return null;
+    let base = null; try { base = baseText ? JSON.parse(baseText) : null; } catch (e) {}
+    if (/\/spark$/.test(u.pathname)) {
+      const ys = (u.searchParams.get("symbols") || "").split(",").filter(Boolean), map = {};
+      ys.forEach((y) => { const c = cnSym(y); if (c) map[y] = c; });
+      const q = await cnQuotes([...new Set(Object.values(map))].slice(0, 40), signal); if (!q || !Object.keys(q).length) return null;
+      const res = (base && base.results && base.results[0]) || {};
+      ys.forEach((y) => {
+        const x = q[map[y]]; if (!x) return;
+        const r = res[y] || (res[y] = { symbol: y, timestamp: [x.t - 86400], close: [x.prev != null ? x.prev : x.last], chartPreviousClose: x.prev, previousClose: x.prev, dataGranularity: 300 });
+        const ts = r.timestamp || (r.timestamp = []), cl = r.close || (r.close = []);
+        if (ts.length && x.t <= ts[ts.length - 1]) cl[cl.length - 1] = x.last; else { ts.push(x.t); cl.push(x.last); }
+        r.regularMarketPrice = x.last; if (x.prev != null) { r.previousClose = x.prev; if (r.chartPreviousClose == null) r.chartPreviousClose = x.prev; }
+        r.dataSource = "CNBC";
+      });
+      return JSON.stringify({ results: [res] });
+    }
+    const m = u.pathname.match(/\/chart\/([^/]+)$/);
+    if (m && base && base.results && base.results[0] && base.results[0].chart) {
+      const y = decodeURIComponent(m[1]), c = cnSym(y), q = c && (await cnQuotes([c], signal)), x = q && q[c]; if (!x) return null;
+      const r0 = base.results[0].chart.result && base.results[0].chart.result[0]; if (!r0) return null;
+      r0.meta = Object.assign({}, r0.meta, { regularMarketPrice: x.last, regularMarketTime: x.t, dataSource: "CNBC" });
+      const qd = r0.indicators && r0.indicators.quote && r0.indicators.quote[0];
+      if (qd && qd.close && qd.close.length) { const i = qd.close.length - 1; qd.close[i] = x.last; if (qd.high) qd.high[i] = Math.max(qd.high[i] ?? x.last, x.last); if (qd.low) qd.low[i] = Math.min(qd.low[i] ?? x.last, x.last); }
+      return JSON.stringify(base);
+    }
+    return null;
+  }
   async function staticApi(path, opts) {
     const u = new URL(path, location.href), name = u.pathname.replace(/^.*\/api\//, "");
     let key = null, direct = null;
@@ -117,10 +166,16 @@
     else if (name === "config") return jsonRes(200, TDL.config || {});
     else return jsonRes(503, { error: { code: "server_unavailable", message: "This copy of the Desk has no server for that." } });
     const idx = await snapIndex();
+    let snapText = null;
     if (idx && idx.items && idx.items[key]) {
       const r = await fetch("data/" + key + ".json", { cache: "no-cache" }).catch(() => null);
-      if (r && r.ok) { const t = await r.text(); if (t.includes('"dataSource":"CNBC"')) markSource("CNBC"); return jsonRes(200, t, { "x-cache": "snapshot", "x-snapshot-at": idx.at }); }
+      if (r && r.ok) snapText = await r.text();
     }
+    if (direct) {
+      const live = await liveOverlay(direct, snapText, opts.signal).catch((e) => { if (e && e.name === "AbortError") throw e; return null; });
+      if (live) { markSource("CNBC", true); return jsonRes(200, live, { "x-cache": "live" }); }
+    }
+    if (snapText) { if (snapText.includes('"dataSource":"CNBC"')) markSource("CNBC"); return jsonRes(200, snapText, { "x-cache": "snapshot", "x-snapshot-at": idx.at }); }
     // not in the snapshot: sources that allow browsers to read them directly still work
     if (direct) {
       try { const r = await fetch(direct, { signal: opts.signal }); if (r.ok) return jsonRes(200, { results: [await r.json()] }); } catch (e) { if (e && e.name === "AbortError") throw e; }
@@ -128,22 +183,24 @@
     return jsonRes(503, { error: { code: "upstream_error", message: "This data isn't in the latest market snapshot. It refreshes every 30 minutes.", retryable: true, retryAfterMs: 60000 } });
   }
   /* when Yahoo Finance isn't answering, prices come from CNBC: say so, since the Desk's labels name Yahoo */
-  function markSource(name) {
-    if (window.TD_PX_SRC === name) return; window.TD_PX_SRC = name;
+  function markSource(name, live) {
+    if (live) { TDL.pxLive = true; window.TD_SNAP_AT = 0; const sp = document.getElementById("tdl-snap"); if (sp) sp.remove(); } // live prices: "updated … ago" counts from now again
+    const key = name + (TDL.pxLive ? "+live" : "");
+    if (window.TD_PX_SRC === key) return; window.TD_PX_SRC = key;
     const show = () => {
       let el = document.getElementById("tdl-src");
       if (!el) { el = document.createElement("div"); el.id = "tdl-src"; el.setAttribute("role", "status"); document.body.appendChild(el);
         el.style.cssText = "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font:500 11px/1.2 'IBM Plex Mono',monospace;padding:7px 10px;border-radius:999px;background:rgba(246,243,236,.92);color:#5E6672;border:1px solid #DDD5C6;backdrop-filter:blur(8px);pointer-events:none;max-width:calc(100vw - 24px)"; if (innerWidth < 760) el.style.bottom = "calc(48px + env(safe-area-inset-bottom))"; }
-      el.textContent = "Futures, index and FX prices from " + name + " right now (Yahoo Finance isn't answering)";
+      el.textContent = TDL.pxLive ? "Live prices from " + name + " · updates every 30 s" : "Futures, index and FX prices from " + name + " right now (Yahoo Finance isn't answering)";
     };
     if (document.body) show(); else document.addEventListener("DOMContentLoaded", show, { once: true });
   }
   /* on a static copy, say how fresh the market data is: every number's source shows in the Desk,
      and this pill gives the Sydney time the snapshot was taken */
   function snapPill() {
-    if (!(TDL.config && TDL.config.staticSite) || document.getElementById("tdl-snap")) return;
+    if (!(TDL.config && TDL.config.staticSite) || TDL.pxLive || document.getElementById("tdl-snap")) return;
     snapIndex().then((j) => {
-      if (!j || !j.at || document.getElementById("tdl-snap")) return;
+      if (!j || !j.at || TDL.pxLive || document.getElementById("tdl-snap")) return;
       const t = new Date(j.at), el = document.createElement("div");
       el.id = "tdl-snap"; el.setAttribute("role", "status");
       const syd = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "short", hour: "numeric", minute: "2-digit" }).format(t);
@@ -156,7 +213,11 @@
   TDL.api = function (path, opts) {
     opts = opts || {};
     if (TDL.config && TDL.config.staticSite && /\/api\//.test(String(path))) return staticApi(String(path), opts);
-    return fetch(path, Object.assign({}, opts, { headers: TDL.headers(opts.headers) })).then((res) => {
+    // the signed-in account goes with the site's own API calls (the server checks it for the AI coach)
+    const withSession = TDL.clerk && TDL.clerk.session && typeof TDL.clerk.session.getToken === "function"
+      ? TDL.clerk.session.getToken().then((t) => (t ? Object.assign({}, opts.headers || {}, { "x-clerk-token": t }) : opts.headers), () => opts.headers)
+      : Promise.resolve(opts.headers);
+    return withSession.then((h) => fetch(path, Object.assign({}, opts, { headers: TDL.headers(h) }))).then((res) => {
       // the site's own endpoints failing (5xx) is worth knowing about; upstream limits and sign-in are not
       if (res.status >= 500 && !/^\/api\/(report|ai)\b/.test(path)) TDL.report("api", res.status + " from " + String(path).split("?")[0]);
       if (res.headers.get("x-source") === "cnbc") markSource("CNBC");
@@ -516,21 +577,29 @@
   }
 
   /* ------------------------------------------------------------------ user */
+  // who is signed in: the Clerk account when there is one (name, email, photo), else this device
+  const who = () => {
+    const u = TDL.clerkUser;
+    if (!u) return { name: "You", email: null, avatar: "" };
+    const email = (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || null;
+    return { name: u.fullName || [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || (email ? email.split("@")[0] : "You"), email, avatar: u.imageUrl || "" };
+  };
+  TDL.who = who;
   const USER = Object.freeze({
     id: async () => TDL.userId(),
     isOwner: async () => true,
     canEdit: async () => true,
     can: async () => true,
-    me: async () => ({ id: TDL.userId(), name: "You", avatarUrl: "", color: "#C6A66A", email: null, isOwner: true, canEdit: true }),
+    me: async () => { const w = who(); return { id: TDL.userId(), name: w.name, avatarUrl: w.avatar, color: "#C6A66A", email: w.email, isOwner: true, canEdit: true }; },
     profiles: async (ids) => {
       const out = {};
-      (Array.isArray(ids) ? ids : [ids]).forEach((id) => (out[id] = { id, name: id === TDL.userId() ? "You" : "Someone", avatarUrl: "", color: "#C6A66A", email: null, isMe: id === TDL.userId(), guest: false }));
+      (Array.isArray(ids) ? ids : [ids]).forEach((id) => (out[id] = { id, name: id === TDL.userId() ? who().name : "Someone", avatarUrl: "", color: "#C6A66A", email: null, isMe: id === TDL.userId(), guest: false }));
       return out;
     },
-    name: async () => "You",
-    avatarUrl: async () => null,
+    name: async () => who().name,
+    avatarUrl: async () => who().avatar || null,
     search: async () => [],
-    email: async () => null,
+    email: async () => who().email,
   });
 
   /* ------------------------------------------------------------------ mcp (Zapier shapes -> own endpoints) */

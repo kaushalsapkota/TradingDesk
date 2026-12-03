@@ -648,3 +648,37 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 .v9l-back{all:unset;cursor:pointer;color:var(--tdl-muted);font-size:13.5px;padding:6px}
 .v9l-back:hover{color:var(--tdl-gold)}.v9l-back:focus-visible{outline:2px solid var(--tdl-gold);border-radius:6px}
 @media (prefers-reduced-motion:reduce){.v9l-sheet,.v9l-card{transition:none}}
+
+/* ===================== v10: membership (Clerk Billing) and the account card ===================== */
+#tdl-plans{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:20px;background:rgba(29,24,16,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .25s ease;overflow-y:auto;color-scheme:light}
+#tdl-plans.in{opacity:1}
+.tdl-plans-card{position:relative;width:min(980px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:#F6F3EC;color:#1D232B;border:1px solid #DDD5C6;border-radius:24px;padding:28px 28px 20px;
+  box-shadow:0 40px 100px -30px rgba(40,30,10,.5);transform:translateY(16px) scale(.985);transition:transform .4s cubic-bezier(.2,.7,.2,1);font:15px/1.55 Inter,-apple-system,sans-serif}
+#tdl-plans.in .tdl-plans-card{transform:none}
+.tdl-plans-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid #DDD5C6;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#5E6672}
+.tdl-plans-top{display:flex;gap:14px;align-items:center}
+.tdl-plans-top small{display:block;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#9C7B3C}
+.tdl-plans-top h2{margin:6px 0 0;font:400 40px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.tdl-plans-sub{margin:14px 0 18px;color:#5E6672;max-width:62ch}
+.tdl-plans-slot{min-height:220px}
+.tdl-skel{height:220px;border-radius:16px;background:linear-gradient(90deg,#EFE9DD 0%,#F7F3EA 50%,#EFE9DD 100%);background-size:200% 100%;animation:tdlSkel 1.2s linear infinite}
+@keyframes tdlSkel{to{background-position:-200% 0}}
+.tdl-plans-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.tdl-plans-fine{margin:12px 0 0;color:#8E949C;font-size:12.5px}
+.tdl-acct{margin:0 0 18px;padding:18px;border:1px solid var(--line,#DDD5C6);border-radius:18px;background:var(--panel,#fff);display:grid;gap:14px;animation:tdlRise .5s cubic-bezier(.2,.7,.2,1) both}
+.tdl-acct-who{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tdl-acct-who img,.tdl-acct-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
+.tdl-acct-av{display:grid;place-items:center;background:var(--gold-soft,rgba(156,123,60,.14));color:var(--gold,#9C7B3C);font:700 20px/1 Manrope,sans-serif}
+.tdl-acct-who b{display:block;font:700 18px/1.25 Manrope,Inter,sans-serif}
+.tdl-acct-who div span{color:var(--muted,#5E6672);font-size:14px}
+.tdl-acct-plan{margin-left:auto;display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#DDD5C6);font:600 12.5px/1 Inter,sans-serif;color:var(--muted,#5E6672)}
+.tdl-acct-plan i{width:8px;height:8px;border-radius:50%;background:#C9A15A}
+.tdl-acct-plan.on{color:var(--up,#13945F);border-color:color-mix(in srgb,var(--up,#13945F) 40%,transparent)}.tdl-acct-plan.on i{background:var(--up,#13945F);box-shadow:0 0 0 4px color-mix(in srgb,var(--up,#13945F) 18%,transparent)}
+.tdl-acct-row{display:flex;flex-wrap:wrap;gap:8px}
+.tdl-acct .tdl-btn{border-radius:999px;padding:10px 16px}
+.tdl-acct-note{margin:0;color:var(--muted,#5E6672);font-size:13px}
+@media (max-width:560px){.tdl-acct-plan{margin-left:0}.tdl-plans-card{padding:22px 16px 16px}.tdl-plans-top h2{font-size:32px}}
+@media (prefers-reduced-motion:reduce){#tdl-plans,.tdl-plans-card,.tdl-acct{transition:none;animation:none}.tdl-skel{animation:none}}
+/* buttons inside the Desk follow the Desk's own colours */
+.tdl-acct,.tdl-lockcard{--tdl-ink:var(--ink,#1D232B);--tdl-line2:var(--line2,#D6CEBF);--tdl-gold:var(--gold,#9C7B3C);--tdl-gold-ink:#fff;--tdl-muted:var(--muted,#5E6672)}
+#tdl-plans{--tdl-ink:#1D232B;--tdl-line2:#DDD5C6;--tdl-gold:#9C7B3C;--tdl-gold-ink:#fff;--tdl-muted:#5E6672}
