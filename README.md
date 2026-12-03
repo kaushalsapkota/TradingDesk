@@ -144,10 +144,10 @@ Already created in the Stripe account **Kaushal sapkota** (live mode):
 | What | ID |
 |---|---|
 | Product: Trading Desk Membership | `prod_VjVjrGMFftHXEa` |
-| Price: US$29 a month | `price_1Ui2i6GJOgSb68VDagQH6oI2` |
+| Price: US$49 a month | `price_1UiaotGJOgSb68VDrxY35b9W` |
 | Customer portal (cancel at period end, change card, invoices, update email) | `bpc_1Ui2k3GJOgSb68VDfnKXaFcL` (the account default) |
 
-Set on Vercel: `STRIPE_PRICE_ID=price_1Ui2i6GJOgSb68VDagQH6oI2`, `PRICE_LABEL=US$29 a month`, `TRIAL_DAYS=7`,
+Set on Vercel: `STRIPE_PRICE_ID=price_1UiaotGJOgSb68VDrxY35b9W`, `PRICE_LABEL=US$49 a month`, `TRIAL_DAYS=0`,
 `STRIPE_PORTAL_CONFIG=bpc_1Ui2k3GJOgSb68VDfnKXaFcL`, plus `STRIPE_SECRET_KEY` (Developers > API keys) and
 `STRIPE_WEBHOOK_SECRET` from the webhook endpoint you add after the first deploy (step 4 below, with your Vercel URL).
 
@@ -171,8 +171,8 @@ Learners create an account (email and password), pay monthly through Stripe Chec
 | `STRIPE_PRICE_ID` | `price_...` |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` |
 | `SITE_URL` | `https://your-domain.com` |
-| `PRICE_LABEL` | `US$29 a month` |
-| `TRIAL_DAYS` | `7` (card required, charged after the trial unless cancelled) |
+| `PRICE_LABEL` | `US$49 a month` |
+| `TRIAL_DAYS` | `0` (no free trial: charged when they subscribe) |
 | `STRIPE_PORTAL_CONFIG` | optional, a `bpc_...` portal configuration |
 | `ANTHROPIC_API_KEY` | for the AI coach and AI research team |
 
@@ -186,7 +186,7 @@ Plans, checkout, invoices and cancelling all run through Clerk, so the subscript
 server. One-time setup in the Clerk Dashboard (app `upward-koala-16`):
 
 1. **Billing > Settings:** enable Billing for users. In development, keep the **Clerk development gateway** (Stripe test mode: card `4242 4242 4242 4242`). For production, connect your own Stripe account.
-2. **Billing > Subscription plans > Plans for Users > Add plan:** name **Member**, key (slug) **`member`**, US$29 monthly, free trial 7 days, **Publicly available** on.
+2. **Billing > Subscription plans > Plans for Users > Add plan:** name **Member**, key (slug) **`member`**, US$49 monthly, no free trial, **Publicly available** on.
 3. That's all: `site.json` already names the plan (`"billing": {"plan": "member"}`). On Vercel set `CLERK_BILLING_PLAN=member`.
 
 Signed-in people without the plan get the free preview (learning path, first 3 lessons, candlesticks, flashcards) and a pricing

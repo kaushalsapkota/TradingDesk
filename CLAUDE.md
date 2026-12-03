@@ -24,6 +24,7 @@ An educational trading course and market desk for beginners trading US futures (
 | `v6s.js` | Syllabus: 11 modules, 94 units |
 | `v7s.js` | Settings, profile, PIN lock, privacy and terms |
 | `v8g.js` | Finishing pass: forex lesson layout on phones, sidebar glide, page entrance |
+| `v11t.js` | Trading tools: chart replay on real candles, futures sizer, prop rule tracker (from the journal), pre-market checklist and review, session and price alerts. Also removes Market Terminal from the menu and merges the two Sources pages |
 
 ## Rules
 

@@ -14,7 +14,7 @@
     if(!window.TDLLanding)return;
     let g=document.getElementById("tdl-gate");if(!g){g=document.createElement("div");g.id="tdl-gate";document.body.appendChild(g);}
     html.classList.add("tdl-gated");
-    TDLLanding.render(g,{productName:"Trading Desk",priceLabel:"US$29 a month",trialDays:7,freePreview:{enabled:false}},{
+    TDLLanding.render(g,{productName:"Trading Desk",priceLabel:"US$49 a month",trialDays:0,freePreview:{enabled:false}},{
       health:false,
       legal:'<a href="#disclaimer" data-tdl-go="disclaimer">Disclaimer</a><a href="#terms" data-tdl-go="terms">Terms</a><a href="#privacy" data-tdl-go="privacy">Privacy</a>',
       go:()=>close()});

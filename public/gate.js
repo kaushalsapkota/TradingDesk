@@ -782,7 +782,7 @@
     } else if (st.gated) {
       now = { name: "Free preview", line: freeFeats.join(" · "), badge: "Free", on: false };
       actions = `<button class="tdl-btn gold" type="button" data-tdl-unlock>Upgrade to Member · ${esc(price)}</button>${trial ? `<span class="tdl-plan-trial">${esc(trial)}-day free trial</span>` : ""}`;
-      note = "Billed securely by Stripe. Cancel any time. Your card is only charged after the free trial.";
+      note = trial ? "Billed securely by Stripe. Cancel any time. Your card is only charged after the free trial." : "Billed monthly by Stripe from the day you subscribe. Cancel any time and keep access until the end of the month you paid for.";
     } else {
       now = { name: "Full access", line: st.noPlans ? "Everything is open to your account while membership checkout is being switched on." : "Everything is open to your account.", badge: "Active", on: true };
       actions = ""; note = st.noPlans ? "When checkout opens, this is where you'll upgrade, change your card and download invoices." : "";
