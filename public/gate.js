@@ -373,6 +373,8 @@
     let page = h, sub = "";
     for (const [p, pg] of [["c-", "candles"], ["p-", "pa"], ["s-", "strategies"], ["w-", "watch"]]) if (h.startsWith(p)) { page = pg; sub = h.slice(p.length); }
     if (!h) page = "home";
+    page = page.split("/")[0];
+    if (page === "plans") return true;
     if (!pages.has(page)) return false;
     if (page === "watch") {
       let L = [];
@@ -436,7 +438,7 @@
   });
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-tdl-unlock]");
-    if (t && TDL.config && planKey(TDL.config) && TDL.clerk) { e.preventDefault(); showClerkPlans(TDL.config); return; }
+    if (t && TDL.config && planKey(TDL.config) && TDL.clerk) { e.preventDefault(); location.hash = "#plans"; return; }
     if (t && TDL.config) { e.preventDefault(); if (TDL.config.accounts) showAccount(TDL.config, "", acctTok() ? "plan" : "up"); else showUnlock(TDL.config); }
   });
 
@@ -509,6 +511,8 @@
       box.innerHTML = `<p class="tdl-msg bad">${esc(e.message || "Couldn't load invoices.")} You can also see them in Manage subscription.</p>`;
     }
   }
+  TDL.openSync = () => openDialog();
+  TDL.syncLabel = () => syncLabel();
   function openDialog() {
     const c = TDL.config || {};
     let d = document.getElementById("tdl-dialog");
@@ -656,7 +660,7 @@
         startPreview(c);
         // right after signing up (or from a "See plans" link), show the plans once
         let seen = false; try { seen = sessionStorage.getItem("tdl_plans_seen") === "1"; } catch (e) {}
-        if (!seen || /^#plans$/.test(START_HASH)) { try { sessionStorage.setItem("tdl_plans_seen", "1"); } catch (e) {} setTimeout(() => showClerkPlans(c), 600); }
+        if (!seen || /^#plans$/.test(START_HASH)) { try { sessionStorage.setItem("tdl_plans_seen", "1"); } catch (e) {} setTimeout(() => { location.hash = "#plans"; }, 400); }
         return;
       }
       if (st.gated) LS.set("tdl_member", "1");
@@ -703,7 +707,31 @@
       C.mountPricingTable(slot, { appearance: clerkLook(), forOrganizations: false, newSubscriptionRedirectUrl: location.origin + location.pathname + "#home" });
     } catch (e) { slot.innerHTML = `<p class="tdl-msg bad">Plans couldn't load: ${esc(e.message)}</p>`; }
   }
-  TDL.showPlans = () => showClerkPlans(TDL.config || {});
+  TDL.showPlans = () => { location.hash = "#plans"; };
+  // the plans page mounts Clerk's pricing table in the page itself
+  TDL.mountPlans = (slot) => {
+    const C = TDL.clerk, c = TDL.config || {};
+    if (!C || !planKey(c) || typeof C.mountPricingTable !== "function") return false;
+    try { C.mountPricingTable(slot, { appearance: clerkLook(), forOrganizations: false, newSubscriptionRedirectUrl: location.origin + location.pathname + "#settings/billing" }); return true; } catch (e) { return false; }
+  };
+  TDL.unmountPlans = (slot) => { try { TDL.clerk && TDL.clerk.unmountPricingTable && TDL.clerk.unmountPricingTable(slot); } catch (e) {} };
+  TDL.planHTML = () => planHTML();
+  TDL.accountHTML = () => accountBlockHTML();
+  TDL.signInMethod = () => signInMethod(TDL.clerkUser);
+  // the plan shown next to the name in the account menu
+  TDL.planBadge = () => { const st = TDL.member || {}; if (!TDL.clerkUser) return ""; if (!st.gated) return st.noPlans ? "" : "Member"; return st.member ? ((TDL.subscription && TDL.subscription.item && TDL.subscription.item.planName) || "Member") : "Free"; };
+  // where you're signed in (Clerk sessions)
+  TDL.sessions = async () => {
+    const u = TDL.clerkUser, C = TDL.clerk; if (!u || typeof u.getSessions !== "function") return null;
+    const list = await u.getSessions();
+    return (list || []).filter((x) => x.status === "active" || !x.status).map((x) => {
+      const a = x.latestActivity || {};
+      return { id: x.id, current: !!(C.session && C.session.id === x.id), browser: [a.browserName, a.browserVersion && String(a.browserVersion).split(".")[0]].filter(Boolean).join(" "), device: a.deviceType || (a.isMobile ? "Phone" : "Computer"), mobile: !!a.isMobile, place: [a.city, a.country].filter(Boolean).join(", "), signedIn: x.createdAt || null, lastActive: x.lastActiveAt || null, revoke: () => x.revoke() };
+    });
+  };
+  TDL.updateName = async (first, last) => { const u = TDL.clerkUser; if (!u || typeof u.update !== "function") throw new Error("Sign in first"); await u.update({ firstName: first, lastName: last }); linkProfile(TDL.clerk); };
+  TDL.setPhoto = async (file) => { const u = TDL.clerkUser; if (!u || typeof u.setProfileImage !== "function") throw new Error("Sign in first"); await u.setProfileImage({ file }); try { await u.reload(); } catch (e) {} linkProfile(TDL.clerk); };
+  TDL.openProfile = (path) => loadClerk(TDL.config || {}).then((C) => C.openUserProfile && C.openUserProfile({ appearance: clerkLook() }), () => {});
 
   /* ---------------- one account everywhere: the Clerk profile drives the Desk profile ---------------- */
   function linkProfile(C) {
@@ -815,19 +843,7 @@
   function wireSettings(c) {
     // one place for the account (Sign-in & security) and a Plan & billing section, like any subscription app
     window.TS_EXTRA = { secs: [["plan", "Plan & billing", "card", "security"]], body: { plan: planHTML }, hide: ["notif"], subs: { plan: "Your membership, payment method and invoices.", security: "Your account, PIN lock and signing out." } };
-    try {
-      if (typeof tsSecurityHTML === "function" && !tsSecurityHTML.__tdl) {
-        const orig = tsSecurityHTML;
-        const wrapped = function () {
-          const box = document.createElement("div"); box.innerHTML = orig.apply(this, arguments);
-          // the Desk's own "signed in" row and second sign-out are replaced by the account block
-          box.querySelectorAll(".ts-acctrow").forEach((x) => x.remove());
-          box.querySelectorAll(".ts-sub").forEach((x) => { const h = x.querySelector("h3"); if (h && /sign out/i.test(h.textContent)) x.remove(); });
-          return accountBlockHTML() + box.innerHTML;
-        };
-        wrapped.__tdl = true; window.tsSecurityHTML = wrapped;
-      }
-    } catch (e) {}
+    // the account lives in Settings > Account (v12s.js); the PIN lock stays in Privacy & security
     loadSubscription();
     try { if (typeof route !== "undefined" && /^(settings|profile)$/.test(route.page) && typeof render === "function") render(); } catch (e) {}
   }

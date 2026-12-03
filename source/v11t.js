@@ -212,7 +212,7 @@ const alCfg=()=>{const a=TT().alerts=TT().alerts||{sess:{us:true},lead:5,px:[]};
 const alNote=(title,body)=>{toast(title+(body?" · "+body:""));try{if("Notification" in window&&Notification.permission==="granted")new Notification(title,{body,icon:"icons/icon-192.png",tag:"td-"+title});}catch{}};
 // one checker for the whole Desk: sessions every 20 s, prices every 60 s
 let alLastPx=0;const alFired=new Set();
-async function alTick(){const a=alCfg(),now=Date.now();
+async function alTick(){if(window.TD_QUIET&&TD_QUIET())return;const a=alCfg(),now=Date.now();
   AL_SESS.forEach(s=>{if(!a.sess[s[0]])return;const t=nextSess(s,now-60e3);if(!t)return;const lead=(+a.lead||0)*60e3;
     [[t-lead,lead?`${s[1]} in ${a.lead} min`:null],[t,s[1]]].forEach(([at,txt])=>{const id=s[0]+at;if(txt&&now>=at&&now-at<90e3&&!alFired.has(id)){alFired.add(id);alNote(txt,syd(t,{hour:"numeric",minute:"2-digit"})+" Sydney");}});});
   const live=a.px.filter(x=>!x.hit);if(!live.length||now-alLastPx<60e3||typeof zGet!=="function")return;alLastPx=now;

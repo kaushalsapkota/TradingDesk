@@ -25,6 +25,7 @@ An educational trading course and market desk for beginners trading US futures (
 | `v7s.js` | Settings, profile, PIN lock, privacy and terms |
 | `v8g.js` | Finishing pass: forex lesson layout on phones, sidebar glide, page entrance |
 | `v11t.js` | Trading tools: chart replay on real candles, futures sizer, prop rule tracker (from the journal), pre-market checklist and review, session and price alerts. Also removes Market Terminal from the menu and merges the two Sources pages |
+| `v12s.js` | Settings like a modern app: left menu, one section per address (`#settings/account`, `billing`, `usage`, `appearance`, `notifications`, `wellbeing`, `privacy`, `devices`, `about`); the account menu and side-menu account chip; the `#plans` page with Clerk's pricing table; wellbeing reminders; Back closes any open dialog |
 
 ## Rules
 
