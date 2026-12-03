@@ -295,8 +295,8 @@ function tsAboutHTML(){return `${tsRow("Version",`Trading Desk ${TS_VER} · ${TS
   <div class="ts-sub"><h3>Policies and sources</h3><div class="ts-links"><a href="#privacy">${ix("shield",18)} Privacy policy</a><a href="#terms">${ix("doc",18)} Terms of use</a><a href="#disclaimer">${ix("warn",18)} Disclaimer</a><a href="#refs">${ix("book",18)} Sources library</a></div>
    <p class="small muted">The Desk is for education only. It isn't financial advice, and trading can lose you money. Read the <a href="#disclaimer">disclaimer</a>.</p></div>`;}
 
-/* other parts of the site can add sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text}} */
-const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.slice();if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
+/* other parts of the site can add or hide sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text},hide:[key]} */
+const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.filter(a=>!(x&&x.hide&&x.hide.includes(a[0])));if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
 function tsSettingsView(sub,isProfile){const n=tsFull(),signed=TSPF.signed;
   const body={...((window.TS_EXTRA&&window.TS_EXTRA.body)||{}),profile:tsProfileHTML,security:tsSecurityHTML,prefs:tsPrefsHTML,access:tsAccessHTML,
     notif:()=>`<p class="small">The Desk sends no notifications, emails, texts or pop-ups, by design. Check in when it suits you: Today shows what changed and what's next.</p>`,data:tsDataHTML,about:tsAboutHTML};

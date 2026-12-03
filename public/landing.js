@@ -35,7 +35,7 @@
     ["Is this financial advice?", "No. The Desk is general education. It explains how markets, candles, risk and prop firm rules work, and never tells you to buy or sell. Every scenario comes with the level that would prove it wrong."],
     ["What do I get for free?", "The free preview opens the first lessons and the course pages so you can try the teaching style. Membership unlocks every lesson, live prices and news, the AI research team, the trainer, the journal and sync."],
     ["Where does the market data come from?", "Yahoo Finance, Nasdaq, the CFTC, the Fed, the RBA, the ECB, Coinbase and TradingView. Each number shows its source and the Sydney time it was read. Futures quotes can be delayed by about 10 minutes."],
-    ["Can I cancel any time?", "Yes. Manage subscription in your account opens Stripe's billing page, where you can cancel, change your card or download invoices. You keep access until the end of the period you paid for."],
+    ["Can I cancel any time?", "Yes. In Settings, Plan & billing lets you change your card, download invoices or cancel, any time. Payments are processed by Stripe, and you keep access until the end of the period you paid for."],
     ["Does it work on my phone?", "Yes. The Desk is built for phone and laptop, keeps your progress in sync, and lessons keep playing when you switch apps while the narration is on."],
     ["I'm a complete beginner. Is that OK?", "That is who it is for. The path starts with what a candle is and builds one step at a time to market structure, risk and a written trading plan."],
   ];
@@ -165,6 +165,21 @@
             <h4>Check yourself</h4><p class="ld-q">Close above open makes the candle…</p><div class="ld-qa"><button type="button" data-qa="1">Green</button><button type="button" data-qa="0">Red</button></div><p class="ld-qr" id="ldQr" aria-live="polite"></p></aside>
         </div></div></section>
 
+      <section class="ld-sec2 ld-center" id="ld-studio"><div class="ld-wrap">
+        <p class="ld-kick"><i></i>The lesson studio</p>
+        <h2 class="ld-h2 ld-words">${ldWords("Every lesson is drawn live, one candle at a time.")}</h2>
+        <p class="ld-lede">Charts build in front of you while the narrator explains them. Captions follow the voice, chapters mark each idea, and a quick check closes every lesson.</p>
+        <div class="ld-studio" aria-label="Illustration of a lesson being drawn">
+          <div class="ld-st-screen">
+            <div class="ld-st-top"><span class="ld-st-rec"><i></i>Lesson 2.1 · How a candle is born</span><span class="ld-st-time" id="ldStT">0:00</span></div>
+            <svg class="ld-st-chart" viewBox="0 0 640 260" id="ldStSvg" aria-hidden="true"></svg>
+            <p class="ld-st-cap" id="ldStCap"></p>
+            <div class="ld-st-bar"><i id="ldStBar"></i>${LD_LESSON.ch.map((c) => `<b style="left:${(c[0] / LD_LESSON.total * 100).toFixed(2)}%"></b>`).join("")}</div>
+          </div>
+          <ul class="ld-st-side">${["Drawn live", "Narrated", "Captions", "Chapters", "Quick check"].map((t, i) => `<li style="--i:${i}"><span>0${i + 1}</span>${t}</li>`).join("")}</ul>
+          <span class="ld-illus ld-illus-d">Illustration</span>
+        </div>
+      </div></section>
       <section class="ld-sec2" id="ld-stats"><div class="ld-wrap">
         <p class="ld-kick"><i></i>The whole course</p>
         <h2 class="ld-h2 ld-words">${ldWords("From first candle to a written plan.")}</h2>
@@ -307,6 +322,27 @@
         box.addEventListener("pointerleave", () => { pn.style.transform = ""; }); });
     }
 
+    /* the lesson studio: a chart draws itself candle by candle with the real captions (an illustration) */
+    { const svg = $("#ldStSvg"), cap = $("#ldStCap"), bar = $("#ldStBar"), tm = $("#ldStT");
+      const C = [[60, 66, 57, 64], [64, 70, 62, 63], [63, 65, 55, 56], [56, 60, 52, 59], [59, 69, 58, 68], [68, 74, 66, 73], [73, 76, 69, 70], [70, 80, 69, 79], [79, 86, 77, 84], [84, 88, 80, 82], [82, 92, 81, 91], [91, 97, 89, 95]];
+      const lo = 48, hi = 100, y = (v) => 240 - ((v - lo) / (hi - lo)) * 220, cw = 640 / C.length;
+      let step = 0, t0 = performance.now();
+      const draw = () => {
+        if (!svg || !alive()) return;
+        const n = Math.min(C.length, step + 1);
+        svg.innerHTML = [0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="640" y1="${260 * f}" y2="${260 * f}" stroke="#E7E1D4" stroke-dasharray="3 5"/>`).join("") +
+          C.slice(0, n).map(([o, h, l, c], i) => { const x = i * cw + cw / 2, up = c >= o, col = up ? "#13945F" : "#D24B59", last = i === n - 1;
+            return `<g class="${last ? "ld-st-new" : ""}"><line x1="${x}" x2="${x}" y1="${y(h)}" y2="${y(l)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><rect x="${x - cw * 0.26}" y="${y(Math.max(o, c))}" width="${cw * 0.52}" height="${Math.max(3, Math.abs(y(o) - y(c)))}" rx="3" fill="${col}"/></g>`; }).join("") +
+          (n > 3 ? `<path d="${C.slice(0, n).map(([, , , c], i) => (i ? "L" : "M") + (i * cw + cw / 2).toFixed(1) + " " + y(c).toFixed(1)).join(" ")}" fill="none" stroke="#9C7B3C" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>` : "");
+        const ch = Math.min(LD_LESSON.cap.length - 1, Math.floor(step / (C.length / LD_LESSON.cap.length)));
+        if (cap.dataset.ch !== String(ch)) { cap.dataset.ch = String(ch); cap.textContent = LD_LESSON.cap[ch]; cap.classList.remove("in"); void cap.offsetWidth; cap.classList.add("in"); }
+        const p = n / C.length; bar.style.width = (p * 100).toFixed(1) + "%";
+        const secs = Math.round(p * LD_LESSON.total); tm.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+      };
+      draw();
+      if (!reduce) timers.push(setInterval(() => { if (!alive()) return; step = (step + 1) % (C.length + 3); draw(); }, 1100));
+      else { step = C.length - 1; draw(); } }
+
     /* status: the same health check an uptime monitor reads */
     let statusAsked = false;
     const askStatus = () => {
@@ -338,6 +374,7 @@
         if (e.target.id === "ld-stats") e.target.querySelectorAll("b[data-n]").forEach((b) => { const n = +b.dataset.n, t0 = performance.now(); const f = (t) => { const p = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       }), { root: g, threshold: 0.15 });
       $$(".ld-sec2, .ld-marq, .ld-final").forEach((s) => { s.classList.add("ld-rv"); io.observe(s); });
+      $$(".ld-st-side li").forEach((li) => li.classList.add("ld-pre"));
       $("#ldQuote").classList.add("in");
     }
     /* leaving the landing (sign-in form, or the Desk opening) stops its timers and audio */

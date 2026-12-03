@@ -4748,6 +4748,27 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
 @keyframes v10draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.v10w,.head .eyebrow::before,.btn.gold::after,.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi,.mk-tki,.mk-tki span,.mk-tile,.mk-tile .mk-tp b,.mk-dot.on,.mk-spw svg polygon,.mk-spw svg circle,.mk-gauge svg line,.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path,.v10fresh .mk-white svg polyline{animation:none!important}
   .v10w{opacity:1;transform:none;filter:none}.v10fresh .mk-tile svg polyline,.v10fresh .mk-white svg polyline{stroke-dashoffset:0}}
+
+/* ---- v10 M2: every section speaks the landing's language ---- */
+/* section titles in the landing serif */
+#app h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;letter-spacing:-.012em;line-height:1.06;font-size:clamp(1.55rem,2.6vw,2.1rem)}
+#app .card h2{font-size:clamp(1.4rem,2.1vw,1.75rem)}
+/* cards: softer, rounder, a little depth, like the landing's panels */
+#app .card{border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -34px rgba(60,45,15,.35)}
+/* sidebar: the active page carries a gold bar that slides in */
+.nav{position:relative;transition:background .2s,color .2s,transform .2s}
+.nav:hover{transform:translateX(2px)}
+.nav[aria-current="page"]::before{content:"";position:absolute;left:-2px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--gold);animation:v10bar .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes v10bar{from{transform:scaleY(0)}}
+.navgrp > span{display:flex;align-items:center;gap:6px}
+.navgrp > span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.6}
+/* sections further down rise in as they scroll into view (only once the script marks them) */
+.v10rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.v10rv.in{opacity:1;transform:none}
+/* tabs and chips: landing pills */
+#app [role="tab"]{transition:background .2s,color .2s,transform .15s}
+#app [role="tab"]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.nav,.nav:hover{transform:none;transition:none}.nav[aria-current="page"]::before{animation:none}.v10rv{opacity:1;transform:none;transition:none}}
 </style>
 
 <script>
@@ -8939,8 +8960,8 @@ function tsAboutHTML(){return `${tsRow("Version",`Trading Desk ${TS_VER} · ${TS
   <div class="ts-sub"><h3>Policies and sources</h3><div class="ts-links"><a href="#privacy">${ix("shield",18)} Privacy policy</a><a href="#terms">${ix("doc",18)} Terms of use</a><a href="#disclaimer">${ix("warn",18)} Disclaimer</a><a href="#refs">${ix("book",18)} Sources library</a></div>
    <p class="small muted">The Desk is for education only. It isn't financial advice, and trading can lose you money. Read the <a href="#disclaimer">disclaimer</a>.</p></div>`;}
 
-/* other parts of the site can add sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text}} */
-const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.slice();if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
+/* other parts of the site can add or hide sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text},hide:[key]} */
+const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.filter(a=>!(x&&x.hide&&x.hide.includes(a[0])));if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
 function tsSettingsView(sub,isProfile){const n=tsFull(),signed=TSPF.signed;
   const body={...((window.TS_EXTRA&&window.TS_EXTRA.body)||{}),profile:tsProfileHTML,security:tsSecurityHTML,prefs:tsPrefsHTML,access:tsAccessHTML,
     notif:()=>`<p class="small">The Desk sends no notifications, emails, texts or pop-ups, by design. Check in when it suits you: Today shows what changed and what's next.</p>`,data:tsDataHTML,about:tsAboutHTML};
@@ -10317,6 +10338,12 @@ document.addEventListener("keydown",e=>{
     clearTimeout(enter.t);enter.t=setTimeout(()=>a.classList.remove("v10fresh"),1800);
     // stagger the cards
     let i=0;a.querySelectorAll(".card, .mk-tile, .kpi, .tdl-acct").forEach(c=>{if(i<24)c.style.setProperty("--v10i",i++);});
+    // cards below the fold rise in as they scroll into view
+    if(!reduce&&"IntersectionObserver" in window){
+      const vh=innerHeight;
+      if(!enter.io)enter.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");enter.io.unobserve(e.target);}}),{threshold:.08});
+      a.querySelectorAll(".card").forEach(c=>{if(c.getBoundingClientRect().top>vh*0.95&&!c.classList.contains("v10rv")){c.classList.add("v10rv");enter.io.observe(c);}});
+    }
     // headline words rise in
     const h=a.querySelector(".head h1");
     if(h&&!h.querySelector(".v10w")&&h.children.length===0&&!reduce){

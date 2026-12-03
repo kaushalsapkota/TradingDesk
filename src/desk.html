@@ -4711,6 +4711,27 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
 @keyframes v10draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.v10w,.head .eyebrow::before,.btn.gold::after,.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi,.mk-tki,.mk-tki span,.mk-tile,.mk-tile .mk-tp b,.mk-dot.on,.mk-spw svg polygon,.mk-spw svg circle,.mk-gauge svg line,.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path,.v10fresh .mk-white svg polyline{animation:none!important}
   .v10w{opacity:1;transform:none;filter:none}.v10fresh .mk-tile svg polyline,.v10fresh .mk-white svg polyline{stroke-dashoffset:0}}
+
+/* ---- v10 M2: every section speaks the landing's language ---- */
+/* section titles in the landing serif */
+#app h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;letter-spacing:-.012em;line-height:1.06;font-size:clamp(1.55rem,2.6vw,2.1rem)}
+#app .card h2{font-size:clamp(1.4rem,2.1vw,1.75rem)}
+/* cards: softer, rounder, a little depth, like the landing's panels */
+#app .card{border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -34px rgba(60,45,15,.35)}
+/* sidebar: the active page carries a gold bar that slides in */
+.nav{position:relative;transition:background .2s,color .2s,transform .2s}
+.nav:hover{transform:translateX(2px)}
+.nav[aria-current="page"]::before{content:"";position:absolute;left:-2px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--gold);animation:v10bar .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes v10bar{from{transform:scaleY(0)}}
+.navgrp > span{display:flex;align-items:center;gap:6px}
+.navgrp > span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.6}
+/* sections further down rise in as they scroll into view (only once the script marks them) */
+.v10rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.v10rv.in{opacity:1;transform:none}
+/* tabs and chips: landing pills */
+#app [role="tab"]{transition:background .2s,color .2s,transform .15s}
+#app [role="tab"]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.nav,.nav:hover{transform:none;transition:none}.nav[aria-current="page"]::before{animation:none}.v10rv{opacity:1;transform:none;transition:none}}
 </style>
 
 <script>
@@ -8902,8 +8923,8 @@ function tsAboutHTML(){return `${tsRow("Version",`Trading Desk ${TS_VER} · ${TS
   <div class="ts-sub"><h3>Policies and sources</h3><div class="ts-links"><a href="#privacy">${ix("shield",18)} Privacy policy</a><a href="#terms">${ix("doc",18)} Terms of use</a><a href="#disclaimer">${ix("warn",18)} Disclaimer</a><a href="#refs">${ix("book",18)} Sources library</a></div>
    <p class="small muted">The Desk is for education only. It isn't financial advice, and trading can lose you money. Read the <a href="#disclaimer">disclaimer</a>.</p></div>`;}
 
-/* other parts of the site can add sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text}} */
-const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.slice();if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
+/* other parts of the site can add or hide sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text},hide:[key]} */
+const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.filter(a=>!(x&&x.hide&&x.hide.includes(a[0])));if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
 function tsSettingsView(sub,isProfile){const n=tsFull(),signed=TSPF.signed;
   const body={...((window.TS_EXTRA&&window.TS_EXTRA.body)||{}),profile:tsProfileHTML,security:tsSecurityHTML,prefs:tsPrefsHTML,access:tsAccessHTML,
     notif:()=>`<p class="small">The Desk sends no notifications, emails, texts or pop-ups, by design. Check in when it suits you: Today shows what changed and what's next.</p>`,data:tsDataHTML,about:tsAboutHTML};
@@ -10280,6 +10301,12 @@ document.addEventListener("keydown",e=>{
     clearTimeout(enter.t);enter.t=setTimeout(()=>a.classList.remove("v10fresh"),1800);
     // stagger the cards
     let i=0;a.querySelectorAll(".card, .mk-tile, .kpi, .tdl-acct").forEach(c=>{if(i<24)c.style.setProperty("--v10i",i++);});
+    // cards below the fold rise in as they scroll into view
+    if(!reduce&&"IntersectionObserver" in window){
+      const vh=innerHeight;
+      if(!enter.io)enter.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");enter.io.unobserve(e.target);}}),{threshold:.08});
+      a.querySelectorAll(".card").forEach(c=>{if(c.getBoundingClientRect().top>vh*0.95&&!c.classList.contains("v10rv")){c.classList.add("v10rv");enter.io.observe(c);}});
+    }
     // headline words rise in
     const h=a.querySelector(".head h1");
     if(h&&!h.querySelector(".v10w")&&h.children.length===0&&!reduce){
@@ -11032,6 +11059,34 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 .tdl-plan-feats li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .tdl-plan-feats li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:radial-gradient(circle,var(--up,#13945F) 3px,color-mix(in srgb,var(--up,#13945F) 16%,transparent) 3.5px)}
 [data-body="security"] .tdl-acct{margin:0 0 18px;animation:none}
+.tdl-plan-offer{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:16px;border:1px solid color-mix(in srgb,var(--gold,#9C7B3C) 45%,transparent);border-radius:16px;background:var(--panel,#fff)}
+.tdl-plan-offer small{display:block;font:500 11px/1 var(--f-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#9C7B3C)}
+.tdl-plan-offer b{display:block;font:400 30px/1.05 "Instrument Serif",Georgia,serif;margin:6px 0 2px}
+.tdl-plan-offer span{font:500 12px/1 var(--f-mono,monospace);color:var(--up,#13945F)}
+@media (max-width:640px){.tdl-plan-offer{grid-template-columns:1fr}}
+
+/* ===================== v10 E: the lesson studio on the landing ===================== */
+.ld-studio{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;margin-top:40px;text-align:left;padding:22px;border-radius:24px;
+  background:radial-gradient(600px 300px at 20% 0%,color-mix(in srgb,var(--tdl-gold) 16%,transparent),transparent 70%),linear-gradient(180deg,#1b1d22,#121317);box-shadow:0 40px 80px -40px rgba(30,20,10,.55);isolation:isolate}
+.ld-st-screen{background:#fff;border-radius:16px;padding:14px 16px 16px;box-shadow:0 20px 40px -24px rgba(0,0,0,.6);color:#1d232b}
+.ld-st-top{display:flex;justify-content:space-between;align-items:center;font:500 12px/1 "IBM Plex Mono",monospace;color:#5e6672}
+.ld-st-rec{display:inline-flex;gap:8px;align-items:center}.ld-st-rec i{width:8px;height:8px;border-radius:50%;background:#d24b59;animation:ldRec 1.4s ease-in-out infinite}
+@keyframes ldRec{50%{opacity:.25}}
+.ld-st-chart{display:block;width:100%;height:auto;margin:10px 0 6px}
+.ld-st-new rect,.ld-st-new line{transform-box:fill-box;transform-origin:50% 100%;animation:ldStGrow .7s cubic-bezier(.2,.8,.2,1.2) both}
+@keyframes ldStGrow{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+.ld-st-cap{min-height:3.1em;margin:0 0 10px;font-size:15px;line-height:1.5;color:#1d232b}
+.ld-st-cap.in{animation:ldCap .6s ease both}@keyframes ldCap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ld-st-bar{position:relative;height:5px;border-radius:5px;background:#efe9dd}
+.ld-st-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#c9a15a,#9c7b3c);transition:width 1s linear}
+.ld-st-bar b{position:absolute;top:-2px;width:2px;height:9px;background:#fff;border-radius:2px}
+.ld-st-side{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:center}
+.ld-st-side li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#f0ede5;font:600 14px/1.2 Manrope,Inter,sans-serif}
+.ld-st-side li span{font:500 11px/1 "IBM Plex Mono",monospace;color:#c6a66a}
+#ld-studio.in .ld-st-side li{animation:tdlRise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 90ms + .2s)}
+.ld-illus-d{right:22px;bottom:8px;color:rgba(255,255,255,.6)}
+@media (max-width:860px){.ld-studio{grid-template-columns:1fr;padding:14px}.ld-st-side{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media (prefers-reduced-motion:reduce){.ld-st-rec i,.ld-st-new rect,.ld-st-new line,.ld-st-cap.in,#ld-studio.in .ld-st-side li{animation:none}.ld-st-bar i{transition:none}}
 
 .tdl-welcome{all:unset;cursor:pointer;font:500 .72rem var(--f-mono,monospace);color:var(--gold);margin-top:4px}.tdl-welcome:hover{text-decoration:underline}</style>
 <script>
@@ -11072,7 +11127,7 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
     ["Is this financial advice?", "No. The Desk is general education. It explains how markets, candles, risk and prop firm rules work, and never tells you to buy or sell. Every scenario comes with the level that would prove it wrong."],
     ["What do I get for free?", "The free preview opens the first lessons and the course pages so you can try the teaching style. Membership unlocks every lesson, live prices and news, the AI research team, the trainer, the journal and sync."],
     ["Where does the market data come from?", "Yahoo Finance, Nasdaq, the CFTC, the Fed, the RBA, the ECB, Coinbase and TradingView. Each number shows its source and the Sydney time it was read. Futures quotes can be delayed by about 10 minutes."],
-    ["Can I cancel any time?", "Yes. Manage subscription in your account opens Stripe's billing page, where you can cancel, change your card or download invoices. You keep access until the end of the period you paid for."],
+    ["Can I cancel any time?", "Yes. In Settings, Plan & billing lets you change your card, download invoices or cancel, any time. Payments are processed by Stripe, and you keep access until the end of the period you paid for."],
     ["Does it work on my phone?", "Yes. The Desk is built for phone and laptop, keeps your progress in sync, and lessons keep playing when you switch apps while the narration is on."],
     ["I'm a complete beginner. Is that OK?", "That is who it is for. The path starts with what a candle is and builds one step at a time to market structure, risk and a written trading plan."],
   ];
@@ -11202,6 +11257,21 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
             <h4>Check yourself</h4><p class="ld-q">Close above open makes the candle…</p><div class="ld-qa"><button type="button" data-qa="1">Green</button><button type="button" data-qa="0">Red</button></div><p class="ld-qr" id="ldQr" aria-live="polite"></p></aside>
         </div></div></section>
 
+      <section class="ld-sec2 ld-center" id="ld-studio"><div class="ld-wrap">
+        <p class="ld-kick"><i></i>The lesson studio</p>
+        <h2 class="ld-h2 ld-words">${ldWords("Every lesson is drawn live, one candle at a time.")}</h2>
+        <p class="ld-lede">Charts build in front of you while the narrator explains them. Captions follow the voice, chapters mark each idea, and a quick check closes every lesson.</p>
+        <div class="ld-studio" aria-label="Illustration of a lesson being drawn">
+          <div class="ld-st-screen">
+            <div class="ld-st-top"><span class="ld-st-rec"><i></i>Lesson 2.1 · How a candle is born</span><span class="ld-st-time" id="ldStT">0:00</span></div>
+            <svg class="ld-st-chart" viewBox="0 0 640 260" id="ldStSvg" aria-hidden="true"></svg>
+            <p class="ld-st-cap" id="ldStCap"></p>
+            <div class="ld-st-bar"><i id="ldStBar"></i>${LD_LESSON.ch.map((c) => `<b style="left:${(c[0] / LD_LESSON.total * 100).toFixed(2)}%"></b>`).join("")}</div>
+          </div>
+          <ul class="ld-st-side">${["Drawn live", "Narrated", "Captions", "Chapters", "Quick check"].map((t, i) => `<li style="--i:${i}"><span>0${i + 1}</span>${t}</li>`).join("")}</ul>
+          <span class="ld-illus ld-illus-d">Illustration</span>
+        </div>
+      </div></section>
       <section class="ld-sec2" id="ld-stats"><div class="ld-wrap">
         <p class="ld-kick"><i></i>The whole course</p>
         <h2 class="ld-h2 ld-words">${ldWords("From first candle to a written plan.")}</h2>
@@ -11344,6 +11414,27 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
         box.addEventListener("pointerleave", () => { pn.style.transform = ""; }); });
     }
 
+    /* the lesson studio: a chart draws itself candle by candle with the real captions (an illustration) */
+    { const svg = $("#ldStSvg"), cap = $("#ldStCap"), bar = $("#ldStBar"), tm = $("#ldStT");
+      const C = [[60, 66, 57, 64], [64, 70, 62, 63], [63, 65, 55, 56], [56, 60, 52, 59], [59, 69, 58, 68], [68, 74, 66, 73], [73, 76, 69, 70], [70, 80, 69, 79], [79, 86, 77, 84], [84, 88, 80, 82], [82, 92, 81, 91], [91, 97, 89, 95]];
+      const lo = 48, hi = 100, y = (v) => 240 - ((v - lo) / (hi - lo)) * 220, cw = 640 / C.length;
+      let step = 0, t0 = performance.now();
+      const draw = () => {
+        if (!svg || !alive()) return;
+        const n = Math.min(C.length, step + 1);
+        svg.innerHTML = [0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="640" y1="${260 * f}" y2="${260 * f}" stroke="#E7E1D4" stroke-dasharray="3 5"/>`).join("") +
+          C.slice(0, n).map(([o, h, l, c], i) => { const x = i * cw + cw / 2, up = c >= o, col = up ? "#13945F" : "#D24B59", last = i === n - 1;
+            return `<g class="${last ? "ld-st-new" : ""}"><line x1="${x}" x2="${x}" y1="${y(h)}" y2="${y(l)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><rect x="${x - cw * 0.26}" y="${y(Math.max(o, c))}" width="${cw * 0.52}" height="${Math.max(3, Math.abs(y(o) - y(c)))}" rx="3" fill="${col}"/></g>`; }).join("") +
+          (n > 3 ? `<path d="${C.slice(0, n).map(([, , , c], i) => (i ? "L" : "M") + (i * cw + cw / 2).toFixed(1) + " " + y(c).toFixed(1)).join(" ")}" fill="none" stroke="#9C7B3C" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>` : "");
+        const ch = Math.min(LD_LESSON.cap.length - 1, Math.floor(step / (C.length / LD_LESSON.cap.length)));
+        if (cap.dataset.ch !== String(ch)) { cap.dataset.ch = String(ch); cap.textContent = LD_LESSON.cap[ch]; cap.classList.remove("in"); void cap.offsetWidth; cap.classList.add("in"); }
+        const p = n / C.length; bar.style.width = (p * 100).toFixed(1) + "%";
+        const secs = Math.round(p * LD_LESSON.total); tm.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+      };
+      draw();
+      if (!reduce) timers.push(setInterval(() => { if (!alive()) return; step = (step + 1) % (C.length + 3); draw(); }, 1100));
+      else { step = C.length - 1; draw(); } }
+
     /* status: the same health check an uptime monitor reads */
     let statusAsked = false;
     const askStatus = () => {
@@ -11375,6 +11466,7 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
         if (e.target.id === "ld-stats") e.target.querySelectorAll("b[data-n]").forEach((b) => { const n = +b.dataset.n, t0 = performance.now(); const f = (t) => { const p = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       }), { root: g, threshold: 0.15 });
       $$(".ld-sec2, .ld-marq, .ld-final").forEach((s) => { s.classList.add("ld-rv"); io.observe(s); });
+      $$(".ld-st-side li").forEach((li) => li.classList.add("ld-pre"));
       $("#ldQuote").classList.add("in");
     }
     /* leaving the landing (sign-in form, or the Desk opening) stops its timers and audio */

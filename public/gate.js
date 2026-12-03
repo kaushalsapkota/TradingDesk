@@ -764,28 +764,33 @@
       <p class="tdl-acct-note">Your name, email, password, two-step verification and signed-in devices are managed in your account${since ? ` (member since ${esc(since)})` : ""}. Signing out ends your session on every page and clears this device's copy of the Desk.</p></div>`;
   }
   function planHTML() {
-    const c = TDL.config || {}, st = TDL.member || {}, cb = c.clerkBilling || {}, sub = TDL.subscription;
-    const feats = ["Every narrated lesson and the full learning path", "Live prices, news, odds and the economic calendar", "The trainer, journal and risk tools", "The AI research team and coach"];
-    let name, line, badge, actions;
-    if (!st.gated) {
-      name = "Full access"; badge = `<span class="tdl-acct-plan on"><i></i>Active</span>`;
-      line = st.noPlans ? "Membership isn't on sale yet, so every part of the Desk is open to your account." : "Every part of the Desk is open to your account.";
-      actions = "";
-    } else if (st.member) {
+    const c = TDL.config || {}, st = TDL.member || {}, cb = c.clerkBilling || {}, sub = TDL.subscription, fp = c.freePreview || {};
+    const price = cb.label || c.priceLabel || "Monthly plan", trial = +(cb.trialDays || c.trialDays || 0);
+    // the same two plans and wording as the landing page's Pricing section
+    const memberFeats = ["All 94 lessons and the full path", "Live prices, news, odds and calendar", "AI research team and AI coach", "Trainer, journal, sync and invoices"];
+    const freeFeats = [`${fp.lessons || 3} narrated lessons`, "Course pages and flashcards", "No card needed"];
+    let now, actions, note;
+    if (st.gated && st.member) {
       const it = sub && sub.item;
-      name = (it && it.planName) || "Member"; badge = `<span class="tdl-acct-plan on"><i></i>${it && it.trial ? "Free trial" : "Active"}</span>`;
-      line = [it && it.price ? esc(it.price) : esc(cb.label || ""), it && it.trial && it.periodEnd ? "trial ends " + esc(fmtDate(it.periodEnd)) : it && it.periodEnd ? (it.canceled ? "access until " : "renews ") + esc(fmtDate(it.periodEnd)) : ""].filter(Boolean).join(" · ");
+      const when = it && it.periodEnd ? (it.trial ? "Trial ends " : it.canceled ? "Access until " : "Renews ") + fmtDate(it.periodEnd) : "";
+      now = { name: (it && it.planName) || "Member", line: [it && it.price ? it.price : price, when].filter(Boolean).join(" · "), badge: it && it.trial ? "Free trial" : it && it.canceled ? "Cancels at period end" : "Active", on: true };
       actions = `<button class="tdl-btn gold" type="button" data-clerk-billing>Manage subscription</button><button class="tdl-btn" type="button" data-clerk-billing>Payment method and invoices</button>`;
+      note = "Change your card, see and download invoices, or cancel in Manage subscription. If you cancel, you keep access until the end of the period you've paid for.";
+    } else if (st.gated) {
+      now = { name: "Free preview", line: freeFeats.join(" · "), badge: "Free", on: false };
+      actions = `<button class="tdl-btn gold" type="button" data-tdl-unlock>Upgrade to Member · ${esc(price)}</button>${trial ? `<span class="tdl-plan-trial">${esc(trial)}-day free trial</span>` : ""}`;
+      note = "Billed securely by Stripe. Cancel any time. Your card is only charged after the free trial.";
     } else {
-      name = "Free preview"; badge = `<span class="tdl-acct-plan"><i></i>Free</span>`;
-      line = "The learning path, the first " + esc((c.freePreview || {}).lessons || 3) + " lessons, candlesticks and flashcards.";
-      actions = `<button class="tdl-btn gold" type="button" data-tdl-unlock>Upgrade to Member${cb.label ? " · " + esc(cb.label) : ""}</button>${cb.trialDays ? `<span class="tdl-plan-trial">${esc(cb.trialDays)}-day free trial</span>` : ""}`;
+      now = { name: "Full access", line: st.noPlans ? "Everything is open to your account while membership checkout is being switched on." : "Everything is open to your account.", badge: "Active", on: true };
+      actions = ""; note = st.noPlans ? "When checkout opens, this is where you'll upgrade, change your card and download invoices." : "";
     }
+    const offer = !(st.gated && st.member) ? `<div class="tdl-plan-offer"><div><small>Member</small><b>${esc(price)}</b>${trial ? `<span>${esc(trial)}-day free trial</span>` : ""}</div>
+      <ul class="tdl-plan-feats">${memberFeats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : `<ul class="tdl-plan-feats">${memberFeats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`;
     return `<div class="tdl-plan">
-      <div class="tdl-plan-now"><div><small>Current plan</small><b>${esc(name)}</b><span>${line}</span></div>${badge}</div>
+      <div class="tdl-plan-now"><div><small>Current plan</small><b>${esc(now.name)}</b><span>${esc(now.line)}</span></div><span class="tdl-acct-plan${now.on ? " on" : ""}"><i></i>${esc(now.badge)}</span></div>
       ${actions ? `<div class="tdl-acct-row">${actions}</div>` : ""}
-      ${st.gated ? `<ul class="tdl-plan-feats">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
-      <p class="tdl-acct-note">${st.gated ? "Payments are processed securely by Stripe. Cancel any time from here; you keep access until the end of the period you've paid for. Invoices are emailed and listed under Payment method and invoices." : "When membership opens, your plan, payment method and invoices will be managed here."}</p></div>`;
+      ${offer}
+      ${note ? `<p class="tdl-acct-note">${esc(note)}</p>` : ""}</div>`;
   }
   // the current subscription, for renewal and trial dates (Clerk Billing); quietly skipped if unavailable
   async function loadSubscription() {
@@ -806,7 +811,7 @@
   }
   function wireSettings(c) {
     // one place for the account (Sign-in & security) and a Plan & billing section, like any subscription app
-    window.TS_EXTRA = { secs: [["plan", "Plan & billing", "card", "security"]], body: { plan: planHTML }, subs: { plan: "Your membership, payment method and invoices.", security: "Your account, PIN lock and signing out." } };
+    window.TS_EXTRA = { secs: [["plan", "Plan & billing", "card", "security"]], body: { plan: planHTML }, hide: ["notif"], subs: { plan: "Your membership, payment method and invoices.", security: "Your account, PIN lock and signing out." } };
     try {
       if (typeof tsSecurityHTML === "function" && !tsSecurityHTML.__tdl) {
         const orig = tsSecurityHTML;

@@ -694,3 +694,31 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 .tdl-plan-feats li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .tdl-plan-feats li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:radial-gradient(circle,var(--up,#13945F) 3px,color-mix(in srgb,var(--up,#13945F) 16%,transparent) 3.5px)}
 [data-body="security"] .tdl-acct{margin:0 0 18px;animation:none}
+.tdl-plan-offer{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:16px;border:1px solid color-mix(in srgb,var(--gold,#9C7B3C) 45%,transparent);border-radius:16px;background:var(--panel,#fff)}
+.tdl-plan-offer small{display:block;font:500 11px/1 var(--f-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#9C7B3C)}
+.tdl-plan-offer b{display:block;font:400 30px/1.05 "Instrument Serif",Georgia,serif;margin:6px 0 2px}
+.tdl-plan-offer span{font:500 12px/1 var(--f-mono,monospace);color:var(--up,#13945F)}
+@media (max-width:640px){.tdl-plan-offer{grid-template-columns:1fr}}
+
+/* ===================== v10 E: the lesson studio on the landing ===================== */
+.ld-studio{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;margin-top:40px;text-align:left;padding:22px;border-radius:24px;
+  background:radial-gradient(600px 300px at 20% 0%,color-mix(in srgb,var(--tdl-gold) 16%,transparent),transparent 70%),linear-gradient(180deg,#1b1d22,#121317);box-shadow:0 40px 80px -40px rgba(30,20,10,.55);isolation:isolate}
+.ld-st-screen{background:#fff;border-radius:16px;padding:14px 16px 16px;box-shadow:0 20px 40px -24px rgba(0,0,0,.6);color:#1d232b}
+.ld-st-top{display:flex;justify-content:space-between;align-items:center;font:500 12px/1 "IBM Plex Mono",monospace;color:#5e6672}
+.ld-st-rec{display:inline-flex;gap:8px;align-items:center}.ld-st-rec i{width:8px;height:8px;border-radius:50%;background:#d24b59;animation:ldRec 1.4s ease-in-out infinite}
+@keyframes ldRec{50%{opacity:.25}}
+.ld-st-chart{display:block;width:100%;height:auto;margin:10px 0 6px}
+.ld-st-new rect,.ld-st-new line{transform-box:fill-box;transform-origin:50% 100%;animation:ldStGrow .7s cubic-bezier(.2,.8,.2,1.2) both}
+@keyframes ldStGrow{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+.ld-st-cap{min-height:3.1em;margin:0 0 10px;font-size:15px;line-height:1.5;color:#1d232b}
+.ld-st-cap.in{animation:ldCap .6s ease both}@keyframes ldCap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ld-st-bar{position:relative;height:5px;border-radius:5px;background:#efe9dd}
+.ld-st-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#c9a15a,#9c7b3c);transition:width 1s linear}
+.ld-st-bar b{position:absolute;top:-2px;width:2px;height:9px;background:#fff;border-radius:2px}
+.ld-st-side{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:center}
+.ld-st-side li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#f0ede5;font:600 14px/1.2 Manrope,Inter,sans-serif}
+.ld-st-side li span{font:500 11px/1 "IBM Plex Mono",monospace;color:#c6a66a}
+#ld-studio.in .ld-st-side li{animation:tdlRise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 90ms + .2s)}
+.ld-illus-d{right:22px;bottom:8px;color:rgba(255,255,255,.6)}
+@media (max-width:860px){.ld-studio{grid-template-columns:1fr;padding:14px}.ld-st-side{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media (prefers-reduced-motion:reduce){.ld-st-rec i,.ld-st-new rect,.ld-st-new line,.ld-st-cap.in,#ld-studio.in .ld-st-side li{animation:none}.ld-st-bar i{transition:none}}

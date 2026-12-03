@@ -19,6 +19,12 @@
     clearTimeout(enter.t);enter.t=setTimeout(()=>a.classList.remove("v10fresh"),1800);
     // stagger the cards
     let i=0;a.querySelectorAll(".card, .mk-tile, .kpi, .tdl-acct").forEach(c=>{if(i<24)c.style.setProperty("--v10i",i++);});
+    // cards below the fold rise in as they scroll into view
+    if(!reduce&&"IntersectionObserver" in window){
+      const vh=innerHeight;
+      if(!enter.io)enter.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");enter.io.unobserve(e.target);}}),{threshold:.08});
+      a.querySelectorAll(".card").forEach(c=>{if(c.getBoundingClientRect().top>vh*0.95&&!c.classList.contains("v10rv")){c.classList.add("v10rv");enter.io.observe(c);}});
+    }
     // headline words rise in
     const h=a.querySelector(".head h1");
     if(h&&!h.querySelector(".v10w")&&h.children.length===0&&!reduce){

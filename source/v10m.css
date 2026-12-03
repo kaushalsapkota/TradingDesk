@@ -46,4 +46,25 @@
 @keyframes v10draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.v10w,.head .eyebrow::before,.btn.gold::after,.v10fresh .card,.v10fresh .mk-tile,.v10fresh .kpi,.mk-tki,.mk-tki span,.mk-tile,.mk-tile .mk-tp b,.mk-dot.on,.mk-spw svg polygon,.mk-spw svg circle,.mk-gauge svg line,.v10fresh .mk-tile svg polyline,.v10fresh .mk-tile svg path,.v10fresh .mk-white svg polyline{animation:none!important}
   .v10w{opacity:1;transform:none;filter:none}.v10fresh .mk-tile svg polyline,.v10fresh .mk-white svg polyline{stroke-dashoffset:0}}
+
+/* ---- v10 M2: every section speaks the landing's language ---- */
+/* section titles in the landing serif */
+#app h2{font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;font-weight:400;letter-spacing:-.012em;line-height:1.06;font-size:clamp(1.55rem,2.6vw,2.1rem)}
+#app .card h2{font-size:clamp(1.4rem,2.1vw,1.75rem)}
+/* cards: softer, rounder, a little depth, like the landing's panels */
+#app .card{border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -34px rgba(60,45,15,.35)}
+/* sidebar: the active page carries a gold bar that slides in */
+.nav{position:relative;transition:background .2s,color .2s,transform .2s}
+.nav:hover{transform:translateX(2px)}
+.nav[aria-current="page"]::before{content:"";position:absolute;left:-2px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--gold);animation:v10bar .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes v10bar{from{transform:scaleY(0)}}
+.navgrp > span{display:flex;align-items:center;gap:6px}
+.navgrp > span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.6}
+/* sections further down rise in as they scroll into view (only once the script marks them) */
+.v10rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.v10rv.in{opacity:1;transform:none}
+/* tabs and chips: landing pills */
+#app [role="tab"]{transition:background .2s,color .2s,transform .15s}
+#app [role="tab"]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.nav,.nav:hover{transform:none;transition:none}.nav[aria-current="page"]::before{animation:none}.v10rv{opacity:1;transform:none;transition:none}}
 </style>
