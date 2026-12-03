@@ -11006,7 +11006,7 @@ let sgBase=false;
  document.addEventListener("scroll",()=>{if(route.page!=="settings")y=window.scrollY;},{passive:true});}
 
 /* ---------- the account menu ---------- */
-tsOpenMenu=function(anchor){tsCloseMenu();const b=anchor||document.getElementById("acctBtn");const m=document.createElement("div");m.id="acctMenu";m.className="ts-menu sg-menu";m.setAttribute("role","menu");
+tsOpenMenu=function(anchor){tsCloseMenu();const b=anchor||document.getElementById("stChip")||document.getElementById("acctBtn");const m=document.createElement("div");m.id="acctMenu";m.className="ts-menu sg-menu";m.setAttribute("role","menu");
   const w=stWho(),n=stName(),plan=stPlan(),pin=lkCfg(),site=stSite();
   m.innerHTML=`<div class="sg-mtop"><span class="small muted">${esc(w&&w.email?w.email:site?"Not signed in":"Saved on this device")}</span></div>
    <div class="sg-mwho">${stAvatar()}<b>${esc(n||"Your Desk")}</b>${plan?`<span class="sg-badge${plan==="Free"?"":" on"}">${esc(plan)}</span>`:""}</div><hr>
@@ -11078,11 +11078,17 @@ window.TD_QUIET=()=>{try{const wb=stWb();if(!(wb.quiet||[]).length)return false;
   const cur=()=>{for(const [k,f] of OV){if(k[0]==="."?document.querySelector(k):document.getElementById(k))return [k,f];}return null;};
   let open=null,skip=0,q=0;
   const check=()=>{q=0;const c=cur(),k=c&&c[0];if(k&&k!==open){if(!open)history.pushState({tdov:k},"");else history.replaceState({tdov:k},"");open=k;}
-    else if(!k&&open){open=null;if(history.state&&history.state.tdov){skip++;history.back();}}};
+    else if(!k&&open){open=null;/* wait a tick: if a link in the overlay just navigated, its new page entry stays and the old step is skipped later */setTimeout(()=>{if(!cur()&&history.state&&history.state.tdov){skip++;history.back();}},0);}};
   new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
   window.addEventListener("popstate",e=>{if(skip){skip--;return;}const c=cur();if(open&&c){open=null;c[1]();return;}
     /* a step left over from a dialog that a link closed: step past it */
     if(e.state&&e.state.tdov&&!c){skip++;history.back();}});}
+
+/* ---------- One profile entry: the account chip in the side menu. The top bar keeps search and the clock; the theme lives in Settings, Appearance ---------- */
+{const _a=tsAcctBtn;tsAcctBtn=function(){const b=document.getElementById("acctBtn");if(b)b.remove();};
+ const tidy=()=>{const t=document.getElementById("thmBtn");if(t)t.remove();const b=document.getElementById("acctBtn");if(b)b.remove();};
+ tidy();{const _r=render;render=function(){const x=_r.apply(this,arguments);tidy();return x;};}
+ new MutationObserver(()=>{if(document.getElementById("thmBtn")||document.getElementById("acctBtn"))tidy();}).observe(document.documentElement,{childList:true,subtree:true});}
 
 /* =====================================================================
    v5 Z — wire-up

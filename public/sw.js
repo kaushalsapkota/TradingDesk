@@ -1,6 +1,6 @@
 /* Trading Desk service worker: caches the app shell so the Desk opens fast and works offline
    (lessons, trainer, journal). API calls (/api/*) are never cached here. */
-const CACHE = "tdl-shell-b6a9abdab50a";
+const CACHE = "tdl-shell-99b348596dd5";
 const SHELL = ["/","/index.html","/runtime-shim.js","/landing.js","/gate.js","/gate.css","/vendor/lightweight-charts.standalone.production.js","/manifest.webmanifest","/icons/icon.svg","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png","/legal/disclaimer.html","/legal/privacy.html","/legal/terms.html","/legal/legal.css"];
 const FONT_CACHE = "tdl-fonts-v1";
 const AUDIO_CACHE = "tdl-audio-v1";
