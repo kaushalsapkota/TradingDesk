@@ -160,7 +160,7 @@ function pcRun(){const c={acct:$("#pcA").value,start:num("#pcS"),target:num("#pc
   // chart
   const lo=Math.min(...pts.map(p=>Math.min(p.b,p.f)))-c.dd*.1,hi=Math.max(...pts.map(p=>p.b),c.target>0?c.start+c.target:c.start)+c.dd*.1,W=800,H=240,x=i=>pts.length<2?W/2:i/(pts.length-1)*W,y=v=>H-(v-lo)/(hi-lo)*H;
   const line=(k,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:""} points="${pts.map((p,i)=>x(i).toFixed(1)+","+y(p[k]).toFixed(1)).join(" ")}"/>`;
-  svg.innerHTML=(c.target>0?`<line x1="0" x2="${W}" y1="${y(c.start+c.target)}" y2="${y(c.start+c.target)}" stroke="var(--up)" stroke-dasharray="4 5" opacity=".7"/><text x="6" y="${y(c.start+c.target)-5}" font-size="11" fill="var(--up)">Target</text>`:"")+
+  svg.innerHTML=(c.target>0?`<line x1="0" x2="${W}" y1="${y(c.start+c.target)}" y2="${y(c.start+c.target)}" stroke="var(--up)" stroke-dasharray="4 5" opacity=".7"/><text x="6" y="${Math.max(14,y(c.start+c.target)-5)}" font-size="11" fill="var(--up)">${y(c.start+c.target)<16?"":"Target"}</text><text x="6" y="${y(c.start+c.target)+14}" font-size="11" fill="var(--up)">${y(c.start+c.target)<16?"Target":""}</text>`:"")+
     `<line x1="0" x2="${W}" y1="${y(c.start)}" y2="${y(c.start)}" stroke="var(--line)"/>`+line("f","var(--down)","5 4")+line("b","var(--gold)")+
     `<text x="6" y="${y(pts[pts.length-1].f)+14}" font-size="11" fill="var(--down)">Drawdown floor</text>`;
   foot.textContent=pts.length>1?`From ${pts[1].d} to ${pts[pts.length-1].d}, ${c.type==="intra"?"after each closed trade":"at each day's close"}. Gold: balance. Red dashed: the floor.`:"";}
