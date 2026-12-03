@@ -143,9 +143,8 @@
         <h2 class="ld-h2 ld-words">${ldWords("Built for traders who want to understand, not copy.")}</h2>
         <div class="ld-canvas">
           <div class="ld-canvas-l"><h3>One path, four habits</h3><p>Everything a beginner needs, in the order it makes sense.</p>
-            <ol class="ld-steps2">${steps.map(([t, d], i) => `<li data-st="${i}"${i === 0 ? ' class="on"' : ""}><button type="button"><span>0${i + 1}</span><b>${t}</b></button><p>${d}</p></li>`).join("")}</ol></div>
+            <ol class="ld-steps2">${steps.map(([t, d], i) => `<li data-st="${i}"${i === 0 ? ' class="on"' : ""}><button type="button"><span>0${i + 1}</span><b>${t}</b></button><p>${d}</p><div class="ld-smock" aria-hidden="true"><div class="ld-mock on">${mocks[i]}</div><span>Illustration</span></div></li>`).join("")}</ol></div>
           <div class="ld-canvas-r"><div class="ld-panelbg">${LD_SCENE(false)}</div><div class="ld-panel"><div class="ld-ph"><span>${MARK(16)} Trading Desk</span><span class="ld-pc"><b id="ldStepN">1</b>/4</span></div>
-            <div class="ld-ptabs" role="tablist" aria-label="Show the Desk on">${["Phone", "Laptop", "Synced"].map((t, i) => `<button type="button" role="tab" data-dv="${t.toLowerCase()}" aria-selected="${i === 0}">${t}</button>`).join("")}</div>
             <div class="ld-mocks">${mocks.map((m, i) => `<div class="ld-mock${i === 0 ? " on" : ""}" data-mk="${i}">${m}</div>`).join("")}</div><span class="ld-illus">Illustration</span></div></div>
         </div></div></section>
 
@@ -254,15 +253,11 @@
 
     /* steps: the panel follows the step in view; each step is also a button */
     const setStep = (i) => {
-      $$(".ld-steps2 li").forEach((li) => li.classList.toggle("on", +li.dataset.st === i));
-      $$(".ld-mock").forEach((m) => m.classList.toggle("on", +m.dataset.mk === i));
+      $$(".ld-steps2>li").forEach((li) => li.classList.toggle("on", +li.dataset.st === i));
+      $$(".ld-mocks .ld-mock").forEach((m) => m.classList.toggle("on", +m.dataset.mk === i));
       $("#ldStepN").textContent = i + 1;
     };
-    $$(".ld-steps2 li button").forEach((b) => b.addEventListener("click", () => setStep(+b.parentNode.dataset.st)));
-    /* Phone / Laptop / Synced: highlight the chosen tab */
-    $$(".ld-ptabs [data-dv]").forEach((b) => b.addEventListener("click", () => {
-      $$(".ld-ptabs [data-dv]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    }));
+    $$(".ld-steps2>li button").forEach((b) => b.addEventListener("click", () => setStep(+b.parentNode.dataset.st)));
 
     /* listen in: the real narration, with the caption of the chapter being spoken */
     const au = $("#ldAudio"), tr = $("#ldTr"), seek = $("#ldSeek"), pl = $("#ldPlayer");
@@ -321,7 +316,7 @@
       /* gold buttons lean towards the pointer; the hero scene has a light that follows it */
       $$(".ld-pill:not(.block)").forEach((b) => { b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1)}px)`; }); b.addEventListener("pointerleave", () => { b.style.transform = ""; }); });
       const sb = $(".ld-scenebox"); if (sb) sb.addEventListener("pointermove", (e) => { const r = sb.getBoundingClientRect(); sb.style.setProperty("--lx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); sb.style.setProperty("--ly", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }, { passive: true });
-      g.addEventListener("pointermove", (e) => { const el = e.target.closest && e.target.closest(".ld-plan, .ld-faq details, .ld-steps2 li, .ld-qwho button"); if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty("--mx", (e.clientX - r.left) + "px"); el.style.setProperty("--my", (e.clientY - r.top) + "px"); }, { passive: true });
+      g.addEventListener("pointermove", (e) => { const el = e.target.closest && e.target.closest(".ld-plan, .ld-faq details, .ld-steps2>li, .ld-qwho button"); if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty("--mx", (e.clientX - r.left) + "px"); el.style.setProperty("--my", (e.clientY - r.top) + "px"); }, { passive: true });
       $$(".ld-panel, .ld-player").forEach((pn) => { const box = pn.parentNode;
         box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, yy = (e.clientY - r.top) / r.height - 0.5; pn.style.transform = `perspective(1000px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-yy * 6).toFixed(2)}deg)`; });
         box.addEventListener("pointerleave", () => { pn.style.transform = ""; }); });
@@ -368,8 +363,8 @@
       prog.style.transform = `scaleX(${Math.min(1, g.scrollTop / Math.max(1, g.scrollHeight - vh)).toFixed(4)})`;
       if (!reduce) $$(".ld-scenebox, .ld-canvas-r, .ld-listen, .ld-finalbox").forEach((b) => { const r = b.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) b.style.setProperty("--py", ((vh / 2 - (r.top + r.height / 2)) / vh).toFixed(3)); });
       wordsEls.forEach((h) => { const r = h.getBoundingClientRect(), sp = h.querySelectorAll("span"); const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.45))); const lit = Math.round(p * sp.length); sp.forEach((s, i) => s.classList.toggle("lit", reduce || i < lit)); });
-      let best = -1, bd = 1e9; $$(".ld-steps2 li").forEach((li) => { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * 0.5); if (r.top < vh * 0.8 && r.bottom > vh * 0.2 && d < bd) { bd = d; best = +li.dataset.st; } });
-      if (best >= 0 && matchMedia("(min-width: 981px)").matches && !$(`.ld-steps2 li.on[data-st="${best}"]`)) setStep(best);
+      let best = -1, bd = 1e9; $$(".ld-steps2>li").forEach((li) => { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * 0.5); if (r.top < vh * 0.8 && r.bottom > vh * 0.2 && d < bd) { bd = d; best = +li.dataset.st; } });
+      if (best >= 0 && matchMedia("(min-width: 981px)").matches && !$(`.ld-steps2>li.on[data-st="${best}"]`)) setStep(best);
       const f = $(".ld-foot2"); if (f && f.getBoundingClientRect().top < vh + 200) askStatus();
     }
     g.addEventListener("scroll", onScroll, { passive: true }); onScroll();
