@@ -1,11 +1,16 @@
 <style>
 /* ---- v12 S: Settings like a modern app, account menu, plans page ---- */
-.sg-shell{max-width:1060px;margin:4px auto 24px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -30px rgba(20,24,30,.35);overflow:hidden;animation:stUp .35s cubic-bezier(.2,.7,.2,1) both}
+.sg-shell{position:fixed;z-index:400;left:0;right:0;top:max(24px,5vh);margin:0 auto;width:min(1060px,calc(100vw - 48px));height:min(calc(100vh - 2*max(24px,5vh)),820px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -30px rgba(20,24,30,.35);overflow:hidden;animation:stUp .35s cubic-bezier(.2,.7,.2,1) both}
 @keyframes stUp{from{opacity:0;transform:translateY(10px) scale(.99)}}
 .sg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .sg-top h1{font-size:1.05rem;margin:0;font-family:inherit;font-weight:600;letter-spacing:0}
 .sg-backl{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink);text-decoration:none}
-.sg-grid{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:min(72vh,720px)}
+.sg-grid{display:grid;grid-template-columns:240px minmax(0,1fr);flex:1;min-height:0}
+.sg-side,.sg-main{overflow-y:auto;overscroll-behavior:contain}
+.sg-scrim{position:fixed;inset:0;z-index:399;background:rgba(20,24,30,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:sgDim .25s ease both}
+@keyframes sgDim{from{opacity:0}}
+html.sg-open{overflow:hidden}
+html.sg-open #tdl-banner{display:none}
 .sg-side{padding:12px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
 .sg-search{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);margin-bottom:10px}
 .sg-search input{border:0;outline:0;background:none;font:inherit;color:var(--ink);width:100%;min-width:0}
@@ -84,10 +89,12 @@ html.navmini .sidefoot{display:block!important}html.navmini .sg-chipt,html.navmi
 .sg-pmem{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .sg-ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.92rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html:has(#tdl-banner) .sg-shell,html:has(#tdl-banner) .sg-plans{margin-bottom:96px}
+html:has(#tdl-banner) .sg-plans{margin-bottom:96px}
 /* phones: the menu is a list; a section opens on its own page with a back link */
 @media (max-width:760px){
- .sg-shell{border-radius:16px;margin:0 0 16px}
+ .sg-shell{inset:0;top:0;width:100%;height:100%;height:100dvh;border-radius:0;border:0}
+ .sg-top{padding-top:max(14px,env(safe-area-inset-top))}
+ .sg-main,.sg-list .sg-side{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
  .sg-grid{grid-template-columns:1fr;min-height:0}
  .sg-one .sg-side{display:none}
  .sg-list .sg-side{border-right:0;background:none}

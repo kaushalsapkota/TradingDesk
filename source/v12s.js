@@ -19,6 +19,7 @@ Object.assign(IXP,{
  camera:'<path d="M3.5 7h2.6l1.4-2h5l1.4 2h2.6v8.5h-13z"/><circle cx="10" cy="11" r="2.6"/>'
 });
 if(!PAGES.includes("plans"))PAGES.push("plans");
+{const g=NAV.find(x=>x[0]==="You");if(g)g[1]=g[1].filter(x=>x[0]!=="settings");}
 const ST_SECS=[["account","Account","user","profile name photo email password devices sessions sign out delete"],["billing","Billing","card","plan membership subscription invoices payment card cancel"],["usage","Usage","chart","progress lessons streak journal trainer limits"],
  null,["appearance","Appearance","palette","theme dark light text size motion captions voice chart timeframe refresh"],["notifications","Notifications","bell","alerts sessions price open close browser"],["wellbeing","Wellbeing","heart","breaks limits quiet days review loss"],["privacy","Privacy & security","shield","pin lock data export delete policy"],
  null,["devices","Devices & sync","devices","sync phone laptop clock sydney time"],["about","Help & about","help","version shortcuts terms disclaimer sources faq"]];
@@ -106,7 +107,7 @@ function stUsageHTML(){const t=TT2(),pct=(a,b)=>b?Math.min(100,Math.round(a/b*10
   const week=Array.from({length:7},(_,i)=>6-i).map(k=>({k:dayK(k),on:days.has(dayK(k)),l:new Date(Date.now()-k*864e5).toLocaleDateString("en-AU",{weekday:"narrow",timeZone:"Australia/Sydney"})}));
   const wk=new Set(week.map(x=>x.k)),tw=(J||[]).filter(x=>wk.has(x.date)).length,pm=Object.keys(t.pre||{}).filter(k=>wk.has(k)).length;
   let streak=0;try{streak=mkStreak();}catch(e){}
-  const st=window.TDL&&TDL.member,free=st&&st.gated&&!st.member,fl=(TDL.config&&TDL.config.freePreview&&TDL.config.freePreview.lessons)||3;
+  const st=window.TDL&&TDL.member,free=st&&st.gated&&!st.member,fl=(window.TDL&&TDL.config&&TDL.config.freePreview&&TDL.config.freePreview.lessons)||3;
   return `${free?`${stH("Free preview")}<div class="sg-bars">${stBar("Narrated lessons in the preview",Math.min(ld,fl),fl)}</div>${stRow("Want everything?","Membership opens all lessons, live markets, the AI team and every tool.",`<a class="btn sm gold" href="#plans">Upgrade</a>`)}`:""}
    ${stH("Learning")}<div class="sg-bars">${bars.map(([l,a,b])=>stBar(l,a,b)).join("")}</div>
    ${stH("This week","Days you opened the Desk, Sydney time.")}
@@ -179,15 +180,18 @@ const stPhone=()=>matchMedia("(max-width: 760px)").matches;
 function stNavHTML(cur){return `<label class="sg-search">${ix("search",16)}<input id="stQ" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off"></label>
   <nav class="sg-nav" aria-label="Settings sections">${ST_SECS.map(s=>s?`<a href="#settings/${s[0]}" data-st="${s[0]}" data-kw="${esc(s[1].toLowerCase()+" "+s[3])}"${s[0]===cur?' aria-current="page"':""}>${ix(s[2],18)}<span>${s[1]}</span>${ix("chev",16)}</a>`:`<hr>`).join("")}</nav>`;}
 VIEWS.settings=sub=>{const list=!sub&&stPhone(),cur=sub||"account",S_=ST_SECS.find(s=>s&&s[0]===cur);
-  return `<div class="sg-shell${list?" sg-list":" sg-one"}" role="region" aria-label="Settings">
+  return `<div class="sg-shell${list?" sg-list":" sg-one"}" role="dialog" aria-modal="true" aria-label="Settings">
    <header class="sg-top">${!list&&stPhone()?`<a class="sg-backl" href="#settings">${ix("back",18)} Settings</a>`:`<h1>Settings</h1>`}<button class="iconbtn sg-x" type="button" id="stX" aria-label="Close settings">${ix("x",18)}</button></header>
    <div class="sg-grid"><aside class="sg-side">${stNavHTML(list?"":cur)}</aside>
     ${list?"":`<section class="sg-main" aria-labelledby="stTitle"><h2 id="stTitle" class="sg-title">${S_[1]}</h2><div class="sg-body" id="stBody">${ST_BODY[cur]()}</div></section>`}</div></div>`;};
 VIEWS.profile=()=>VIEWS.settings("account");
-AFTER.settings=AFTER.profile=sub=>{try{tsBind();}catch(e){}stBind(sub||"account");};
+AFTER.settings=AFTER.profile=sub=>{try{tsBind();}catch(e){}stBind(sub||"account");document.documentElement.classList.add("sg-open");
+  const sc=$("#sgScrim");if(sc)sc.onclick=stLeave;
+  const m=$(".sg-main");if(m&&!stPhone())m.scrollTop=0;};
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||route.page!=="settings")return;if(document.getElementById("tsModal")||document.getElementById("acctMenu")||document.getElementById("tsLock"))return;e.preventDefault();stLeave();});
 
 function stSaveMsg(t,bad){stSaveMsg.t=bad?"":t;stSaveMsg.at=Date.now();const m=$("#stProfMsg");if(m){m.textContent=t;m.className="small "+(bad?"down-t":"up-t");}}
-function stBind(sec){const app=$("#app");if(!app)return;
+function stBind(sec){const app=$("#sgLayer")||$("#app");if(!app)return;
   const x=$("#stX");if(x)x.onclick=stLeave;
   const q=$("#stQ");if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();app.querySelectorAll(".sg-nav [data-st]").forEach(a=>{a.hidden=!!v&&!a.dataset.kw.includes(v);});app.querySelectorAll(".sg-nav hr").forEach(h=>h.hidden=!!v);};
   app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied");}catch{toast("Couldn't copy");}});
@@ -224,6 +228,20 @@ setInterval(stClockTick,20e3);
 /* the website's account and plan arrive after the page renders: repaint the open section */
 let stRP=0;function stRepaint(){clearTimeout(stRP);stRP=setTimeout(()=>{try{stChip();tsAcctBtn();}catch{}if(route.page==="settings"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".sg-main input,.sg-main textarea,.sg-main select")))render();},250);}
 {let last="";setInterval(()=>{const k=[stName(),stPlan(),stWho()&&stWho().avatar].join("|");if(k!==last){last=k;stRepaint();}},1500);}
+
+/* Settings opens as a window over the page you were on, like Claude's: the page stays behind, dimmed */
+let sgBase=false;
+{const _r=render;render=function(){const r=parseHash(),app=$("#app");
+  if(r.page!=="settings"||!app){sgBase=true;const o=document.getElementById("sgLayer");if(o)o.remove();document.documentElement.classList.remove("sg-open");return _r.apply(this,arguments);}
+  if(!sgBase){const want=location.href;let h="#home";try{h=sessionStorage.getItem("td_back")||"#home";}catch{}if(/^#(settings|profile)\b/.test(h))h="#home";
+    history.replaceState(history.state,"",h);try{_r.apply(this,arguments);}finally{history.replaceState(history.state,"",want);}sgBase=true;}
+  route=r;try{markNav();}catch(e){}
+  const old=document.getElementById("sgLayer");if(old)old.remove();
+  app.insertAdjacentHTML("beforeend",`<div id="sgLayer"><div class="sg-scrim" id="sgScrim" aria-hidden="true"></div>${VIEWS.settings(r.sub)}</div>`);
+  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);}try{stChip();tsAcctBtn();}catch(e){}};}
+/* entering Settings doesn't scroll the page behind it */
+{let y=0;window.addEventListener("hashchange",()=>{if(route.page==="settings")requestAnimationFrame(()=>window.scrollTo(0,y));else y=window.scrollY;},true);
+ document.addEventListener("scroll",()=>{if(route.page!=="settings")y=window.scrollY;},{passive:true});}
 
 /* ---------- the account menu ---------- */
 tsOpenMenu=function(anchor){tsCloseMenu();const b=anchor||document.getElementById("acctBtn");const m=document.createElement("div");m.id="acctMenu";m.className="ts-menu sg-menu";m.setAttribute("role","menu");
