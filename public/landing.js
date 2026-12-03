@@ -146,7 +146,6 @@
             <ol class="ld-steps2">${steps.map(([t, d], i) => `<li data-st="${i}"${i === 0 ? ' class="on"' : ""}><button type="button"><span>0${i + 1}</span><b>${t}</b></button><p>${d}</p></li>`).join("")}</ol></div>
           <div class="ld-canvas-r"><div class="ld-panelbg">${LD_SCENE(false)}</div><div class="ld-panel"><div class="ld-ph"><span>${MARK(16)} Trading Desk</span><span class="ld-pc"><b id="ldStepN">1</b>/4</span></div>
             <div class="ld-ptabs" role="tablist" aria-label="Show the Desk on">${["Phone", "Laptop", "Synced"].map((t, i) => `<button type="button" role="tab" data-dv="${t.toLowerCase()}" aria-selected="${i === 0}">${t}</button>`).join("")}</div>
-            <p class="ld-syncnote" aria-live="polite"><i></i><span>Saved on your phone · on your laptop a moment later</span></p>
             <div class="ld-mocks">${mocks.map((m, i) => `<div class="ld-mock${i === 0 ? " on" : ""}" data-mk="${i}">${m}</div>`).join("")}</div><span class="ld-illus">Illustration</span></div></div>
         </div></div></section>
 
@@ -260,13 +259,10 @@
       $("#ldStepN").textContent = i + 1;
     };
     $$(".ld-steps2 li button").forEach((b) => b.addEventListener("click", () => setStep(+b.parentNode.dataset.st)));
-    /* Phone / Laptop / Synced: the same screen in a phone frame, a laptop window, or both in step */
-    const panel = $(".ld-panel");
+    /* Phone / Laptop / Synced: highlight the chosen tab */
     $$(".ld-ptabs [data-dv]").forEach((b) => b.addEventListener("click", () => {
       $$(".ld-ptabs [data-dv]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-      if (panel) { panel.dataset.dv = b.dataset.dv; panel.classList.remove("ld-dvin"); void panel.offsetWidth; panel.classList.add("ld-dvin"); }
     }));
-    if (panel) panel.dataset.dv = "phone";
 
     /* listen in: the real narration, with the caption of the chapter being spoken */
     const au = $("#ldAudio"), tr = $("#ldTr"), seek = $("#ldSeek"), pl = $("#ldPlayer");

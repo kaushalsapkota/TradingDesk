@@ -398,18 +398,6 @@ html[data-theme="dark"] #tdl-dialog{--tdl-panel:rgba(17,21,27,.96);--tdl-line:rg
 .ld-ptabs button:hover{color:#1d232b}
 .ld-ptabs button[aria-selected="true"]{background:#fff;color:#1d232b;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .ld-ptabs button:focus-visible{outline:2px solid #c6a66a;outline-offset:1px}
-.ld-mocks{transition:max-width .45s cubic-bezier(.2,.7,.2,1),padding .45s,border-color .3s,border-radius .45s;margin:0 auto;max-width:100%;border:1px solid transparent}
-.ld-panel[data-dv="phone"] .ld-mocks{max-width:250px;padding:14px 10px;border:6px solid #1d232b;border-radius:26px;position:relative}
-.ld-panel[data-dv="phone"] .ld-mocks::before{content:"";position:absolute;top:4px;left:50%;width:56px;height:5px;border-radius:9px;background:#1d232b;transform:translateX(-50%)}
-.ld-panel[data-dv="laptop"] .ld-mocks{padding:24px 12px 12px;border:1px solid #e3ddd0;border-radius:10px;position:relative;background:#fbfaf7}
-.ld-panel[data-dv="laptop"] .ld-mocks::before{content:"";position:absolute;top:9px;left:10px;width:40px;height:7px;background:radial-gradient(circle,#e66 3px,transparent 3.5px) 0 0/13px 7px repeat-x;opacity:.7}
-.ld-syncnote{display:none;align-items:center;gap:8px;margin:-4px 0 10px;font:500 12px/1.3 Inter,sans-serif;color:#5e6672}
-.ld-syncnote i{width:8px;height:8px;border-radius:50%;background:#2f9e6e;box-shadow:0 0 0 0 rgba(47,158,110,.5);animation:ldPing 1.6s infinite}
-@keyframes ldPing{70%{box-shadow:0 0 0 8px rgba(47,158,110,0)}100%{box-shadow:0 0 0 0 rgba(47,158,110,0)}}
-.ld-panel[data-dv="synced"] .ld-syncnote{display:flex}
-.ld-panel[data-dv="synced"] .ld-mocks{padding:10px;border:1px dashed #c6a66a;border-radius:12px}
-.ld-panel.ld-dvin .ld-mock.on{animation:tdlRise .45s both}
-@media (prefers-reduced-motion:reduce){.ld-mocks{transition:none}.ld-syncnote i{animation:none}.ld-panel.ld-dvin .ld-mock.on{animation:none}}
 .ld-mocks{display:grid}
 .ld-mock{grid-area:1/1;opacity:0;transform:translateY(8px) scale(.985);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none}
 .ld-mock.on{opacity:1;transform:none;pointer-events:auto}
