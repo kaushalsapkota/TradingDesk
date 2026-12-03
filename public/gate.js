@@ -244,7 +244,7 @@
           <div class="tdl-row"><button class="tdl-btn gold block" id="tdl-go" type="submit">${step === "up" ? "Create account" : "Sign in"}</button></div>
           <p class="tdl-msg" id="tdl-msg" role="status" aria-live="polite">${step === "up" ? "At least 8 characters. Then choose your plan: " + priceTxt(c) + "." : ""}</p>
         </form>`}
-        ${fp.enabled ? `<div class="tdl-sep">Not ready yet?</div><div class="tdl-row"><button class="tdl-btn" id="tdl-preview" type="button">Try the free preview</button></div>` : ""}`}
+        ${fp.enabled && !(c.clerk && c.signInRequired) ? `<div class="tdl-sep">Not ready yet?</div><div class="tdl-row"><button class="tdl-btn" id="tdl-preview" type="button">Try the free preview</button></div>` : ""}`}
         <div class="tdl-foot"><span>General education only. Not financial advice.</span><span style="display:flex;gap:12px">${legalLinks(c)}</span></div>
       </main>`);
     if (step !== "plan" && c.accounts) { const card = g.querySelector(".tdl-card"), bk = document.createElement("button"); bk.type = "button"; bk.className = "tdl-linkbtn ld-back"; bk.textContent = "Back to home"; bk.addEventListener("click", () => showLanding(c)); if (card) card.prepend(bk); }
