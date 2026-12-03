@@ -187,6 +187,7 @@ const head = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://*.clerk.accounts.dev https://*.clerk.com https://checkout.stripe.com https://billing.stripe.com">
 <title>${escText(NAME)}</title>
 <meta name="description" content="${escAttr(DESC)}">
 <meta name="theme-color" content="#080A0D" media="(prefers-color-scheme: dark)">

@@ -722,3 +722,6 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 .ld-illus-d{right:22px;bottom:8px;color:rgba(255,255,255,.6)}
 @media (max-width:860px){.ld-studio{grid-template-columns:1fr;padding:14px}.ld-st-side{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media (prefers-reduced-motion:reduce){.ld-st-rec i,.ld-st-new rect,.ld-st-new line,.ld-st-cap.in,#ld-studio.in .ld-st-side li{animation:none}.ld-st-bar i{transition:none}}
+/* signing out: a calm fade with a note instead of half-cleared pages */
+html.tdl-out body > *:not(#tdl-gate){opacity:.35;pointer-events:none;transition:opacity .25s}
+html.tdl-out body::after{content:"Signing out…";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;font:500 14px/1 "IBM Plex Sans",system-ui,sans-serif;color:#3B3428;background:rgba(255,253,248,.96);border:1px solid #E4DCCB;border-radius:999px;padding:12px 18px;box-shadow:0 14px 30px -18px rgba(60,45,15,.4)}

@@ -183,7 +183,7 @@ Cancelled or unpaid subscriptions lose access within a day (licence tokens are s
 #### Membership with Clerk Billing (works on GitHub Pages and on Vercel)
 
 Plans, checkout, invoices and cancelling all run through Clerk, so the subscription works even on GitHub Pages where there is no
-server. One-time setup in the Clerk Dashboard (app `magnetic-crab-7`):
+server. One-time setup in the Clerk Dashboard (app `upward-koala-16`):
 
 1. **Billing > Settings:** enable Billing for users. In development, keep the **Clerk development gateway** (Stripe test mode: card `4242 4242 4242 4242`). For production, connect your own Stripe account.
 2. **Billing > Subscription plans > Plans for Users > Add plan:** name **Member**, key (slug) **`member`**, US$29 monthly, free trial 7 days, **Publicly available** on.

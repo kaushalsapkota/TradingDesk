@@ -191,7 +191,7 @@
       }
       const C = window.Clerk;
       if (!C || typeof C.load !== "function") throw new Error("The sign-in service didn't start.");
-      if (!C.loaded) await C.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance: clerkLookFor(c) });
+      if (!C.loaded) await C.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance: clerkLookFor(c), afterSignOutUrl: siteHome(), signInFallbackRedirectUrl: siteHome(), signUpFallbackRedirectUrl: siteHome() });
       return C;
     })();
     clerkP.catch(() => { clerkP = null; });
@@ -204,11 +204,14 @@
     keepTokens(j);
     return j;
   }
+  // the page this copy of the site lives at (on GitHub Pages that is /TradingDesk/, not /)
+  function siteHome() { return location.origin + location.pathname.replace(/[^/]*$/, ""); }
   async function signOutAll(c) {
     LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); LS.del("tdl_clerk_in"); LS.del("tdl_member");
     // a shared phone or laptop: the next person shouldn't see this person's progress, journal or notes
     try { if (typeof tsWipeLocal === "function") tsWipeLocal(); } catch (e) {}
-    if (c && c.clerk) { try { const C = await loadClerk(c); await C.signOut(); } catch (e) {} }
+    try { sessionStorage.removeItem("tdl_plans_seen"); } catch (e) {}
+    if (c && c.clerk) { try { const C = await loadClerk(c); if (C.user || C.session) await C.signOut({ redirectUrl: siteHome() }); } catch (e) {} }
   }
   const priceTxt = (c) => (c.priceLabel ? esc(c.priceLabel) : "Monthly plan") + (c.trialDays ? ` · ${esc(c.trialDays)}-day free trial` : "");
   function showAccount(c, note, step) {
@@ -341,7 +344,7 @@
   }
   TDL.account = { me: acctMe, token: () => (acctTok() || {}).acct || null,
     portal: async () => { const j = await acctApi("/api/billing", { action: "portal" }, acctTok().acct); location.href = j.url; },
-    signOut: async () => { await signOutAll(TDL.config); location.reload(); },
+    signOut: async () => { if (TDL._out) return; TDL._out = true; document.documentElement.classList.add("tdl-out"); await signOutAll(TDL.config); location.replace(siteHome()); },
     profile: async () => { const C = await loadClerk(TDL.config); C.openUserProfile({ appearance: clerkLook() }); } };
 
   async function activate(key) {

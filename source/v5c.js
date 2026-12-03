@@ -146,7 +146,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 /* ---------- the "Real examples" page: all of them in one place ---------- */
 ICON.real='<path d="M3 16V4M3 16h14"/><path d="M6 12l3-4 3 2 4-6"/><circle cx="16" cy="4" r="1.3"/>';
 {const L=NAV.find(g=>g[0]==="Learn")[1];L.splice(L.findIndex(x=>x[0]==="watch")+1,0,["real","Real chart examples"]);PAGES.push("real");}
-VIEWS.real=()=>`${head("Real chart examples","Every core lesson on a real chart","Each card is a real Yahoo Finance chart where a fixed rule found the setup from that lesson, with the entry, stop and target marked and what happened next. Load them on any device through your Zapier connector; they are saved to your account so phone and laptop both show them.")}
+VIEWS.real=()=>`${head("Real chart examples","Every core lesson on a real chart","Each card is a real Yahoo Finance chart where a fixed rule found the setup from that lesson, with the entry, stop and target marked and what happened next. "+(window.TDL?"They load on their own when you open this page.":"Load them on any device through your Zapier connector; they are saved to your account so phone and laptop both show them."))}
   <div class="row between"><div class="chips" id="rxTFs">${Object.entries(RX_TF).map(([k,v])=>`<button class="chip" data-rtf="${k}" aria-pressed="${k==="1d"}">${v[0]}</button>`).join("")}</div><button class="btn gold" id="rxAll">Load all examples</button></div>
   <div id="rxTop"></div><div class="small muted" id="rxSt"></div><div class="rx-grid" id="rxGrid"></div>
   <div class="callout small"><b>How to use these:</b> open one, cover the right half of the chart with your hand, and decide what you would do at the signal candle. Then look. Keep a tally of how many worked across all of them: that's a far better lesson than any single example.</div>`;
@@ -156,11 +156,16 @@ AFTER.real=async()=>{let tf="1d";const grid=$("#rxGrid"),st=$("#rxSt");const liv
       return `<a class="rx-card" href="#${id}"><div class="mini">${s&&s.bars?rxMini(s):`<div style="display:grid;place-items:center;height:100%" class="small muted">${s&&s.none?"No clean example found":"Not loaded yet"}</div>`}</div>
        <b>${esc(L.t)}</b><span class="small muted">${s&&s.bars?`${esc(RX_NAMES[s.sym]||s.sym)} · ${RX_TF[tf][0]} · ${esc(rxSyd(s.bars[s.t.i][0],tf,s.tz))}`:esc(RX_NAMES[RX_CFG[id][0]])}</span>
        ${s&&s.bars?`<span class="rx-res ${s.out.res==="win"?"up-t":s.out.res==="loss"?"down-t":"gold-t"}">${s.t.dir>0?"Long":"Short"} · ${s.out.res==="win"?"target hit":s.out.res==="loss"?"stop hit":"still open"}</span>`:""}</a>`;}).join("");
-    st.innerHTML=w+l+o?`Loaded: ${w+l+o} of ${ids.length}. Worked ${w}, failed ${l}, still open ${o}. Saved to your account.`:(live?"Press <b>Load all examples</b> to fetch real charts (about 4 Zapier tasks, one per market).":"");
+    st.innerHTML=w+l+o?`Loaded: ${w+l+o} of ${ids.length}. Worked ${w}, failed ${l}, still open ${o}. Saved to your account.`:(live?(window.TDL?"Loading real charts…":"Press <b>Load all examples</b> to fetch real charts (about 4 Zapier tasks, one per market)."):"");
     const top=$("#rxTop");if(top)top.innerHTML=live?"":zCard(0);};
   $("#rxTFs").onclick=e=>{const b=e.target.closest("[data-rtf]");if(!b)return;tf=b.dataset.rtf;$$("#rxTFs [data-rtf]").forEach(x=>x.setAttribute("aria-pressed",x===b));paint();};
   const all=$("#rxAll");if(!live){all.disabled=true;all.title="Needs your Zapier connector";}
-  all.onclick=async()=>{if(RX.busy.all)return;RX.busy.all=true;all.disabled=true;const ids=Object.keys(RX_CFG);let n=0,bad=null;
-    for(const id of ids){st.textContent=`Loading ${++n} of ${ids.length}: ${(LESSONS.find(x=>x.id===id)||{}).t||id}…`;try{await rxBuild(id,tf);}catch(e){bad=e;break;}}
-    RX.busy.all=false;all.disabled=false;await paint();if(bad)st.innerHTML=`<span class="down-t">${zMsg(bad)}</span>`;};
-  paint();};
+  const loadAll=async(onlyMissing)=>{if(RX.busy.all)return;RX.busy.all=true;all.disabled=true;const ids=Object.keys(RX_CFG);let n=0,bad=null,ok=0;
+    for(const id of ids){if(onlyMissing&&RX.snaps[id+"|"+tf]){n++;continue;}if(!document.body.contains(grid))break;
+      st.textContent=`Loading ${++n} of ${ids.length}: ${(LESSONS.find(x=>x.id===id)||{}).t||id}…`;try{await rxBuild(id,tf);ok++;}catch(e){bad=e;}
+      if(ok&&n%4===0)await paint();}
+    RX.busy.all=false;all.disabled=false;await paint();if(bad&&!ok)st.innerHTML=`<span class="down-t">${window.TDL?"The chart data didn't load just now. Press Load all examples to try again.":zMsg(bad)}</span>`;};
+  all.onclick=()=>loadAll(false);
+  const auto=()=>{if(live&&window.TDL&&Object.keys(RX_CFG).some(id=>!RX.snaps[id+"|"+tf]))loadAll(true);};
+  const _tfc=$("#rxTFs").onclick;$("#rxTFs").onclick=async e=>{_tfc(e);setTimeout(auto,50);};
+  await paint();auto();};

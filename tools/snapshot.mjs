@@ -69,6 +69,10 @@ async function main() {
     await page.evaluate((i) => { const b = document.querySelectorAll('[role="tab"]')[i]; if (b) b.click(); }, i);
     await page.waitForTimeout(3500);
   }
+  // Real chart examples: the daily and the 1-hour charts of the four markets the rules scan
+  await visit("#real", 15000);
+  await page.evaluate(() => { const b = document.querySelector('#rxTFs [data-rtf="1h"]'); if (b) b.click(); });
+  await page.waitForTimeout(15000);
   await visit("#home", 3000);
   await browser.close();
   stop();

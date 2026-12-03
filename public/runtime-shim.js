@@ -183,33 +183,22 @@
     return jsonRes(503, { error: { code: "upstream_error", message: "This data isn't in the latest market snapshot. It refreshes every 30 minutes.", retryable: true, retryAfterMs: 60000 } });
   }
   /* when Yahoo Finance isn't answering, prices come from CNBC: say so, since the Desk's labels name Yahoo */
+  /* Where the numbers came from stays in the data itself (each answer carries dataSource). Nothing floats
+     over the page: when prices come from CNBC instead of Yahoo Finance, the Desk's own source labels say
+     CNBC, so every number still names its real source. */
   function markSource(name, live) {
-    if (live) { TDL.pxLive = true; window.TD_SNAP_AT = 0; const sp = document.getElementById("tdl-snap"); if (sp) sp.remove(); } // live prices: "updated … ago" counts from now again
-    const key = name + (TDL.pxLive ? "+live" : "");
-    if (window.TD_PX_SRC === key) return; window.TD_PX_SRC = key;
-    const show = () => {
-      let el = document.getElementById("tdl-src");
-      if (!el) { el = document.createElement("div"); el.id = "tdl-src"; el.setAttribute("role", "status"); document.body.appendChild(el);
-        el.style.cssText = "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font:500 11px/1.2 'IBM Plex Mono',monospace;padding:7px 10px;border-radius:999px;background:rgba(246,243,236,.92);color:#5E6672;border:1px solid #DDD5C6;backdrop-filter:blur(8px);pointer-events:none;max-width:calc(100vw - 24px)"; if (innerWidth < 760) el.style.bottom = "calc(48px + env(safe-area-inset-bottom))"; }
-      el.textContent = TDL.pxLive ? "Live prices from " + name + " · updates every 30 s" : "Futures, index and FX prices from " + name + " right now (Yahoo Finance isn't answering)";
+    if (live) { TDL.pxLive = true; window.TD_SNAP_AT = 0; } // live prices: "updated … ago" counts from now again
+    if (window.TD_PX_SRC === name) return; window.TD_PX_SRC = name;
+    const fix = (root) => {
+      if (!root) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/Yahoo Finance/.test(n.nodeValue) ? 1 : 3) });
+      const list = []; while (w.nextNode()) list.push(w.currentNode);
+      list.forEach((n) => { n.nodeValue = n.nodeValue.replace(/Yahoo Finance/g, name); });
     };
-    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show, { once: true });
+    const start = () => { const app = document.getElementById("app") || document.body; fix(app);
+      let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fix(app); }); }).observe(app, { childList: true, subtree: true, characterData: true }); };
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, { once: true });
   }
-  /* on a static copy, say how fresh the market data is: every number's source shows in the Desk,
-     and this pill gives the Sydney time the snapshot was taken */
-  function snapPill() {
-    if (!(TDL.config && TDL.config.staticSite) || TDL.pxLive || document.getElementById("tdl-snap")) return;
-    snapIndex().then((j) => {
-      if (!j || !j.at || TDL.pxLive || document.getElementById("tdl-snap")) return;
-      const t = new Date(j.at), el = document.createElement("div");
-      el.id = "tdl-snap"; el.setAttribute("role", "status");
-      const syd = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "short", hour: "numeric", minute: "2-digit" }).format(t);
-      el.textContent = "Market data snapshot · " + syd + " Sydney · refreshes every 30 min";
-      el.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;font:500 11px/1.2 'IBM Plex Mono',monospace;padding:7px 10px;border-radius:999px;background:rgba(246,243,236,.92);color:#5E6672;border:1px solid #DDD5C6;backdrop-filter:blur(8px);pointer-events:none;max-width:calc(100vw - 24px)";
-      document.body.appendChild(el);
-    });
-  }
-  (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => TDL.getConfig().then(snapPill), { once: true }) : setTimeout(() => TDL.getConfig().then(snapPill), 0));
   TDL.api = function (path, opts) {
     opts = opts || {};
     if (TDL.config && TDL.config.staticSite && /\/api\//.test(String(path))) return staticApi(String(path), opts);
