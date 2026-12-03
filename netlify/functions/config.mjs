@@ -18,6 +18,7 @@ export function publicConfig() {
     // with Clerk keys set, visitors sign in before the Desk opens, even without a paid plan (REQUIRE_SIGN_IN=false turns that off)
     // membership through Clerk Billing (plan slug from the Clerk Dashboard); works with or without Stripe here
     clerkBilling: clerkEnabled() && env("CLERK_BILLING_PLAN") ? { plan: env("CLERK_BILLING_PLAN"), label: env("PRICE_LABEL", ""), trialDays: envInt("TRIAL_DAYS", 0) } : null,
+    socialLogin: envBool("CLERK_SOCIAL_LOGIN", false),
     signInRequired: clerkEnabled() && !licenseRequired() && envBool("REQUIRE_SIGN_IN", true),
     trialDays: envInt("TRIAL_DAYS", 0),
     offer: provider === "stripe" && offerActive() ? { label: env("OFFER_LABEL", "Launch offer"), ends: env("OFFER_ENDS", "") } : null,

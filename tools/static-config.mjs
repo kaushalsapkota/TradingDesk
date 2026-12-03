@@ -15,6 +15,7 @@ const cfg = {
   accounts: false,
   clerk: fapi ? { publishableKey: pk, frontendApi: fapi } : null,
   signInRequired: !!fapi,
+  socialLogin: !!site.socialLogin, // Google/Apple buttons only once they use the site's own name and logo
   trialDays: (site.billing && +site.billing.trialDays) || 0, offer: null, buyUrl: "", priceLabel: process.env.PRICE_LABEL || (site.billing && site.billing.label) || "", supportEmail: process.env.SUPPORT_EMAIL || "",
   // membership through Clerk Billing (plans live in the Clerk Dashboard); site.json "billing"
   clerkBilling: fapi && site.billing && site.billing.plan ? { plan: String(site.billing.plan), label: site.billing.label || "", trialDays: +site.billing.trialDays || 0 } : null,

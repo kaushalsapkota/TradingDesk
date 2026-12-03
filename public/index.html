@@ -8651,6 +8651,7 @@ vrPractice("2.8","w-u-p-lib","The pattern library (all 24)","How to skim the 24-
    ===================================================================== */
 const TS_VER="7.0",TS_DATE="2 November 2026";
 Object.assign(IXP,{
+ card:'<rect x="2.8" y="5" width="14.4" height="10" rx="2"/><path d="M2.8 8.4h14.4M5.6 12.2h3"/>',
  user:'<circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.5c.9-3 3.3-4.6 6.2-4.6s5.3 1.6 6.2 4.6"/>',
  gear:'<circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M4.9 15.1l1.4-1.4M13.7 6.3l1.4-1.4"/>',
  lock:'<rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>',
@@ -8938,16 +8939,18 @@ function tsAboutHTML(){return `${tsRow("Version",`Trading Desk ${TS_VER} · ${TS
   <div class="ts-sub"><h3>Policies and sources</h3><div class="ts-links"><a href="#privacy">${ix("shield",18)} Privacy policy</a><a href="#terms">${ix("doc",18)} Terms of use</a><a href="#disclaimer">${ix("warn",18)} Disclaimer</a><a href="#refs">${ix("book",18)} Sources library</a></div>
    <p class="small muted">The Desk is for education only. It isn't financial advice, and trading can lose you money. Read the <a href="#disclaimer">disclaimer</a>.</p></div>`;}
 
+/* other parts of the site can add sections: window.TS_EXTRA={secs:[[key,label,icon,after]],body:{key:fn},subs:{key:text}} */
+const tsSecs=()=>{const x=window.TS_EXTRA,list=TS_SECS.slice();if(x&&x.secs)x.secs.forEach(([k,l,ic,after])=>{if(list.some(a=>a[0]===k))return;const i=list.findIndex(a=>a[0]===after);list.splice(i<0?list.length:i+1,0,[k,l,ic]);});return list;};
 function tsSettingsView(sub,isProfile){const n=tsFull(),signed=TSPF.signed;
-  const body={profile:tsProfileHTML,security:tsSecurityHTML,prefs:tsPrefsHTML,access:tsAccessHTML,
+  const body={...((window.TS_EXTRA&&window.TS_EXTRA.body)||{}),profile:tsProfileHTML,security:tsSecurityHTML,prefs:tsPrefsHTML,access:tsAccessHTML,
     notif:()=>`<p class="small">The Desk sends no notifications, emails, texts or pop-ups, by design. Check in when it suits you: Today shows what changed and what's next.</p>`,data:tsDataHTML,about:tsAboutHTML};
-  const subs={profile:"Private to you. Stored only in your account.",security:"Sign-in, PIN lock and signing out on this device.",prefs:"How lessons, charts and live data behave on this device.",access:"",notif:"",data:"Export, delete and see exactly what's kept.",about:""};
+  const subs={profile:"Private to you. Stored only in your account.",security:"Sign-in, PIN lock and signing out on this device.",prefs:"How lessons, charts and live data behave on this device.",access:"",notif:"",data:"Export, delete and see exactly what's kept.",about:"",...((window.TS_EXTRA&&window.TS_EXTRA.subs)||{})};
   return `<div class="ts-page">${head("You",isProfile?"Profile":"Settings",isProfile?"Your name, country and trading focus. Kept private in your account.":"Your profile, sign-in, preferences and data, in one place.")}
   <section class="ts-hero" aria-label="Account"><span class="ts-avwrap">${tsAvatar(n,"lg")}</span><div class="ts-hwho"><b class="ts-hname">${esc(n||"Add your name")}</b>
     <span class="small muted">${signed?"Signed in · profile private to you":signed===false?"Not signed in · saved on this device only":"Checking sign-in…"}</span></div>
     <div class="ts-hact">${lkCfg()?`<button class="btn" type="button" data-pin="lock">${ix("lock",18)} Lock</button>`:""}<a class="btn" href="#privacy">${ix("shield",18)} Privacy</a></div></section>
-  <div class="ts-grid"><nav class="ts-toc" aria-label="Settings sections">${TS_SECS.map(([k,l,ic])=>`<a href="#settings" data-sec="${k}">${ix(ic,18)}<span>${l}</span></a>`).join("")}</nav>
-   <div class="ts-secs">${TS_SECS.map(([k,l,ic])=>`<section class="ts-sec card" id="ts-${k}" aria-labelledby="ts-h-${k}">${tsSecHead(k,l,ic,subs[k])}<div class="ts-body" data-body="${k}">${body[k]()}</div></section>`).join("")}</div></div></div>`;}
+  <div class="ts-grid"><nav class="ts-toc" aria-label="Settings sections">${tsSecs().map(([k,l,ic])=>`<a href="#settings" data-sec="${k}">${ix(ic,18)}<span>${l}</span></a>`).join("")}</nav>
+   <div class="ts-secs">${tsSecs().map(([k,l,ic])=>`<section class="ts-sec card" id="ts-${k}" aria-labelledby="ts-h-${k}">${tsSecHead(k,l,ic,subs[k])}<div class="ts-body" data-body="${k}">${body[k]()}</div></section>`).join("")}</div></div></div>`;}
 VIEWS.settings=sub=>tsSettingsView(sub,false);
 VIEWS.profile=sub=>tsSettingsView(sub,true);
 function tsRepaint(k){const b=document.querySelector(`[data-body="${k}"]`);if(!b)return;const f={profile:tsProfileHTML,security:tsSecurityHTML,data:tsDataHTML}[k];if(f){b.innerHTML=f();tsBind();}}

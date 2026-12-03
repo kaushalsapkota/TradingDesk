@@ -163,6 +163,13 @@
       layout: { socialButtonsPlacement: "top" },
     };
   };
+  // Google and Apple sign-in show the app name and logo set in Google Cloud / Apple Developer. Until the site's
+  // own credentials are added in Clerk (site.json "socialLogin": true), those buttons are hidden.
+  const clerkLookFor = (c) => {
+    const L = clerkLook();
+    if (c && c.clerk && !c.socialLogin) L.elements = Object.assign({}, L.elements, { socialButtonsRoot: { display: "none" }, socialButtons: { display: "none" }, dividerRow: { display: "none" } });
+    return L;
+  };
 
   let clerkP = null;
   function loadClerk(c) {
@@ -184,7 +191,7 @@
       }
       const C = window.Clerk;
       if (!C || typeof C.load !== "function") throw new Error("The sign-in service didn't start.");
-      if (!C.loaded) await C.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance: clerkLook() });
+      if (!C.loaded) await C.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance: clerkLookFor(c) });
       return C;
     })();
     clerkP.catch(() => { clerkP = null; });
@@ -274,7 +281,7 @@
         slot.innerHTML = "";
         slot.removeAttribute("aria-busy");
         const back = location.origin + location.pathname;
-        const opts = { routing: "virtual", forceRedirectUrl: back, signUpForceRedirectUrl: back, signInForceRedirectUrl: back, appearance: clerkLook() };
+        const opts = { routing: "virtual", forceRedirectUrl: back, signUpForceRedirectUrl: back, signInForceRedirectUrl: back, appearance: clerkLookFor(c) };
         if (TDL._prefill) { opts.initialValues = { emailAddress: TDL._prefill }; TDL._prefill = ""; }
         if (step === "up") C.mountSignUp(slot, opts); else C.mountSignIn(slot, opts);
         const off = C.addListener(({ user }) => { if (user && document.body.contains(slot)) { try { off && off(); } catch (e) {} proceed(C); } });
@@ -417,7 +424,7 @@
   }
   // account buttons anywhere in the Desk (Settings card, lock cards, plans); the account dialog handles its own
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-clerk-profile], [data-acct-out]");
+    const t = e.target.closest && e.target.closest("[data-clerk-profile], [data-clerk-billing], [data-acct-out]");
     if (!t || t.closest("#tdl-dialog")) return;
     e.preventDefault();
     if (t.hasAttribute("data-acct-out")) { TDL.account.signOut(); return; }
@@ -636,11 +643,11 @@
       const st = await memberState(C, c); TDL.member = st;
       C.addListener(({ user }) => {
         if (!user && LS.get("tdl_clerk_in") === "1") { LS.del("tdl_clerk_in"); location.reload(); return; }
-        if (user) { TDL.clerkUser = user; linkProfile(C); paintAccount(c); }
+        if (user) { TDL.clerkUser = user; linkProfile(C); repaintSettings(); }
         // a new subscription unlocks the whole Desk straight away
         if (st.gated && !st.member && hasPlan(C, c)) { LS.set("tdl_member", "1"); location.reload(); }
       });
-      onReady(() => { linkProfile(C); wireSignOut(c); wireProfileSave(); watchAccount(c); [1500, 5000].forEach((t) => setTimeout(() => linkProfile(C), t)); });
+      onReady(() => { linkProfile(C); wireSignOut(c); wireProfileSave(); wireSettings(c); [1500, 5000].forEach((t) => setTimeout(() => linkProfile(C), t)); });
       if (st.gated && !st.member) {
         LS.del("tdl_member");
         startPreview(c);
@@ -744,39 +751,79 @@
       }
     } catch (e) {}
   }
-  // an "Account and membership" card at the top of Settings and Profile
-  function accountCardHTML(c) {
-    const w = TDL.who(), st = TDL.member || {}, cb = c.clerkBilling || {};
-    const plan = !st.gated ? (st.noPlans ? "Free account" : "Full access") : st.member ? (st.plan && st.plan.name && !/^member$/i.test(st.plan.name) ? `Member · ${esc(st.plan.name)}` : "Member · active") : "Free preview";
-    return `<section class="tdl-acct" aria-label="Your account">
-      <div class="tdl-acct-who">${/^https:\/\//.test(w.avatar || "") ? `<img src="${esc(w.avatar)}" alt="" width="52" height="52">` : `<span class="tdl-acct-av">${esc((w.name || "?").slice(0, 1).toUpperCase())}</span>`}
-        <div><b>${esc(w.name)}</b><span>${esc(w.email || "")}</span></div>
-        <span class="tdl-acct-plan ${st.member && st.gated ? "on" : ""}"><i></i>${plan}</span></div>
-      <div class="tdl-acct-row">
-        <button class="tdl-btn" type="button" data-clerk-profile>Edit profile and security</button>
-        ${st.gated ? (st.member ? `<button class="tdl-btn" type="button" data-clerk-profile>Manage subscription and invoices</button>` : `<button class="tdl-btn gold" type="button" data-tdl-unlock>See plans${cb.label ? " · " + esc(cb.label) : ""}</button>`) : ""}
-        <button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>
-      <p class="tdl-acct-note">Name, email, password, two-step sign-in and devices are managed in your account${st.gated ? "; your plan, payment method and invoices too" : ""}. Changes show here straight away.</p></section>`;
+  /* ---------------- Settings: "Sign-in & security" is the account; "Plan & billing" is the membership ---------------- */
+  const fmtDate = (d) => { const t = d instanceof Date ? d : new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Sydney" }); };
+  const signInMethod = (u) => { const ext = u && u.externalAccounts && u.externalAccounts[0]; return ext ? ("Signed in with " + String(ext.provider || "").replace(/^oauth_/, "").replace(/^./, (x) => x.toUpperCase())) : "Signed in with email"; };
+  function accountBlockHTML() {
+    const w = TDL.who(), u = TDL.clerkUser;
+    const avatar = /^https:\/\//.test(w.avatar || "") ? `<img src="${esc(w.avatar)}" alt="" width="52" height="52">` : `<span class="tdl-acct-av">${esc((w.name || "?").slice(0, 1).toUpperCase())}</span>`;
+    const since = u && u.createdAt ? fmtDate(u.createdAt) : "";
+    return `<div class="tdl-acct" aria-label="Your account"><div class="tdl-acct-who">${avatar}<div><b>${esc(w.name)}</b><span>${esc(w.email || "")}</span></div>
+      <span class="tdl-acct-plan on"><i></i>${esc(signInMethod(u))}</span></div>
+      <div class="tdl-acct-row"><button class="tdl-btn gold" type="button" data-clerk-profile>Manage account and security</button><button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>
+      <p class="tdl-acct-note">Your name, email, password, two-step verification and signed-in devices are managed in your account${since ? ` (member since ${esc(since)})` : ""}. Signing out ends your session on every page and clears this device's copy of the Desk.</p></div>`;
   }
-  function paintAccount(c) {
-    const app = document.getElementById("app"); if (!app || !TDL.clerkUser) return;
-    const onPage = /^#(settings|profile)\b/.test(location.hash);
-    const old = app.querySelector(".tdl-acct");
-    if (!onPage) { if (old) old.remove(); return; }
-    const htmlNow = accountCardHTML(c);
-    if (old && old.dataset.h === htmlNow.length + "") return;
-    if (old) old.remove();
-    // right under the page title
-    const head = app.querySelector(".ts-page > .head, .head");
-    if (head) head.insertAdjacentHTML("afterend", htmlNow); else app.insertAdjacentHTML("afterbegin", htmlNow);
-    const card = app.querySelector(".tdl-acct"); if (card) card.dataset.h = htmlNow.length + "";
+  function planHTML() {
+    const c = TDL.config || {}, st = TDL.member || {}, cb = c.clerkBilling || {}, sub = TDL.subscription;
+    const feats = ["Every narrated lesson and the full learning path", "Live prices, news, odds and the economic calendar", "The trainer, journal and risk tools", "The AI research team and coach"];
+    let name, line, badge, actions;
+    if (!st.gated) {
+      name = "Full access"; badge = `<span class="tdl-acct-plan on"><i></i>Active</span>`;
+      line = st.noPlans ? "Membership isn't on sale yet, so every part of the Desk is open to your account." : "Every part of the Desk is open to your account.";
+      actions = "";
+    } else if (st.member) {
+      const it = sub && sub.item;
+      name = (it && it.planName) || "Member"; badge = `<span class="tdl-acct-plan on"><i></i>${it && it.trial ? "Free trial" : "Active"}</span>`;
+      line = [it && it.price ? esc(it.price) : esc(cb.label || ""), it && it.trial && it.periodEnd ? "trial ends " + esc(fmtDate(it.periodEnd)) : it && it.periodEnd ? (it.canceled ? "access until " : "renews ") + esc(fmtDate(it.periodEnd)) : ""].filter(Boolean).join(" · ");
+      actions = `<button class="tdl-btn gold" type="button" data-clerk-billing>Manage subscription</button><button class="tdl-btn" type="button" data-clerk-billing>Payment method and invoices</button>`;
+    } else {
+      name = "Free preview"; badge = `<span class="tdl-acct-plan"><i></i>Free</span>`;
+      line = "The learning path, the first " + esc((c.freePreview || {}).lessons || 3) + " lessons, candlesticks and flashcards.";
+      actions = `<button class="tdl-btn gold" type="button" data-tdl-unlock>Upgrade to Member${cb.label ? " · " + esc(cb.label) : ""}</button>${cb.trialDays ? `<span class="tdl-plan-trial">${esc(cb.trialDays)}-day free trial</span>` : ""}`;
+    }
+    return `<div class="tdl-plan">
+      <div class="tdl-plan-now"><div><small>Current plan</small><b>${esc(name)}</b><span>${line}</span></div>${badge}</div>
+      ${actions ? `<div class="tdl-acct-row">${actions}</div>` : ""}
+      ${st.gated ? `<ul class="tdl-plan-feats">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      <p class="tdl-acct-note">${st.gated ? "Payments are processed securely by Stripe. Cancel any time from here; you keep access until the end of the period you've paid for. Invoices are emailed and listed under Payment method and invoices." : "When membership opens, your plan, payment method and invoices will be managed here."}</p></div>`;
   }
-  function watchAccount(c) {
-    const app = document.getElementById("app"); if (!app) return;
-    new MutationObserver(() => { if (!app.querySelector(".tdl-acct") && /^#(settings|profile)\b/.test(location.hash)) paintAccount(c); }).observe(app, { childList: true, subtree: false });
-    window.addEventListener("hashchange", () => setTimeout(() => paintAccount(c), 0));
-    paintAccount(c);
+  // the current subscription, for renewal and trial dates (Clerk Billing); quietly skipped if unavailable
+  async function loadSubscription() {
+    const C = TDL.clerk; if (!C || !C.billing || typeof C.billing.getSubscription !== "function") return;
+    try {
+      const sub = await C.billing.getSubscription({});
+      const items = (sub && (sub.subscriptionItems || sub.items)) || [];
+      const it = items.find((x) => x && x.plan && x.plan.slug === planKey(TDL.config || {})) || items[0];
+      if (!it) return;
+      const fee = it.plan && (it.plan.fee || it.plan.amount);
+      TDL.subscription = { item: { planName: it.plan && it.plan.name, price: fee && fee.amountFormatted ? `${fee.currencySymbol || "US$"}${fee.amountFormatted} a ${it.planPeriod === "annual" ? "year" : "month"}` : "", periodEnd: it.periodEnd || it.periodEndDate || null, trial: !!(it.isFreeTrial || it.freeTrialEndsAt), canceled: !!(it.canceledAt || it.canceledAtDate) } };
+      repaintSettings();
+    } catch (e) {}
   }
+  function repaintSettings() {
+    document.querySelectorAll('[data-body="plan"]').forEach((b) => { b.innerHTML = planHTML(); });
+    document.querySelectorAll('[data-body="security"] .tdl-acct').forEach((b) => { b.outerHTML = accountBlockHTML(); });
+  }
+  function wireSettings(c) {
+    // one place for the account (Sign-in & security) and a Plan & billing section, like any subscription app
+    window.TS_EXTRA = { secs: [["plan", "Plan & billing", "card", "security"]], body: { plan: planHTML }, subs: { plan: "Your membership, payment method and invoices.", security: "Your account, PIN lock and signing out." } };
+    try {
+      if (typeof tsSecurityHTML === "function" && !tsSecurityHTML.__tdl) {
+        const orig = tsSecurityHTML;
+        const wrapped = function () {
+          const box = document.createElement("div"); box.innerHTML = orig.apply(this, arguments);
+          // the Desk's own "signed in" row and second sign-out are replaced by the account block
+          box.querySelectorAll(".ts-acctrow").forEach((x) => x.remove());
+          box.querySelectorAll(".ts-sub").forEach((x) => { const h = x.querySelector("h3"); if (h && /sign out/i.test(h.textContent)) x.remove(); });
+          return accountBlockHTML() + box.innerHTML;
+        };
+        wrapped.__tdl = true; window.tsSecurityHTML = wrapped;
+      }
+    } catch (e) {}
+    loadSubscription();
+    try { if (typeof route !== "undefined" && /^(settings|profile)$/.test(route.page) && typeof render === "function") render(); } catch (e) {}
+  }
+
   const clerkSection = (c) => {
     const u = TDL.clerkUser, e = u && u.primaryEmailAddress && u.primaryEmailAddress.emailAddress;
     return `<p><span class="tdl-status on"><i></i>Signed in</span>${e ? ` as <b>${esc(e)}</b>` : ""}</p><div class="tdl-row"><button class="tdl-btn" type="button" data-clerk-profile>Manage account</button><button class="tdl-btn" type="button" data-acct-out>Sign out</button></div>`;

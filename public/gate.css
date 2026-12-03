@@ -682,3 +682,15 @@ a:hover .tdl-logo .lg-c,.ld-brand:hover .tdl-logo .lg-c{animation:lgFill .5s cub
 /* buttons inside the Desk follow the Desk's own colours */
 .tdl-acct,.tdl-lockcard{--tdl-ink:var(--ink,#1D232B);--tdl-line2:var(--line2,#D6CEBF);--tdl-gold:var(--gold,#9C7B3C);--tdl-gold-ink:#fff;--tdl-muted:var(--muted,#5E6672)}
 #tdl-plans{--tdl-ink:#1D232B;--tdl-line2:#DDD5C6;--tdl-gold:#9C7B3C;--tdl-gold-ink:#fff;--tdl-muted:#5E6672}
+/* Plan & billing section */
+.tdl-plan{display:grid;gap:14px;--tdl-ink:var(--ink,#1D232B);--tdl-line2:var(--line2,#D6CEBF);--tdl-gold:var(--gold,#9C7B3C);--tdl-gold-ink:#fff}
+.tdl-plan-now{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px;border:1px solid var(--line,#DDD5C6);border-radius:16px;background:linear-gradient(135deg,var(--gold-soft,rgba(156,123,60,.12)),transparent 70%)}
+.tdl-plan-now small{display:block;font:500 11px/1 var(--f-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#9C7B3C)}
+.tdl-plan-now b{display:block;font:400 32px/1.05 "Instrument Serif",Georgia,serif;margin:6px 0 4px}
+.tdl-plan-now span{color:var(--muted,#5E6672);font-size:14px}
+.tdl-plan-now .tdl-acct-plan{margin-left:0;flex:none}
+.tdl-plan-trial{align-self:center;font:500 12px/1 var(--f-mono,monospace);color:var(--up,#13945F)}
+.tdl-plan-feats{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.tdl-plan-feats li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.tdl-plan-feats li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:radial-gradient(circle,var(--up,#13945F) 3px,color-mix(in srgb,var(--up,#13945F) 16%,transparent) 3.5px)}
+[data-body="security"] .tdl-acct{margin:0 0 18px;animation:none}
