@@ -65,8 +65,16 @@ export default async (req, context) => {
   let res, text;
   for (const u of tries) {
     try {
-      res = await fetchWithTimeout(u, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "follow" }, 15000);
-      if (res.url && !allowed().has(new URL(res.url).hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
+      // follow redirects by hand, and only to allowed https hosts, so a redirect can't send this server elsewhere
+      let next = u;
+      for (let hop = 0; ; hop++) {
+        res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "manual" }, 15000);
+        if (res.status < 300 || res.status > 399) break;
+        const loc = res.headers.get("location");
+        let to; try { to = new URL(loc || "", next); } catch { to = null; }
+        if (!to || hop >= 3 || to.protocol !== "https:" || !allowed().has(to.hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
+        next = to.toString();
+      }
       text = await readCapped(res, MAX_BYTES);
     } catch (e) {
       res = null;

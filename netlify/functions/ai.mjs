@@ -69,7 +69,7 @@ export default async (req, context) => {
     try { claims = await verifyClerkToken(req.headers.get("x-clerk-token") || "", siteOrigins(req)); } catch (e) { return err(503, "server_unavailable", "Sign-in check is unavailable. Try again in a minute.", { retryable: true }); }
     if (!claims) return err(401, "not_granted", "Sign in to use the AI coach.");
     const plan = env("CLERK_BILLING_PLAN");
-    if (plan && typeof claims.pla === "string" && !claims.pla.split(",").some((p) => p.split(":").pop() === plan)) return err(403, "not_granted", "The AI coach is part of the membership.");
+    if (plan && !(typeof claims.pla === "string" && claims.pla.split(",").some((p) => p.split(":").pop() === plan))) return err(403, "not_granted", "The AI coach is part of the membership.");
     subject = "clerk:" + claims.sub;
   }
   const rl = rateLimit("ai|" + subject, envInt("AI_RATE_PER_10MIN", 30), 10 * 60_000);
