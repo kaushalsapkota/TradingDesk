@@ -294,7 +294,14 @@
         if (TDL._prefill) { opts.initialValues = { emailAddress: TDL._prefill }; TDL._prefill = ""; }
         if (step === "up") C.mountSignUp(slot, opts); else C.mountSignIn(slot, opts);
         const off = C.addListener(({ user }) => { if (user && document.body.contains(slot)) { try { off && off(); } catch (e) {} proceed(C); } });
-      }, (er) => { slot.removeAttribute("aria-busy"); slot.innerHTML = ""; say(er.message, "bad"); TDL.report && TDL.report("signin", "Clerk sign-in did not load: " + er.message); });
+      }, (er) => {
+        slot.removeAttribute("aria-busy");
+        // one message on the card (the warning above may already say it), and a way to try again
+        slot.innerHTML = `<div class="tdl-row"><button class="tdl-btn block" type="button" data-retry>Try again</button></div>`;
+        slot.querySelector("[data-retry]").addEventListener("click", () => location.reload());
+        if (!note || note.indexOf(er.message) < 0) say(er.message, "bad");
+        TDL.report && TDL.report("signin", "Clerk sign-in did not load: " + er.message);
+      });
     }
     const form = g.querySelector("#tdl-form");
     { const em = g.querySelector("#tdl-email"); if (em && TDL._prefill) { em.value = TDL._prefill; TDL._prefill = ""; } }
@@ -652,7 +659,7 @@
     if (wantsForm()) return landingOr(c);
     let C = null;
     try { C = await loadClerk(c); }
-    catch (e) { TDL.report && TDL.report("signin", "Clerk did not load: " + e.message); LS.del("tdl_clerk_in"); return showAccount(c, e.message + " (sign-in service)", "in"); }
+    catch (e) { TDL.report && TDL.report("signin", "Clerk did not load: " + e.message); LS.del("tdl_clerk_in"); return showAccount(c, e.message, "in"); }
     if (C.user) {
       LS.set("tdl_clerk_in", "1");
       TDL.clerkUser = C.user; TDL.clerk = C;
