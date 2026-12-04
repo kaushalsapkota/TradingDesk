@@ -1,0 +1,11 @@
+<style>
+/* v8 V: voice loading / tap-for-sound badge on the player */
+.vw-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;
+  background:rgba(17,21,27,.72);color:#fff;font:600 .9rem var(--f-body);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  white-space:nowrap;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:vwIn .3s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.vw-badge:has(.vw-tap){pointer-events:auto;padding:0}
+.vw-tap{display:flex;align-items:center;gap:9px;padding:12px 20px;min-height:48px;border:0;border-radius:999px;background:transparent;color:#fff;font:600 .95rem var(--f-body);cursor:pointer}
+.vw-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.9);border-top-color:transparent;animation:agSpin .8s linear infinite}
+@keyframes vwIn{from{opacity:0;transform:translate(-50%,-40%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes agSpin{to{transform:rotate(360deg)}}
+</style>

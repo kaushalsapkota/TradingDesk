@@ -1,0 +1,13 @@
+<style>
+/* v8 G: motion that answers actions */
+#nav{position:relative}
+#nav .nav-glide{position:absolute;left:0;top:0;z-index:0;border-radius:12px;pointer-events:none;opacity:0;
+  background:var(--g-card,var(--panel));box-shadow:var(--g-shadow-s),inset 0 0 0 1px color-mix(in srgb,var(--gold) 28%,transparent);
+  transition:transform .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),opacity .2s}
+#nav .nav{position:relative;z-index:1}
+#nav .nav[aria-current="page"]{background:transparent!important;box-shadow:none!important}
+#app.pg-in .head{animation:pgIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn:active,.chip:active,.ag-chip:active,.ag-skill:active{transform:scale(.97);transition:transform .08s}
+@media (prefers-reduced-motion:reduce){#nav .nav-glide{transition:none}#app.pg-in *{animation:none!important}}
+</style>

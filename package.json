@@ -1,0 +1,25 @@
+{
+  "name": "kaushals-trading-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kaushal's Trading Desk: narrated trading course, AI research team (TradingAgents), live markets, accounts and Stripe monthly subscriptions. Deploys to Vercel or Netlify.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "rebuild": "node build.mjs source/desk.html",
+    "dev": "node dev-server.mjs",
+    "netlify:dev": "netlify dev",
+    "test": "node test/unit.mjs && python3 test/e2e.py",
+    "test:unit": "node test/unit.mjs && node test/billing.mjs && node test/clerk.mjs && node test/alerts.mjs && node test/fetch-resilience.mjs && node test/cnbc.mjs",
+    "zip": "node tools/zip.mjs",
+    "finalize": "npm run desk && node build.mjs source/desk.html && node test/unit.mjs && node test/billing.mjs && node tools/zip.mjs",
+    "finalize-fast": "node build.mjs /home/claude/desk/desk.html && node test/unit.mjs && node test/billing.mjs && node tools/zip.mjs",
+    "desk": "cd source && sh rebuild.sh"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.7"
+  }
+}

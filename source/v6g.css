@@ -1,0 +1,223 @@
+<style>
+/* =====================================================================
+   v6 G — liquid glass, no bottom tab bar, keyboard-only focus rings, declutter
+   Glass is cheap on purpose: backdrop blur only on the few top-level surfaces
+   (top bar, slide-over menu, search results, toast, sticky chip bar, clock strip).
+   Cards get a translucent fill + inner highlight with no blur.
+   ===================================================================== */
+:root{
+  --g-top:color-mix(in srgb,var(--panel) 66%,transparent);
+  --g-menu:color-mix(in srgb,var(--panel) 80%,transparent);
+  --g-card:color-mix(in srgb,var(--panel) 70%,transparent);
+  --g-card2:color-mix(in srgb,var(--sunk) 55%,transparent);
+  --g-chip:color-mix(in srgb,var(--raised) 72%,transparent);
+  --g-line:rgba(255,255,255,.075);
+  --g-hi:rgba(255,255,255,.06);
+  --g-blur:blur(24px) saturate(160%);
+  --g-shadow:inset 0 1px 0 var(--g-hi),0 14px 34px -18px rgba(0,0,0,.65),0 2px 8px -4px rgba(0,0,0,.35);
+  --g-shadow-s:inset 0 1px 0 var(--g-hi),0 1px 3px rgba(0,0,0,.28);
+  --g-field-a:rgba(198,166,106,.11);
+  --g-field-b:rgba(122,104,214,.12);
+  --g-field-c:rgba(112,169,232,.06);
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --g-top:color-mix(in srgb,var(--panel) 70%,transparent);
+  --g-menu:color-mix(in srgb,var(--panel) 84%,transparent);
+  --g-card:color-mix(in srgb,var(--panel) 74%,transparent);
+  --g-card2:color-mix(in srgb,var(--sunk) 60%,transparent);
+  --g-chip:color-mix(in srgb,var(--panel) 70%,transparent);
+  --g-line:rgba(29,35,43,.085);
+  --g-hi:rgba(255,255,255,.9);
+  --g-shadow:inset 0 1px 0 var(--g-hi),0 14px 32px -20px rgba(60,48,20,.28),0 2px 6px -3px rgba(60,48,20,.10);
+  --g-shadow-s:inset 0 1px 0 var(--g-hi),0 1px 3px rgba(60,48,20,.12);
+  --g-field-a:rgba(198,160,90,.20);
+  --g-field-b:rgba(126,102,194,.13);
+  --g-field-c:rgba(59,120,196,.07)}}
+:root[data-theme="light"]{
+  --g-top:color-mix(in srgb,var(--panel) 70%,transparent);
+  --g-menu:color-mix(in srgb,var(--panel) 84%,transparent);
+  --g-card:color-mix(in srgb,var(--panel) 74%,transparent);
+  --g-card2:color-mix(in srgb,var(--sunk) 60%,transparent);
+  --g-chip:color-mix(in srgb,var(--panel) 70%,transparent);
+  --g-line:rgba(29,35,43,.085);
+  --g-hi:rgba(255,255,255,.9);
+  --g-shadow:inset 0 1px 0 var(--g-hi),0 14px 32px -20px rgba(60,48,20,.28),0 2px 6px -3px rgba(60,48,20,.10);
+  --g-shadow-s:inset 0 1px 0 var(--g-hi),0 1px 3px rgba(60,48,20,.12);
+  --g-field-a:rgba(198,160,90,.20);
+  --g-field-b:rgba(126,102,194,.13);
+  --g-field-c:rgba(59,120,196,.07)}
+
+/* ---------- the colour field behind everything (one fixed layer, painted once) ---------- */
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 42vmax at 8% -6%,var(--g-field-a),transparent 62%),
+             radial-gradient(56vmax 46vmax at 104% 18%,var(--g-field-b),transparent 64%),
+             radial-gradient(50vmax 40vmax at 40% 108%,var(--g-field-c),transparent 66%)}
+
+/* ---------- focus: rings for keyboard only, never a stuck box after a tap ---------- */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none!important;box-shadow:none}
+:focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px}
+
+/* ---------- the phone bottom tab bar is gone: the menu and search cover navigation ---------- */
+.tabbar,#tabbar{display:none!important}
+@media(max-width:960px){
+  .page{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+  .player.pip{bottom:max(16px,env(safe-area-inset-bottom,0px))!important}
+}
+
+/* ---------- top bar ---------- */
+.topbar{background:var(--g-top)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border-bottom:1px solid var(--g-line)!important;box-shadow:inset 0 -1px 0 var(--g-hi),0 8px 24px -18px rgba(0,0,0,.5)}
+body::before{background:var(--g-top)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.tb-sbox{background:var(--g-chip)!important;border-color:var(--g-line)!important;box-shadow:var(--g-shadow-s)}
+.tb-sbox:focus-within{border-color:var(--gold)!important;box-shadow:0 0 0 3px var(--gold-soft)}
+.tb-res{background:var(--g-menu)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-line)!important;box-shadow:var(--g-shadow)!important}
+.topbar .iconbtn{min-width:40px;min-height:40px}
+/* menu button: a clear labelled pill on phones and tablets */
+#menuBtn .mb-l{display:none}
+@media(max-width:960px){
+  #menuBtn{width:auto!important;padding:0 12px 0 9px;gap:6px;display:inline-flex!important;align-items:center;border-radius:999px!important;
+    background:var(--g-chip)!important;border:1px solid var(--g-line)!important;box-shadow:var(--g-shadow-s);font:600 .82rem var(--f-body);color:var(--ink);margin-right:4px}
+  #menuBtn .mb-l{display:inline}
+  .tb-logo{padding:4px 2px}
+  .tb-logo b{font-size:.92rem}
+}
+@media(max-width:360px){#menuBtn .mb-l{display:none}#menuBtn{padding:0 9px}}
+
+/* ---------- side menu ---------- */
+@media(min-width:961px){.side{background:transparent!important}}
+@media(max-width:960px){
+  .side{background:var(--g-menu)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+    border-right:1px solid var(--g-line)!important;box-shadow:inset -1px 0 0 var(--g-hi),24px 0 60px -20px rgba(0,0,0,.55)!important}
+  .side .brand{position:relative;padding-right:52px}
+  .scrim{background:rgba(5,7,10,.38)!important}
+}
+.side .mclose{display:none}
+@media(max-width:960px){.side .mclose{display:grid;place-items:center;position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--g-line);background:var(--g-chip);color:var(--ink);cursor:pointer;box-shadow:var(--g-shadow-s)}}
+.side .thm{background:var(--g-card2)!important;border:1px solid var(--g-line)!important}
+.side .thm button{min-height:40px}
+.region{background:var(--g-card2)!important;border-color:var(--g-line)!important}
+.region button{min-height:36px}
+.nav{min-height:40px}
+@media(max-width:960px){.nav{height:44px}}
+
+/* ---------- cards and tiles: translucent fill, hairline, inner highlight (no blur) ---------- */
+.card,.tile,.hero,.w-sec,.core-l li,.wpanel .quizbox,.wpanel .tscript,.ref,.libcard,.tp-card,.rx-card,details.acc,.zc,.vpre button,.links a,.mrows{
+  background:var(--g-card)!important;border:1px solid var(--g-line)!important;box-shadow:var(--g-shadow)}
+.card.flat{background:transparent!important;box-shadow:none}
+.card .card,.card .tile,.card .ref,.card .links a,.card details.acc,.w-sec .card,.card .w-sec,.tile .card,.hero .card{box-shadow:var(--g-shadow-s)}
+.card:hover,.tile:hover{border-color:color-mix(in srgb,var(--gold) 35%,var(--g-line))!important}
+.hero{background:radial-gradient(120% 140% at 100% 0%,var(--gold-soft),transparent 60%),var(--g-card)!important}
+.kpi{background:var(--g-card2)!important;box-shadow:inset 0 1px 0 var(--g-hi)}
+.callout{box-shadow:inset 0 1px 0 var(--g-hi)}
+.vpre button[aria-checked="true"]{border-color:var(--gold)!important;box-shadow:inset 0 0 0 1px var(--gold)!important;background:var(--gold-soft)!important}
+
+/* world clock strip: one surface, light blur */
+.nowbar{background:var(--g-card)!important;border:1px solid var(--g-line)!important;box-shadow:var(--g-shadow);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+
+/* chips and segmented controls */
+.seg{background:var(--g-chip)!important;border:1px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-hi)}
+.seg button[aria-pressed="true"]{background:var(--panel)!important;box-shadow:var(--g-shadow-s)!important}
+.chip,.chipbar .chip{background:var(--g-chip)!important;border:1px solid var(--g-line)!important;box-shadow:inset 0 1px 0 var(--g-hi)}
+.chip[aria-pressed="true"],.chipbar .chip[aria-pressed="true"]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.chipbar{background:var(--g-top)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-radius:0 0 12px 12px}
+.vact{background:var(--g-chip);border:1px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-hi)}
+.vact.gold{background:var(--gold);border-color:var(--gold);box-shadow:none}
+.vact[data-wmark][aria-pressed="true"]{background:var(--up-soft);border-color:transparent}
+.btn:not(.gold):not(.up):not(.down){background:var(--g-chip);border-color:var(--g-line);box-shadow:inset 0 1px 0 var(--g-hi)}
+.btn:not(.gold):not(.up):not(.down):hover{border-color:var(--gold)}
+.btn.ghost{background:transparent!important;box-shadow:none}
+.shelf-nav .iconbtn{background:var(--g-chip)!important;border:1px solid var(--g-line)!important}
+
+/* toast */
+.toast{background:var(--g-menu)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-line)!important;box-shadow:var(--g-shadow)!important;border-radius:14px!important}
+
+/* player control bar under the picture (phones and Studio lessons). Charts and canvases stay solid. */
+@media(max-width:700px){.player .bar{background:var(--g-card)!important;border-top:1px solid var(--g-line)!important}}
+.player.vvst .bar{background:var(--g-card)!important;border-top:1px solid var(--g-line)!important}
+.player .bar .pbtn:not(.main){box-shadow:inset 0 1px 0 var(--g-hi)}
+.player.pfull .bar{background:rgba(10,12,16,.82)!important}
+
+/* ---------- declutter ---------- */
+.prose,.lede,.w-desc{max-width:72ch}
+.card.prose,.prose.card{max-width:none}.card.prose>*{max-width:72ch}
+.card p,.card li{max-width:76ch}
+/* market rows: one tidy list instead of a wall of boxes */
+.mrows{border-radius:var(--r);padding:4px 16px!important;display:grid}
+.mrows>.mrow{border:0!important;border-radius:0!important;background:none!important;padding:11px 2px!important;border-bottom:1px solid var(--g-line)!important;box-shadow:none}
+.mrows>.mrow:last-child{border-bottom:0!important}
+.mrows>h3{padding:12px 2px 4px;margin:0}
+@media(max-width:700px){.mrows>.mrow{grid-template-columns:minmax(0,1fr) auto!important;gap:2px 10px!important}.mrows>.mrow .x{grid-column:1/-1}.mrows>.mrow .x.mono{display:none}}
+/* further reading links: name on top, short description under it */
+.links a{display:grid!important;gap:3px;align-content:start;min-height:44px}
+.links a span{font:400 .8rem/1.45 var(--f-body)!important;color:var(--muted)}
+/* long text tables stack into labelled rows on phones */
+@media(max-width:640px){
+  table.stk thead{display:none}
+  table.stk,table.stk tbody{display:block;width:100%;min-width:0!important}
+  table.stk tr{display:grid;gap:6px;padding:12px 2px;border-bottom:1px solid var(--g-line)}
+  table.stk tr:last-child{border-bottom:0}
+  table.stk td,table.stk th{display:block;padding:0!important;border:0!important;text-align:left!important;white-space:normal!important;min-width:0!important;width:auto!important}
+  table.stk td::before{content:attr(data-l);display:block;font:600 .62rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:1px}
+  table.stk td:first-child{font-weight:700;font-size:.98rem}
+  table.stk td:first-child::before{display:none}
+  .tw:has(table.stk){overflow:visible!important}
+}
+/* objectives list */
+.w-sec .obj ul{gap:6px}
+/* empty canvases that print a hint: keep the hint readable */
+.tiny.muted,.small.muted{overflow-wrap:anywhere}
+/* tap targets on phones: buttons and controls at least 40px */
+@media(pointer:coarse){
+  .btn,.chip,.vact,.seg button,.pill[role=button],button.pill,.tabs button,.wtabs button,.lede-more{min-height:40px}
+  .lede-more{display:inline-flex;align-items:center;padding:0 2px}
+  .iconbtn{min-width:40px;min-height:40px}
+  .qq button,.quizbox button{min-height:44px}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+  label:has(>input[type=checkbox]){min-height:40px;display:inline-flex;align-items:center;gap:8px}
+}
+
+/* ---------- fallbacks ---------- */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root:root:root{--g-top:var(--panel);--g-menu:var(--panel)}
+}
+@media (prefers-reduced-transparency: reduce){
+  :root:root:root{--g-top:var(--panel);--g-menu:var(--panel);--g-card:var(--panel);--g-card2:var(--sunk);--g-chip:var(--raised)}
+  html::before{display:none}
+  .topbar,.side,.tb-res,.toast,.chipbar,.nowbar,body::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media print{html::before{display:none}}
+</style>
+<style>
+@media(max-width:640px){
+  table.stk tr{padding:12px 14px}
+  label.gwide{grid-column:1/-1}
+}
+.note-item{padding:14px 16px;border-radius:var(--r);background:var(--g-card);border:1px solid var(--g-line);box-shadow:var(--g-shadow-s);display:grid;gap:6px}
+</style>
+<style>
+@media(pointer:coarse){
+  a.pill,.phase a.pill,.row a.pill{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px}
+  td a[href^="#w-"],.tw a[href^="#w-"]{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+  a[href="#news"].small,a[href="#news"].tiny{display:inline-flex;align-items:center;min-height:40px}
+}
+</style>
+<style>
+/* Studio lessons: the opening title card fully covers the slide heading underneath, so the two titles never overlap */
+.player.vvst .tcard{background:linear-gradient(180deg,rgba(24,22,48,.97),rgba(24,22,48,.9) 42%,rgba(24,22,48,.55) 75%,rgba(24,22,48,.25))!important}
+</style>
+<style>
+.tw{background:var(--g-card);border:1px solid var(--g-line)!important;border-radius:var(--r);box-shadow:var(--g-shadow)}
+.card .tw,.w-sec .tw{background:transparent;box-shadow:none}
+</style>
+<style>@media(pointer:coarse){.tw td a{display:inline-flex;align-items:center;gap:6px;min-height:40px}}</style>
+<style>
+/* v7 modules: same glass tokens as every other surface (no blur on cards; blur only on the ticker strip) */
+.mk-tick{background:var(--g-top)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-bottom-color:var(--g-line)!important}
+.mk-tabs button{background:var(--g-chip);border-color:var(--g-line);box-shadow:inset 0 1px 0 var(--g-hi)}
+.mk-kpis>div,.mk-narr,.mk-rot,.mk-dv{background:var(--g-card);border-color:var(--g-line);box-shadow:var(--g-shadow-s)}
+.hc-pp{background:var(--g-chip);border-color:var(--g-line)}
+html.pvp .mk-tick{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}
+@media (prefers-reduced-transparency: reduce){.mk-tick{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}}
+</style>

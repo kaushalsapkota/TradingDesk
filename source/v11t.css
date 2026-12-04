@@ -1,0 +1,16 @@
+<style>
+/* ---- v11 T: trading tools ---- */
+.rp-stage{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.rp-stage svg{display:block;width:100%;height:min(46vh,360px)}
+.rp-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.pm-row{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;line-height:1.35}
+.pm-row input{margin-top:3px;accent-color:var(--gold);width:18px;height:18px;flex:none}
+.pm-row:has(input:checked){border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 6%,var(--panel))}
+.pm-tab{width:100%;border-collapse:collapse;font-size:.9rem}
+.pm-tab th,.pm-tab td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.pm-tab th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.pm-tab td:not(:first-child),.pm-tab th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.al-row{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);gap:10px}
+#pcSvg{display:block;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+@media (max-width:760px){.pm-tab{font-size:.84rem}.pm-tab th,.pm-tab td{padding:6px 4px}}
+</style>
