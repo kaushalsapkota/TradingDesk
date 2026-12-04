@@ -52,9 +52,12 @@
   /* any play, pause or seek by the viewer during the short voice wait ends the wait: the viewer is in charge,
      so the guard never resumes a video they paused */
   const takeOver=e=>{const t=e.target.closest&&e.target.closest('.player [data-a="play"],.player .bigplay,.player .pv-mid,.player .chaps,.player .tl,.player .screen');if(!t)return;const el=t.closest(".player");
-    if(el&&el.__vw){el.__vw=0;badge(el,null);}};
+    if(el&&el.__vw){el.__vw=0;el.__vw0={k:el.__vw0&&el.__vw0.k,t:0};badge(el,null);}};
   document.addEventListener("click",takeOver,true);
-  document.addEventListener("keydown",e=>{if(e.key!==" "&&e.key!=="k"&&e.key!=="K")return;document.querySelectorAll(".player").forEach(el=>{if(el.__vw){el.__vw=0;badge(el,null);}});},true);
+  document.addEventListener("keydown",e=>{if(e.key!==" "&&e.key!=="k"&&e.key!=="K")return;const t=e.target;
+    if(e.metaKey||e.ctrlKey||(t.closest&&t.closest("input,textarea,select,[contenteditable]")))return;
+    const own=t.closest&&t.closest(".player");
+    document.querySelectorAll(".player").forEach(el=>{if(!el.__vw||(own&&own!==el)||el.closest("[hidden]"))return;el.__vw=0;el.__vw0={k:el.__vw0&&el.__vw0.k,t:0};badge(el,null);});},true);
   /* the speaker button clears a "gave up" so the voice is tried again */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('.player [data-a="voice"]');if(!b)return;const el=b.closest(".player");
     if(el&&el.__sc){const k=vwKey(el.__sc);el.__vgu=null;el.__vgt=0;if((XA.tries[k]||0)>=4){XA.tries[k]=0;delete XA.fail[k];}}},true);

@@ -112,6 +112,7 @@ export async function sharedLimit(key, max, windowMs) {
       const next = { s: cur.s, n: cur.n + 1 };
       if (await setJSON(k, next, etag)) return next.n > max ? { ok: false, retryAfterMs: Math.max(1000, windowMs - (now - next.s)) } : { ok: true };
     }
-    return { ok: true };
+    // four writes lost to other requests at the same moment: that is a burst, so hold this one back
+    return { ok: false, retryAfterMs: 2000 };
   } catch { return { ok: true }; }
 }

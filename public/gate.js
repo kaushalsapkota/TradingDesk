@@ -899,6 +899,6 @@
     });
   });
   if ("serviceWorker" in navigator && window.isSecureContext && !/[?&]nosw\b/.test(location.search)) {
-    window.addEventListener("load", () => { if (!(TDL.config && TDL.config.staticSite)) navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+    window.addEventListener("load", () => { if (!(TDL.config && TDL.config.staticSite)) navigator.serviceWorker.register("./sw.js").catch(() => {}); });
   }
 })();

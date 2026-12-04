@@ -553,12 +553,17 @@
     signInAccount(acct) { LS.del("tdl_sync_optout"); return enterSync({ action: "account", acct }); },
     signOut: null, wipe: null,
   };
+  // one sign-in at a time decides the sync space: a later one, or a sign-out of the account, cancels an earlier answer
+  let syncGen = 0, signingIn = 0;
   async function enterSync(reqBody) {
-    {
+    const gen = ++syncGen; signingIn++;
+    try {
       const res = await TDL.api("/api/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(reqBody) });
       const j = await res.json().catch(() => null);
       if (!res.ok || !j || !j.token) throw E((j && j.error && j.error.code) || "unavailable", (j && j.error && j.error.message) || "Couldn't sign in to sync (" + res.status + ")");
       await ready;
+      if (gen !== syncGen) throw E("superseded", "Another sign-in took over.");
+      if (reqBody.action === "account") { const a = getJ("tdl_acct"); if (!a || a.acct !== reqBody.acct) throw E("not_signed_in", "You were signed out."); }
       const from = TDL.syncInfo() ? TDL.syncInfo().account : anonId();
       LS.set("tdl_sync", JSON.stringify({ token: j.token, account: j.account, exp: j.exp, member: !!j.member }));
       // Pull the space first, then copy this device's progress across and push it.
@@ -569,10 +574,11 @@
       await syncNow();
       startSyncLoop();
       return { created: j.created, count: j.count };
-    }
+    } finally { signingIn--; }
   }
   Object.assign(TDL.sync, {
     async signOut() {
+      syncGen++;
       const s = TDL.syncInfo();
       await ready;
       if (s) { await syncNow().catch(() => {}); moveUserDocs(s.account, anonId()); if (s.member) LS.set("tdl_sync_optout", "1"); }
@@ -597,6 +603,9 @@
       if (!a || !a.acct || !(a.acctExp * 1000 > Date.now()) || TDL.syncInfo() || LS.get("tdl_sync_optout")) return false;
       const c = await TDL.getConfig();
       if (!c || c.staticSite) return false;
+      // look again after the wait: a passphrase sign-in may have started or finished meanwhile
+      const a2 = getJ("tdl_acct");
+      if (signingIn || TDL.syncInfo() || LS.get("tdl_sync_optout") || !a2 || a2.acct !== a.acct) return false;
       await TDL.sync.signInAccount(a.acct);
       return true;
     } catch (e) { return false; }

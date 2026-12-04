@@ -242,6 +242,6 @@ const SHELL = ["/", "/index.html", "/runtime-shim.js", "/landing.js", "/gate.js"
 const h = createHash("sha256");
 for (const f of SHELL) { const p = path.join(PUB, f === "/" ? "index.html" : f.slice(1)); if (existsSync(p)) h.update(readFileSync(p)); }
 const ver = h.digest("hex").slice(0, 12);
-const sw = readFileSync(path.join(ROOT, "src", "sw.template.js"), "utf8").replace("__CACHE_VERSION__", ver).replace("__SHELL__", JSON.stringify(SHELL.filter((f) => f === "/" || existsSync(path.join(PUB, f.slice(1))))));
+const sw = readFileSync(path.join(ROOT, "src", "sw.template.js"), "utf8").replace("__CACHE_VERSION__", ver).replace("__SHELL__", JSON.stringify(SHELL.filter((f) => f === "/" || existsSync(path.join(PUB, f.slice(1)))).map((f) => "." + f)));
 writeFileSync(path.join(PUB, "sw.js"), sw);
 console.log("wrote public/sw.js (cache", ver + ")");

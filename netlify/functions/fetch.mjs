@@ -17,6 +17,7 @@ const STALE_MS = 5 * 60_000; // when a source refuses, the last good answer (up 
 const COOLDOWN_MS = 30_000; // after a 429, leave that host alone for 30 s
 const cooldown = new Map(); // host -> ms until which we don't call it
 const inflight = new Map(); // url -> promise settled when its upstream call finishes
+const failed = new Map(); // url -> {at, status, body} of the last failed shared call
 
 export default async (req, context) => {
   if (req.method !== "GET") return err(405, "bad_request", "GET only");
@@ -64,10 +65,19 @@ export default async (req, context) => {
     try { await inflight.get(key); } catch {}
     const h2 = cache.get(key);
     if (h2 && (h2.at >= from || Date.now() - h2.at < TTL)) return new Response(h2.body, { status: 200, headers: { "content-type": "application/json", "x-cache": "hit", ...cacheHeaders } });
+    // the shared call just failed: give the same answer instead of a burst of new upstream calls
+    const f = failed.get(key);
+    if (f && f.at >= from) return new Response(f.body, { status: f.status, headers: { "content-type": "application/json", "x-cache": "shared-error" } });
   }
   let release;
-  inflight.set(key, new Promise((r) => (release = r)));
-  try { return await upstream(); } finally { inflight.delete(key); release(); }
+  const mine = new Promise((r) => (release = r));
+  inflight.set(key, mine);
+  try {
+    const res = await upstream();
+    if (!res.ok) { try { failed.set(key, { at: Date.now(), status: res.status, body: await res.clone().text() }); if (failed.size > 500) failed.delete(failed.keys().next().value); } catch {} }
+    else failed.delete(key);
+    return res;
+  } finally { if (inflight.get(key) === mine) inflight.delete(key); release(); }
 
   async function upstream() {
     if ((cooldown.get(host) || 0) > Date.now()) return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
