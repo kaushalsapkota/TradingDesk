@@ -4594,7 +4594,7 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
   transition:opacity .28s ease,transform .28s ease;opacity:1;transform:none}
 :is(#mainPlayer,#stPlayer,html) .player.v9y:not(.v7fs):not(.pip).isplaying:not(.act) > .bar:not(:has(:focus-visible)):not(:hover){opacity:0!important;transform:translateY(10px);pointer-events:none!important}
 /* before the first play only the big Play button shows (like YouTube's start screen) */
-:is(#mainPlayer,#stPlayer,html) .player.v9y.v9pre:not(.v7fs) > .bar{opacity:0!important;pointer-events:none!important}
+:is(#mainPlayer,#stPlayer,html) .player.v9y.v9pre:not(.v7fs) > .bar:not(:has(:focus-visible)){opacity:0!important;pointer-events:none!important}
 .player.v9y .bigplay{z-index:9}
 .player.v9y:not(.v7fs).isplaying:not(.act) .screen,.player.v9y:not(.v7fs).isplaying:not(.act) .screen *{cursor:none}
 /* the round play/pause in the middle follows the same rule */
@@ -4610,9 +4610,9 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
 <style>
 /* ---- v9 Y2: spoken captions + drift over a still picture ---- */
 .player.v9y:not(.v7fs) .subs{position:relative!important}
-.player.v9y.v9kon .subs{color:transparent!important}
+.player.v9y.v9kon:not(.v7fs) .subs{color:transparent!important}
 .player.v9y .subs .v9kar{position:absolute;inset:0;padding:inherit;font:inherit;line-height:inherit;text-align:inherit;letter-spacing:inherit;pointer-events:none;color:rgba(29,35,43,.42)}
-.player.v9y:not(.v9kon) .subs .v9kar{display:none}
+.player.v9y:not(.v9kon) .subs .v9kar,.player.v9y.v7fs .subs .v9kar{display:none}
 .player.v9y .subs .v9kar i{font-style:normal;transition:color .18s ease}
 .player.v9y .subs .v9kar i.on{color:#1D232B}
 .player.v9y .screen{overflow:hidden}
@@ -6266,10 +6266,10 @@ SCENES["w-st-nq"]=sdLesson({id:"w-st-nq",title:"NQ top-down: 4H to 1M execution"
     {k:"mark",p:"O",i:6,y:21107,shape:"dot",r:8,label:"E2 add",pos:"r",c:"ink",at:"e2"},
     {k:"line",p:"O",y:21068,i1:2.6,i2:11.5,st:"solid",c:"coral",label:"Stop",below:true,at:"sl"},
     {k:"ruler",p:"O",i:12.6,entry:21088,stop:21068,levels:[[-1,"−1R"],[0,"0"],[2,"+2R"],[2.5,"+2.5R","l"],[4,"+4R"]],at:"ru"},
-    sdK("o7","O",7,[21110,21130,21108,21128],"p1"),{k:"mark",p:"O",i:7,y:21130,shape:"dot",r:7,label:"Partial +2R",pos:"l",c:"up",at:"p1"},
-    sdK("o8","O",8,[21128,21140,21122,21138],"p2"),{k:"mark",p:"O",i:8,y:21140,shape:"dot",r:7,label:"+2.5R",pos:"t",c:"up",at:"p2"},
+    sdK("o7","O",7,[21110,21130,21108,21128],"p1"),{k:"mark",p:"O",i:7,y:21128,shape:"dot",r:7,label:"Partial +2R",pos:"l",c:"up",at:"p1"},
+    sdK("o8","O",8,[21128,21140,21122,21138],"p2"),{k:"mark",p:"O",i:8,y:21138,shape:"dot",r:7,label:"+2.5R",pos:"t",c:"up",at:"p2"},
     sdK("o9","O",9,[21138,21142,21130,21134],"p3"),sdK("o10","O",10,[21134,21156,21132,21154],"p3"),sdK("o11","O",11,[21154,21170,21150,21168],"p3"),
-    {k:"mark",p:"O",i:11,y:21170,shape:"dot",r:7,label:"Runner +4R",pos:"l",c:"up",at:"p3"},
+    {k:"mark",p:"O",i:11,y:21168,shape:"dot",r:7,label:"Runner +4R",pos:"l",c:"up",at:"p3"},
     {k:"text",p:"F",i:5,y:20800,t:"The draw",pill:true,c:"vio",keep:true,at:"c1"},{k:"text",p:"H",i:5,y:20850,t:"Liquidity",pill:true,c:"vio",keep:true,at:"c2"},
     {k:"text",p:"M",i:7.5,y:21180,t:"Sweep + displacement",pill:true,c:"vio",keep:true,at:"c3"},{k:"text",p:"O",i:6.5,y:21170,t:"Precise risk",pill:true,c:"vio",keep:true,at:"c4"}],
   steps:[
@@ -7020,7 +7020,7 @@ try{SY.cur=sessionStorage.getItem("sy_cur");}catch(e){}
 try{SY.view=localStorage.getItem("sy_view")||"course";}catch(e){}
 function syPrep(u){SY.cur=u.n;try{sessionStorage.setItem("sy_cur",u.n);}catch(e){}if(u.tab&&VIEWS[u.tab[0]])VIEWS[u.tab[0]].tab=u.tab[1];}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("a[data-un],button[data-e=next]");if(!t)return;
-  if(t.matches("button[data-e=next]")){const u=SY.endNext;if(u)syPrep(u);return;}
+  if(t.matches("button[data-e=next]")){const u=SY.endNext;if(u){syPrep(u);/* two units can share a page (11.1 and 11.2): same address, so draw the next one here */if(u.hash&&"#"+u.hash===location.hash)setTimeout(()=>{render();scrollTo(0,0);},0);}return;}
   const u=syByN(t.dataset.un);if(!u)return;syPrep(u);
   if(t.getAttribute("href")===location.hash){e.preventDefault();render();scrollTo(0,0);}},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-mod]");if(!a)return;SY.openMod=+a.dataset.mod;SY.open[+a.dataset.mod]=true;SY.view="course";try{localStorage.setItem("sy_view","course");}catch(e){}},true);
@@ -8452,7 +8452,7 @@ vrMake({id:"w-u-backtest",n:"10.3",t:"Backtesting without fooling yourself",d:"T
    cap:"Split your data. {in}Build and tune on one part. {out}Then test once, unchanged, on data you haven't looked at. {cost}Include costs: commission and a few ticks of slippage on every stop. If it's still positive, paper trade it.",
    ob:[{k:"vrbox",p:"a",x:.04,y:.22,w:.58,h:.34,tag:"In sample",t:"Build and tune",c:"vio",at:"in"},{k:"vrbox",p:"a",x:.64,y:.22,w:.32,h:.34,tag:"Out of sample",t:"Test once",c:"gold",solid:true,at:"out"},
     {k:"vrbox",p:"a",x:.14,y:.68,w:.72,h:.14,t:"Include commission and slippage",c:"coral",at:"cost",ts:.85}]},
-  vrEnd([["Write rules before you test","Record every valid setup"],["Expectancy = win% × avg win − loss% × 1R","Positive after costs means an edge"],["Beware overfitting and look-ahead","Step forward one candle at a time"],["Test once on unseen data","Then paper trade before going live"]],
+  vrEnd([["Write rules before you test","Record every valid setup"],["Expectancy = win% × avg win − loss% × avg loss","In R: positive after costs means an edge"],["Beware overfitting and look-ahead","Step forward one candle at a time"],["Test once on unseen data","Then paper trade before going live"]],
    "{t0}Write the rules before you test, and record every setup. {t1}Work out expectancy from your win rate and average win. {t2}Beware overfitting and look-ahead bias. {t3}Test once on unseen data, then paper trade it.")
  ],quiz:[{q:"40% wins at an average of 2R, losses of 1R. What's the expectancy?",a:["+0.2R","−0.2R","+1R"],c:0,why:"0.4 × 2 − 0.6 × 1 = 0.8 − 0.6 = +0.2R per trade."},
   {q:"What is overfitting?",a:["Rules tuned so closely to the past they fail on new data","Testing too many years","Using a stop"],c:0,why:"Perfect past results usually mean the rules learned noise."},
@@ -9787,7 +9787,10 @@ window.TD_AUDIO={"f":{"w-buyers":{"ch":[[0.0,6.131],[6.131,11.123],[17.255,7.71]
   window.XA=XA;
   const pk=()=>"f"; /* female recorded narration only */
   const url=(key,id)=>"audio/"+(key==="f"?"":key+"/")+id+".mp3";
-  const ctx=()=>{if(!XA.ctx&&AC){try{XA.ctx=new AC();}catch(e){XA.ok=false;}}return XA.ctx;};
+  const ctx=()=>{if(!XA.ctx&&AC){try{XA.ctx=new AC();
+      /* one volume for the recording: the full-screen volume keys set XA.gain (v7v), saved as td_vvol */
+      try{XA.gain=XA.ctx.createGain();let v=parseFloat(localStorage.getItem("td_vvol"));XA.gain.gain.value=v>=0&&v<=1?v:1;XA.gain.connect(XA.ctx.destination);}catch(e){XA.gain=null;}
+    }catch(e){XA.ok=false;}}return XA.ctx;};
   const words=t=>String(t||"").replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
   /* chapter length: never shorter than its narration */
   if(typeof sceneDur==="function"){const _sd=sceneDur;
@@ -9811,7 +9814,7 @@ window.TD_AUDIO={"f":{"w-buyers":{"ch":[[0.0,6.131],[6.131,11.123],[17.255,7.71]
   XA.get=get;
   function stop(){if(XA.src){try{XA.src.onended=null;XA.src.stop();}catch(e){}try{XA.src.disconnect();}catch(e){}}XA.src=null;XA.cur=null;}
   function start(k,off,rate){const c=ctx(),b=XA.buf[k];if(!c||!b)return;stop();if(off<0||off>=b.duration-0.05)return;
-    const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(c.destination);
+    const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(XA.gain||c.destination);
     try{s.start(0,off);}catch(e){return;}XA.src=s;XA.cur=k;XA.startCtx=c.currentTime;XA.startOff=off;XA.rate=rate;
     try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
   const now=()=>XA.src&&XA.ctx?XA.startOff+(XA.ctx.currentTime-XA.startCtx)*XA.rate:-1;
@@ -9828,10 +9831,11 @@ window.TD_AUDIO={"f":{"w-buyers":{"ch":[[0.0,6.131],[6.131,11.123],[17.255,7.71]
     const key=sc.__akey,k=key+"/"+sc.__aid,api=el._v6;
     if(!XA.buf[k]){if(!XA.load[k]&&!XA.fail[k])get(key,sc.__aid).catch(()=>{});if(XA.src)stop();return;}
     const on=api.playing&&!api.ended&&(typeof VOICE==="undefined"||VOICE.on!==false);
-    const i=api.k,t=api.el/1000,ch=au.ch[i];
+    /* el is real time; at 1.5x or 2x the recording has moved el x speed into the chapter */
+    const i=api.k,rate=api.speed||1,t=api.el/1000*rate,ch=au.ch[i];
     if(!on||!ch||t<0||t>=ch[1]){if(XA.src)stop();return;}
     if(XA.ctx&&XA.ctx.state!=="running"){try{Promise.resolve(XA.ctx.resume()).catch(()=>{});}catch(e){}return;}
-    const want=ch[0]+t,rate=api.speed||1;
+    const want=ch[0]+t;
     const off=XA.src&&XA.cur===k?Math.abs(now()-want):9;XA.drift=off>0.35?XA.drift+1:0;
     if(!XA.src||XA.cur!==k||XA.rate!==rate||off>1.2||XA.drift>=3){XA.drift=0;start(k,want,rate);}}
   setInterval(tick,100);
@@ -11820,6 +11824,15 @@ html.tdl-out body::after{content:"Signing out…";position:fixed;left:50%;top:50
   .ld-smock .ld-m{border:0;padding:0;min-height:0}
   .ld-smock>span{position:absolute;right:12px;top:-9px;padding:2px 7px;border-radius:6px;background:#f5f1e8;font:500 9px/1.4 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#8b8578}
 }
+/* first paint: while the Desk downloads, a calm branded screen instead of a blank page */
+html.tdl-boot body::before{content:"Trading Desk"!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;transform:none!important;filter:none!important;opacity:1;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;
+  font:600 22px/1 "Manrope","Inter",system-ui,sans-serif!important;letter-spacing:.01em;color:#2A2620!important;pointer-events:none;
+  background:radial-gradient(60% 50% at 50% 42%,rgba(226,194,126,.18),transparent 70%),#F6F3EC!important;animation:tdlBootIn .5s ease both!important}
+html.tdl-boot body::after{content:""!important;position:fixed!important;left:50%!important;top:calc(50% + 26px)!important;right:auto!important;bottom:auto!important;transform:none!important;z-index:2147483001!important;width:120px!important;height:2px!important;margin:0 0 0 -60px!important;padding:0!important;border:0!important;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#B8893A,transparent) 0 0/60% 100% no-repeat,rgba(184,137,58,.18);animation:tdlBootBar 1.1s ease-in-out infinite}
+@keyframes tdlBootIn{from{opacity:0}to{opacity:1}}
+@keyframes tdlBootBar{from{background-position:-120% 0,0 0}to{background-position:220% 0,0 0}}
+@media (prefers-reduced-motion:reduce){html.tdl-boot body::after{animation:none}}
 
 .tdl-welcome{all:unset;cursor:pointer;font:500 .72rem var(--f-mono,monospace);color:var(--gold);margin-top:4px}.tdl-welcome:hover{text-decoration:underline}</style>
 <script>

@@ -18,7 +18,10 @@
   window.XA=XA;
   const pk=()=>"f"; /* female recorded narration only */
   const url=(key,id)=>"audio/"+(key==="f"?"":key+"/")+id+".mp3";
-  const ctx=()=>{if(!XA.ctx&&AC){try{XA.ctx=new AC();}catch(e){XA.ok=false;}}return XA.ctx;};
+  const ctx=()=>{if(!XA.ctx&&AC){try{XA.ctx=new AC();
+      /* one volume for the recording: the full-screen volume keys set XA.gain (v7v), saved as td_vvol */
+      try{XA.gain=XA.ctx.createGain();let v=parseFloat(localStorage.getItem("td_vvol"));XA.gain.gain.value=v>=0&&v<=1?v:1;XA.gain.connect(XA.ctx.destination);}catch(e){XA.gain=null;}
+    }catch(e){XA.ok=false;}}return XA.ctx;};
   const words=t=>String(t||"").replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
   /* chapter length: never shorter than its narration */
   if(typeof sceneDur==="function"){const _sd=sceneDur;
@@ -42,7 +45,7 @@
   XA.get=get;
   function stop(){if(XA.src){try{XA.src.onended=null;XA.src.stop();}catch(e){}try{XA.src.disconnect();}catch(e){}}XA.src=null;XA.cur=null;}
   function start(k,off,rate){const c=ctx(),b=XA.buf[k];if(!c||!b)return;stop();if(off<0||off>=b.duration-0.05)return;
-    const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(c.destination);
+    const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(XA.gain||c.destination);
     try{s.start(0,off);}catch(e){return;}XA.src=s;XA.cur=k;XA.startCtx=c.currentTime;XA.startOff=off;XA.rate=rate;
     try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
   const now=()=>XA.src&&XA.ctx?XA.startOff+(XA.ctx.currentTime-XA.startCtx)*XA.rate:-1;
@@ -59,10 +62,11 @@
     const key=sc.__akey,k=key+"/"+sc.__aid,api=el._v6;
     if(!XA.buf[k]){if(!XA.load[k]&&!XA.fail[k])get(key,sc.__aid).catch(()=>{});if(XA.src)stop();return;}
     const on=api.playing&&!api.ended&&(typeof VOICE==="undefined"||VOICE.on!==false);
-    const i=api.k,t=api.el/1000,ch=au.ch[i];
+    /* el is real time; at 1.5x or 2x the recording has moved el x speed into the chapter */
+    const i=api.k,rate=api.speed||1,t=api.el/1000*rate,ch=au.ch[i];
     if(!on||!ch||t<0||t>=ch[1]){if(XA.src)stop();return;}
     if(XA.ctx&&XA.ctx.state!=="running"){try{Promise.resolve(XA.ctx.resume()).catch(()=>{});}catch(e){}return;}
-    const want=ch[0]+t,rate=api.speed||1;
+    const want=ch[0]+t;
     const off=XA.src&&XA.cur===k?Math.abs(now()-want):9;XA.drift=off>0.35?XA.drift+1:0;
     if(!XA.src||XA.cur!==k||XA.rate!==rate||off>1.2||XA.drift>=3){XA.drift=0;start(k,want,rate);}}
   setInterval(tick,100);

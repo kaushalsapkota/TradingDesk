@@ -564,10 +564,10 @@ SCENES["w-st-nq"]=sdLesson({id:"w-st-nq",title:"NQ top-down: 4H to 1M execution"
     {k:"mark",p:"O",i:6,y:21107,shape:"dot",r:8,label:"E2 add",pos:"r",c:"ink",at:"e2"},
     {k:"line",p:"O",y:21068,i1:2.6,i2:11.5,st:"solid",c:"coral",label:"Stop",below:true,at:"sl"},
     {k:"ruler",p:"O",i:12.6,entry:21088,stop:21068,levels:[[-1,"−1R"],[0,"0"],[2,"+2R"],[2.5,"+2.5R","l"],[4,"+4R"]],at:"ru"},
-    sdK("o7","O",7,[21110,21130,21108,21128],"p1"),{k:"mark",p:"O",i:7,y:21130,shape:"dot",r:7,label:"Partial +2R",pos:"l",c:"up",at:"p1"},
-    sdK("o8","O",8,[21128,21140,21122,21138],"p2"),{k:"mark",p:"O",i:8,y:21140,shape:"dot",r:7,label:"+2.5R",pos:"t",c:"up",at:"p2"},
+    sdK("o7","O",7,[21110,21130,21108,21128],"p1"),{k:"mark",p:"O",i:7,y:21128,shape:"dot",r:7,label:"Partial +2R",pos:"l",c:"up",at:"p1"},
+    sdK("o8","O",8,[21128,21140,21122,21138],"p2"),{k:"mark",p:"O",i:8,y:21138,shape:"dot",r:7,label:"+2.5R",pos:"t",c:"up",at:"p2"},
     sdK("o9","O",9,[21138,21142,21130,21134],"p3"),sdK("o10","O",10,[21134,21156,21132,21154],"p3"),sdK("o11","O",11,[21154,21170,21150,21168],"p3"),
-    {k:"mark",p:"O",i:11,y:21170,shape:"dot",r:7,label:"Runner +4R",pos:"l",c:"up",at:"p3"},
+    {k:"mark",p:"O",i:11,y:21168,shape:"dot",r:7,label:"Runner +4R",pos:"l",c:"up",at:"p3"},
     {k:"text",p:"F",i:5,y:20800,t:"The draw",pill:true,c:"vio",keep:true,at:"c1"},{k:"text",p:"H",i:5,y:20850,t:"Liquidity",pill:true,c:"vio",keep:true,at:"c2"},
     {k:"text",p:"M",i:7.5,y:21180,t:"Sweep + displacement",pill:true,c:"vio",keep:true,at:"c3"},{k:"text",p:"O",i:6.5,y:21170,t:"Precise risk",pill:true,c:"vio",keep:true,at:"c4"}],
   steps:[

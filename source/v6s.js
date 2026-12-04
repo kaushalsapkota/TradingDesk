@@ -219,7 +219,7 @@ try{SY.cur=sessionStorage.getItem("sy_cur");}catch(e){}
 try{SY.view=localStorage.getItem("sy_view")||"course";}catch(e){}
 function syPrep(u){SY.cur=u.n;try{sessionStorage.setItem("sy_cur",u.n);}catch(e){}if(u.tab&&VIEWS[u.tab[0]])VIEWS[u.tab[0]].tab=u.tab[1];}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("a[data-un],button[data-e=next]");if(!t)return;
-  if(t.matches("button[data-e=next]")){const u=SY.endNext;if(u)syPrep(u);return;}
+  if(t.matches("button[data-e=next]")){const u=SY.endNext;if(u){syPrep(u);/* two units can share a page (11.1 and 11.2): same address, so draw the next one here */if(u.hash&&"#"+u.hash===location.hash)setTimeout(()=>{render();scrollTo(0,0);},0);}return;}
   const u=syByN(t.dataset.un);if(!u)return;syPrep(u);
   if(t.getAttribute("href")===location.hash){e.preventDefault();render();scrollTo(0,0);}},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-mod]");if(!a)return;SY.openMod=+a.dataset.mod;SY.open[+a.dataset.mod]=true;SY.view="course";try{localStorage.setItem("sy_view","course");}catch(e){}},true);
