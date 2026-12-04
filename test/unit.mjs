@@ -6,6 +6,7 @@ import path from "node:path";
 
 process.env.TDL_STORE_DIR = mkdtempSync(path.join(tmpdir(), "tdl-store-"));
 process.env.SESSION_SECRET = "x".repeat(40);
+delete process.env.ANTHROPIC_API_KEY;
 const { parseFeed } = await import("../netlify/lib/rss-parse.mjs");
 const common = await import("../netlify/lib/common.mjs");
 const fetchFn = (await import("../netlify/functions/fetch.mjs")).default;
@@ -31,7 +32,8 @@ const ai = parseFeed(atom, "u"); assert.equal(ai[0].link, "https://x.test/e1"); 
 // tokens
 const t = common.signToken({ k: "lic", sub: "abc", exp: Math.floor(Date.now() / 1000) + 60 });
 assert.equal(common.verifyToken(t, "lic").sub, "abc"); assert.equal(common.verifyToken(t, "sync"), null);
-assert.equal(common.verifyToken(t.slice(0, -2) + "AA", "lic"), null);
+const sig = t.slice(t.lastIndexOf(".") + 1);
+assert.equal(common.verifyToken(t.slice(0, t.lastIndexOf(".") + 1) + (sig[0] === "A" ? "B" : "A") + sig.slice(1), "lic"), null);
 assert.equal(common.verifyToken(common.signToken({ k: "lic", sub: "a", exp: 1 }), "lic"), null); ok("token sign / verify / tamper / expiry");
 
 // fetch allowlist

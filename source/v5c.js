@@ -108,7 +108,7 @@ function rxChart(host,s){if(!window.LightweightCharts){host.innerHTML=`<div clas
   if(s.t.zone){const [lo,hi]=s.t.zone;[[hi,"Zone top"],[lo,"Zone bottom"]].forEach(([p,t])=>cs.createPriceLine({price:p,color:C.blue,lineWidth:1,lineStyle:2,axisLabelVisible:false,title:t}));}
   (s.t.levels||[]).forEach(l=>cs.createPriceLine({price:l.p,color:C.tx,lineWidth:1,lineStyle:2,axisLabelVisible:false,title:l.label}));
   [[s.t.target,C.up,"Target"],[s.t.entry,C.ink,"Entry"],[s.t.stop,C.dn,"Stop"]].forEach(([p,c,t])=>cs.createPriceLine({price:p,color:c,lineWidth:2,lineStyle:t==="Entry"?0:1,axisLabelVisible:true,title:t}));
-  const narrow=host.clientWidth<520;const mk=(s.t.marks||[]).map(m=>({time:s.bars[m.i][0],position:m.below?"belowBar":"aboveBar",color:C.gold,shape:m.below?"arrowUp":"arrowDown",text:narrow?"":m.text}));
+  const narrow=(host.clientWidth||innerWidth)<520;const mk=(s.t.marks||[]).map(m=>({time:s.bars[m.i][0],position:m.below?"belowBar":"aboveBar",color:C.gold,shape:m.below?"arrowUp":"arrowDown",text:narrow?"":m.text}));
   mk.push({time:s.bars[s.t.i][0],position:s.t.dir>0?"belowBar":"aboveBar",color:s.t.dir>0?C.up:C.dn,shape:s.t.dir>0?"arrowUp":"arrowDown",text:(s.t.dir>0?"Long":"Short")+" entry"});
   if(s.out&&s.out.res!=="open"&&s.bars[s.out.j])mk.push({time:s.bars[s.out.j][0],position:s.out.res==="win"?(s.t.dir>0?"aboveBar":"belowBar"):(s.t.dir>0?"belowBar":"aboveBar"),color:s.out.res==="win"?C.up:C.dn,shape:"circle",text:s.out.res==="win"?"Target hit":"Stop hit"});
   const seen={};cs.setMarkers(mk.sort((a,b)=>a.time-b.time).filter(m=>{const k=m.time+m.position+m.text;if(seen[k])return false;return seen[k]=1;}));

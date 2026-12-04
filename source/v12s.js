@@ -238,7 +238,7 @@ let sgBase=false;
   route=r;try{markNav();}catch(e){}
   const old=document.getElementById("sgLayer");if(old)old.remove();
   app.insertAdjacentHTML("beforeend",`<div id="sgLayer"><div class="sg-scrim" id="sgScrim" aria-hidden="true"></div>${VIEWS.settings(r.sub)}</div>`);
-  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);}try{stChip();tsAcctBtn();}catch(e){}};}
+  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}};}
 /* entering Settings doesn't scroll the page behind it */
 {let y=0;window.addEventListener("hashchange",()=>{if(route.page==="settings")requestAnimationFrame(()=>window.scrollTo(0,y));else y=window.scrollY;},true);
  document.addEventListener("scroll",()=>{if(route.page!=="settings")y=window.scrollY;},{passive:true});}
@@ -307,7 +307,7 @@ setInterval(()=>{const wb=stWb();if(document.hidden||!wb.brk||TSLK.locked)return
   setInterval(chk,3000);setTimeout(chk,1500);}
 /* pre-market reminder: 15 minutes before the US open on weekdays, if today's checklist is empty */
 {const fired=new Set();setInterval(()=>{try{const wb=stWb();if(!wb.pm||typeof nextSess!=="function")return;const s=AL_SESS.find(x=>x[0]==="us");const t=nextSess(s,Date.now()-60e3),at=t-15*60e3,now=Date.now();
-  if(now>=at&&now-at<120e3&&!fired.has(at)){fired.add(at);const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Sydney"}).format(new Date());const p=(TT2().pre||{})[d];if(!p||!Object.values(p.ck||{}).some(Boolean))stNote("Pre-market checklist","The US opens in 15 minutes. Open Pre-market to set your plan.");}}catch(e){}},30e3);}
+  if(now>=at&&now-at<120e3&&!fired.has(at)){fired.add(at);const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Sydney"}).format(new Date());const p=(TT2().pre||{})[d];if(!p||!(p.c&&p.c.length&&p.c.every(Boolean)))stNote("Pre-market checklist","The US opens in 15 minutes. Open Pre-market to set your plan.");}}catch(e){}},30e3);}
 window.TD_QUIET=()=>{try{const wb=stWb();if(!(wb.quiet||[]).length)return false;const wd=new Date(new Date().toLocaleString("en-US",{timeZone:"Australia/Sydney"})).getDay();return wb.quiet.includes(wd);}catch(e){return false;}};
 
 /* ---------- Back closes whatever is open, instead of leaving the page ---------- */

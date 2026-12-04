@@ -63,10 +63,10 @@ function rpDraw(){const svg=$("#rpSvg");if(!svg||!RP.bars)return;const b=RP.bars
   if(RP.pos){const p=RP.pos,x0=(p.i-off)*cw;[[p.entry,"var(--ink)","Entry"],[p.stop,"var(--down)","Stop"],[p.target,"var(--up)","Target 2R"]].forEach(([v,c,l])=>{s+=`<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="${l==="Entry"?"0":"5 4"}"/><text x="${W-6}" y="${y(v)-5}" text-anchor="end" font-size="11" fill="${c}">${l}</text>`;});}
   svg.innerHTML=s;}
 function rpBtns(){const live=!!RP.bars&&!RP.busy;["#rpNext","#rpLong","#rpShort"].forEach(id=>{const b=$(id);if(b)b.disabled=!live||!!RP.pos||RP.done||RP.i>=RP.bars.length-2;});}
-async function rpLoad(){if(RP.busy)return;RP.busy=true;RP.pos=null;RP.done=false;clearInterval(RP.timer);const m=$("#rpMsg");if(m){m.textContent="Loading a real chart…";m.style.display="";}RP.out="";$("#rpOut")&&($("#rpOut").innerHTML="");rpBtns();
+async function rpLoad(){if(RP.busy){RP.again=true;return;}RP.busy=true;RP.again=false;RP.pos=null;RP.done=false;clearInterval(RP.timer);const m=$("#rpMsg");if(m){m.textContent="Loading a real chart…";m.style.display="";}RP.out="";$("#rpOut")&&($("#rpOut").innerHTML="");rpBtns();
   try{const all=await rxBars(RP.sym,RP.tf);if(!all||all.length<120)throw {code:"bad_data"};RP.bars=all;RP.atr=rxATR(all);RP.i=60+Math.floor(Math.random()*(all.length-110));if(m)m.style.display="none";}
   catch(e){RP.bars=null;if(m)m.innerHTML=`The chart data didn't load just now. <button class="btn sm ghost" type="button" id="rpRetry">Try again</button>`;const r=$("#rpRetry");if(r)r.onclick=rpLoad;}
-  RP.busy=false;rpDraw();rpBtns();}
+  RP.busy=false;if(RP.again){RP.again=false;return rpLoad();}rpDraw();rpBtns();}
 function rpEnter(dir){const b=RP.bars,i=RP.i,x=b[i],a=RP.atr[i];if(!(a>0))return;const entry=x.close,stop=entry-dir*a,target=entry+dir*2*a;RP.pos={dir,i,entry,stop,target,j:i};rpBtns();rpDraw();
   $("#rpOut").innerHTML=`${dir>0?"Long":"Short"} at ${fmt(entry,entry<10?4:2)}, stop ${fmt(stop,entry<10?4:2)}, target ${fmt(target,entry<10?4:2)}. Playing forward…`;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -108,7 +108,7 @@ function szCalc(){const c=$("#szC").value,[name,pt,tick]=FX[c],A=num("#szA"),m=$
   const K=$("#szK"),N=$("#szNote");const budget=m==="pct"?A*R/100:R;
   if(!(Number.isFinite(E)&&Number.isFinite(St)&&E!==St&&budget>0)){K.innerHTML=kpi("Contracts","–")+kpi("Risk budget",money(budget));N.innerHTML=`<p class="muted">Enter the entry and stop to see the size.</p>`;return;}
   const pts=Math.abs(E-St),ticks=Math.round(pts/tick),per=pts*pt+F,n=Math.floor(budget/per),risk=n*per,dir=St<E?1:-1;
-  let rr=null,rew=null;if(Number.isFinite(T)){if((T-E)*dir<=0){N.innerHTML=`<p class="down-t">The target is on the same side as the stop. For a ${dir>0?"long":"short"}, the target goes ${dir>0?"above":"below"} the entry.</p>`;}else{rr=Math.abs(T-E)/pts;rew=n*(Math.abs(T-E)*pt-F);}}
+  let rr=null,rew=null,bad="";if(Number.isFinite(T)){if((T-E)*dir<=0){bad=`<p class="down-t">The target is on the same side as the stop. For a ${dir>0?"long":"short"}, the target goes ${dir>0?"above":"below"} the entry.</p>`;}else{rr=Math.abs(T-E)/pts;rew=n*(Math.abs(T-E)*pt-F);}}
   K.innerHTML=kpi("Contracts",n,n?"up":"down")+kpi("Stop distance",`${fmt(pts,tick<.25?1:2)} pts · ${ticks} ticks`)+kpi("Risk if stopped",money(risk))+kpi(rr?"Reward at target":"Risk per contract",rr?`${money(rew)} · ${fmt(rr,1)}R`:money(per));
   const notes=[];
   if(!n){const mc=MICRO[c];notes.push(`<p class="down-t">One ${esc(name)} contract risks ${money(per)}, more than your ${money(budget)} limit.${mc?` One ${FX[mc][0]} risks ${money(pts*FX[mc][1]+F)}.`:""} Size down or find a setup with a tighter stop that still makes sense; don't move the stop just to fit.</p>`);}
@@ -116,7 +116,7 @@ function szCalc(){const c=$("#szC").value,[name,pt,tick]=FX[c],A=num("#szA"),m=$
   if(Number.isFinite(D)&&D>0&&risk>D)notes.push(`<p class="down-t">A full stop would take you past today's loss limit (${money(D)} left). On most prop accounts that ends the account or the day.</p>`);
   else if(Number.isFinite(D)&&D>0&&risk>D*.5)notes.push(`<p class="gold-t">A full stop uses ${fmt(risk/D*100,0)}% of what's left of today's loss limit.</p>`);
   if(rr!=null&&rr<1.5)notes.push(`<p class="gold-t">The target is ${fmt(rr,1)}R. Below about 1.5R you need a high win rate just to break even after fees.</p>`);
-  if(N.innerHTML.indexOf("same side")<0)N.innerHTML=notes.join("");}
+  N.innerHTML=bad||notes.join("");}
 AFTER.sizer=()=>{["#szC","#szA","#szM","#szR","#szE","#szS","#szT","#szF","#szD"].forEach(id=>$(id).addEventListener("input",szCalc));szCalc();};
 
 /* =================================================================
@@ -237,4 +237,5 @@ AFTER.alerts=()=>{const a=alCfg();alPaintPx();
   $("#alLead").onchange=e=>{a.lead=+e.target.value;save();};
   $("#alAdd").onclick=()=>{const lvl=num("#alLvl");if(!Number.isFinite(lvl)){toast("Enter a price level");return;}if(a.px.length>=20){toast("Up to 20 price alerts");return;}a.px.push({s:$("#alSym").value,dir:$("#alDir").value,lvl});$("#alLvl").value="";save();alLastPx=0;alPaintPx();alTick();};
   $("#alPx").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;a.px.splice(+b.dataset.del,1);save();alPaintPx();};};
+Object.assign(window,{alCfg,alNote,nextSess,AL_SESS});
 })();

@@ -246,7 +246,7 @@ Player=function(host,sc,opt={}){
   timeEl.addEventListener("contextmenu",e=>e.preventDefault());
   diag.addEventListener("click",()=>{diag.hidden=true;});
   function note(t){noteEl.textContent=t;noteEl.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>{noteEl.hidden=true;},5000);}
-  const onKey=e=>{if(dead||!document.body.contains(P)||P.closest("[hidden]")||e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey)return;const k2=e.key;
+  const onKey=e=>{if(e.defaultPrevented||dead||!document.body.contains(P)||P.closest("[hidden]")||e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey)return;const k2=e.key;if(k2===" "&&e.target.closest("button,a,[role=button],[role=slider],[tabindex]")&&!P.contains(e.target))return;
     const click=a=>{const b=q(`[data-a="${a}"]`);if(b)b.click();};
     if(k2===" "||k2==="k"||k2==="K"){e.preventDefault();play();}else if(k2==="ArrowRight"||k2==="l"||k2==="L"){e.preventDefault();seekStep(k+1);}else if(k2==="ArrowLeft"||k2==="j"||k2==="J"){e.preventDefault();seekStep(el>1500?k:k-1);}
     else if(k2==="f"||k2==="F")click("full");else if(k2==="c"||k2==="C")click("cc");else if(k2==="m"||k2==="M")click("voice");else if(k2===">"||k2===".")click("speed");else if(k2==="0"||k2==="Home")seekStep(0);else return;poke();};

@@ -13,7 +13,7 @@ MK_TABS.splice(1,0,["macro","Macro & Calendar"]);
 MK_NEED.macro=[];
 const v9mBank=u=>{const f=V9M_FEEDS.find(x=>u&&String(u).indexOf(new URL(x[1]).hostname)>=0);return f?f[0]:"Central bank";};
 async function v9mLoad(force){
-  if(V9M.busy)return;V9M.busy=true;v9mRepaint();
+  if(V9M.busy)return;V9M.busy=true;V9M.tried=Date.now();v9mRepaint();
   try{const r=await zRSS(V9M_FEEDS.map(f=>f[1]),{force,ttl:600});V9M.news=(Array.isArray(r.v)?r.v:[]).filter(x=>x&&x.title);V9M.at=r.at;V9M.err="";}
   catch(e){V9M.err=zMsg(e)||"The feeds didn't answer.";}
   V9M.busy=false;v9mRepaint();}
@@ -27,7 +27,7 @@ function v9mNewsHTML(){
   list.length=0;list.push(...pick);
   if(!list.length)return mkEmpty("No releases","This bank hasn't published anything in the feed yet.");
   return `<ol class="v9m-news">${list.map((x,i)=>`<li style="--i:${i}"><span class="v9m-bank" data-b="${mkE(x.bank)}">${mkE(x.bank.replace("Reserve Bank of Australia","RBA").replace("Federal Reserve","Fed").replace("European Central Bank","ECB"))}</span>
-    <a href="${mkE(x.link)}" target="_blank" rel="noopener">${mkE(x.title)}</a><time class="mono small muted">${x.t?mkE(zSyd(Math.floor(x.t/1000)))+" Syd":""}</time></li>`).join("")}</ol>`;}
+    <a href="${mkE((/^https?:\/\//i.test(String(x.link||""))?x.link:""))||"#intel"}" target="_blank" rel="noopener">${mkE(x.title)}</a><time class="mono small muted">${x.t?mkE(zSyd(Math.floor(x.t/1000)))+" Syd":""}</time></li>`).join("")}</ol>`;}
 function v9mTickHTML(){
   if(!v9mWeb())return `<p class="small muted">Live crypto trades stream on the website. In Claude, crypto prices are in <a href="#mi-cx">Crypto &amp; Gold</a>.</p>`;
   const row=(k,n)=>{const t=V9M.tick[k];return `<div class="v9m-tk" data-k="${k}"><b>${n}</b><span class="mono v9m-px">${t?"US$"+t.c.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"…"}</span>
@@ -60,9 +60,9 @@ function v9mStream(){
     const c=+d.price,o=+d.open_24h,prev=V9M.tick[k];
     V9M.tick[k]={c,ch:o?(c-o)/o*100:0,dir:prev?Math.sign(c-prev.c):0};
     if(!V9M.paintT)V9M.paintT=setTimeout(()=>{V9M.paintT=0;v9mTickPaint();},500);}catch(er){}};
-  ws.onclose=()=>{V9M.ws=null;if(route.page==="intel"&&MK.tab==="macro"){V9M.wsState="err";v9mTickPaint();setTimeout(v9mStream,4000);}else V9M.wsState="off";};
+  ws.onclose=()=>{V9M.ws=null;if(route.page==="intel"&&MK.tab==="macro"){V9M.wsState="err";v9mTickPaint();clearTimeout(V9M.rt);V9M.rt=setTimeout(()=>{if(route.page==="intel"&&MK.tab==="macro")v9mStream();},4000);}else V9M.wsState="off";};
   ws.onerror=()=>{try{ws.close();}catch(er){}};}
-function v9mStop(){if(V9M.ws){const w=V9M.ws;V9M.ws=null;w.onclose=null;try{w.close();}catch(e){}}V9M.wsState="off";}
+function v9mStop(){clearTimeout(V9M.rt);if(V9M.ws){const w=V9M.ws;V9M.ws=null;w.onclose=null;try{w.close();}catch(e){}}V9M.wsState="off";}
 function v9mTickPaint(){
   ["BTC","ETH"].forEach(k=>{const el=document.querySelector(`.v9m-tk[data-k="${k}"]`),t=V9M.tick[k];if(!el||!t)return;
     el.querySelector(".v9m-px").textContent="US$"+t.c.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -70,7 +70,7 @@ function v9mTickPaint(){
     if(t.dir){el.classList.remove("fl-up","fl-dn");void el.offsetWidth;el.classList.add(t.dir>0?"fl-up":"fl-dn");}});
   const st=document.querySelector(".v9m-st");if(st){st.textContent=V9M.wsState==="on"?"Streaming":V9M.wsState==="err"?"Reconnecting…":"Connecting…";const dt=st.previousElementSibling;if(dt)dt.classList.toggle("on",V9M.wsState==="on");}}
 MK_AFTER.macro=()=>{
-  if(!V9M.news&&!V9M.busy)v9mLoad(false);
+  if(!V9M.busy&&(!V9M.tried||(V9M.news&&Date.now()-V9M.tried>600e3)))v9mLoad(false);
   v9mCalendar();v9mStream();v9mTickPaint();
   if(!MK.__v9mClean){MK.__v9mClean=1;cleanup.push(()=>{MK.__v9mClean=0;v9mStop();});}};
 /* leaving the tab stops the stream */

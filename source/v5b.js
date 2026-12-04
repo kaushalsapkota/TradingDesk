@@ -81,7 +81,7 @@ function stBA(st,note){const sc=stFit(STV.sc),N=sc.steps.length;let kd=sc.steps.
   st.innerHTML=`<div class="st-box ba" id="stBA"><span class="st-tag gold">Before · decision point</span><canvas id="stA" aria-label="Chart before the move"></canvas>
     <div class="after" id="stAW"><span class="st-tag up" style="left:auto;right:10px">After · what happened</span><canvas id="stB" aria-label="Chart after the move"></canvas></div>
     <div class="handle" id="stH"></div><div class="grab" id="stG" role="slider" aria-label="Drag to compare before and after" tabindex="0" aria-valuemin="0" aria-valuemax="100"></div></div>
-   <div class="st-ctl"><span class="small muted">Drag the gold handle, or</span><button class="btn sm" data-p="0">Show before</button><button class="btn sm" data-p="50">Half and half</button><button class="btn sm" data-p="100">Show after</button></div>
+   <div class="st-ctl"><span class="small muted">Drag the gold handle, or</span><button class="btn sm" data-p="100">Show before</button><button class="btn sm" data-p="50">Half and half</button><button class="btn sm" data-p="0">Show after</button></div>
    <div class="st-cap"><div class="card"><b class="gold-t">Before</b> ${stCapOf(sc,bTo)}<p class="tiny muted" style="margin:6px 0 0">Cover the right side and decide: what would you do here, and where would your stop go?</p></div>
      <div class="card"><b class="up-t">After</b> ${stCapOf(sc,aTo)}</div></div>${note}`;
   let pct=50;const set=v=>{pct=Math.max(0,Math.min(100,v));$("#stAW").style.clipPath=`inset(0 0 0 ${pct}%)`;$("#stH").style.left=pct+"%";$("#stG").setAttribute("aria-valuenow",Math.round(pct));};

@@ -68,7 +68,7 @@ export function parseFeed(xml, feedUrl, maxItems = 60) {
     const desc = get("description") || get("summary") || get("content");
     items.push({
       title: stripTags(get("title")),
-      link: link.trim(),
+      link: /^https?:\/\//i.test(link.trim()) ? link.trim() : "",
       pubDate: pub,
       isoDate: (() => { const t = Date.parse(pub); return Number.isFinite(t) ? new Date(t).toISOString() : null; })(),
       description: stripTags(desc).slice(0, 600),

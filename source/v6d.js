@@ -151,7 +151,7 @@ lmNews=async function(force){try{const r=await zRSS(ZNEWS.map(zNewsUrl),{ttl:ZN_
     LM.nAt=r.at;LM.ok.news=r.at;LM.err.news=null;return LM.news.length;}
   catch(e){LM.err.news=zMsg(e);Z.failAt.news=zNow();return 0;}};
 const zDot='<i class="zd-hi" title="High impact: scheduled data or Fed news" aria-label="High impact"></i>';
-newsHTML=function(list){return (list||[]).map(n=>`<a class="ni" href="${lmEsc(n.link)}" target="_blank" rel="noopener"><b>${n.hi?zDot:""}${lmEsc(n.title)}</b><span>${lmEsc(n.src)}${n.ts?" · "+zAgo(n.ts)+" · "+zSyd(n.ts)+" Syd":""} · ${lmEsc(n.cat)}</span></a>`).join("")||`<p class="small muted">No headlines in this filter yet.</p>`;};
+newsHTML=function(list){return (list||[]).map(n=>`<a class="ni" href="${lmEsc((/^https?:\/\//i.test(String(n.link||""))?n.link:""))||"#news"}" target="_blank" rel="noopener"><b>${n.hi?zDot:""}${lmEsc(n.title)}</b><span>${lmEsc(n.src)}${n.ts?" · "+zAgo(n.ts)+" · "+zSyd(n.ts)+" Syd":""} · ${lmEsc(n.cat)}</span></a>`).join("")||`<p class="small muted">No headlines in this filter yet.</p>`;};
 
 /* ---------- Polymarket (public Gamma API) ---------- */
 lmPoly=async function(force){try{const r=await zGet(PM_EVENTS,{active:"true",closed:"false",order:"volume24hr",ascending:"false",limit:"30"},{ttl:ZP_TTL,force});let a=r.v;

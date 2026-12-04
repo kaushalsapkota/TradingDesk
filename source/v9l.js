@@ -19,7 +19,7 @@
       legal:'<a href="#disclaimer" data-tdl-go="disclaimer">Disclaimer</a><a href="#terms" data-tdl-go="terms">Terms</a><a href="#privacy" data-tdl-go="privacy">Privacy</a>',
       go:()=>close()});
     /* legal links open the Desk's own pages */
-    g.querySelectorAll("[data-tdl-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();location.hash=a.dataset.tdlGo;}));
+    g.querySelectorAll("[data-tdl-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const au=g.querySelector("#ldAudio");if(au)au.pause();close();location.hash=a.dataset.tdlGo;}));
   }
   window.TDLandingOpen=open;
   function addLink(){const f=document.querySelector(".sidefoot");if(!f||document.getElementById("tdlWelcome"))return;

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "dist", "Kaushals-Trading-Desk-standalone.zip");
 const PREFIX = "kaushals-trading-desk/";
-const SKIP_DIRS = new Set(["node_modules", "dist", ".git", ".netlify", ".dev-store", ".dev-store-test", "shots", "__pycache__"]);
+const SKIP_DIRS = new Set(["node_modules", "dist", ".git", ".vercel", ".netlify", ".dev-store", ".dev-store-test", "shots", "__pycache__"]);
 const SKIP_FILES = new Set([".env", ".DS_Store", "package-lock.json.bak"]);
 
 function walk(dir, out = []) {
@@ -17,7 +17,7 @@ function walk(dir, out = []) {
     const p = path.join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) { if (!SKIP_DIRS.has(name)) walk(p, out); }
-    else if (!SKIP_FILES.has(name)) out.push(p);
+    else if (!SKIP_FILES.has(name) && !(name.startsWith(".env.") && name !== ".env.example")) out.push(p);
   }
   return out;
 }

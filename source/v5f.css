@@ -255,6 +255,7 @@ h1,h2,h3{text-wrap:balance}
 .wpanel .tscript button{min-height:44px}
 .wpanel .tscript+p{padding:0 4px}
 .wpanel .row:has(>h3){display:none}
+.wpanel .rx>.row:has(>h3){display:flex}
 .wpanel .quizbox{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:16px}
 .wpanel .qq button{min-height:44px}
 .wpanel .rx{border:0!important;padding:0!important;background:none!important}

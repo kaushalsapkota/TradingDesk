@@ -77,6 +77,8 @@ async function main() {
   await browser.close();
   stop();
 
+  const MIN = +(process.env.SNAPSHOT_MIN || 5);
+  if (saved.size < MIN) { console.error(`snapshot: only ${saved.size} answers saved (minimum ${MIN}); keeping the previous snapshot`); process.exit(1); }
   if (existsSync(OUT)) rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const index = { at: new Date().toISOString(), count: saved.size, failed, items: {}, errors };

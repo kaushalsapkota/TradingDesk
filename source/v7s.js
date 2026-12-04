@@ -124,11 +124,11 @@ const lkValid=p=>/^\d{4,6}$/.test(p);
 function lkFails(){return tsLS.json("td_lockf",{n:0,until:0});}
 function lkLock(why){if(!lkCfg()||TSLK.locked)return;TSLK.locked=true;TSLK.entry="";TSLK.view="pin";tsCloseMenu();tsCloseModal();
   try{if(window.speechSynthesis)speechSynthesis.cancel();}catch{}
-  document.querySelectorAll(".topbar,.shell,#tabbar").forEach(e=>{e.setAttribute("inert","");e.setAttribute("aria-hidden","true");});
+  document.querySelectorAll(".topbar,.shell,#tabbar,#sgLayer").forEach(e=>{e.setAttribute("inert","");e.setAttribute("aria-hidden","true");});
   let o=document.getElementById("tsLock");if(!o){o=document.createElement("div");o.id="tsLock";o.className="ts-lock";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","tsLockH");document.body.appendChild(o);}
   lkPaint();document.documentElement.classList.add("ts-locked");}
 function lkUnlock(){TSLK.locked=false;TSLK.last=Date.now();const o=document.getElementById("tsLock");if(o)o.remove();document.documentElement.classList.remove("ts-locked");
-  document.querySelectorAll(".topbar,.shell,#tabbar").forEach(e=>{e.removeAttribute("inert");e.removeAttribute("aria-hidden");});}
+  document.querySelectorAll(".topbar,.shell,#tabbar,#sgLayer").forEach(e=>{e.removeAttribute("inert");e.removeAttribute("aria-hidden");});}
 function lkPaint(msg,bad){const o=document.getElementById("tsLock");if(!o)return;const c=lkCfg()||{len:4},n=tsFirst(),f=lkFails(),wait=Math.max(0,Math.ceil((f.until-Date.now())/1000));
   if(TSLK.view==="forgot"){o.innerHTML=`<div class="ts-lockcard"><span class="ts-lockic">${ix("lock",26)}</span><h2 id="tsLockH">Forgot your PIN?</h2>
     <p class="small muted">Your PIN only exists on this device, so it can't be emailed or recovered. To get back in, clear this device's copy of the Desk. That removes the PIN, your preferences and the cached copy of your progress and journal on this device.</p>
@@ -315,7 +315,7 @@ function tsPaintAll(){try{tsAcctBtn();}catch(e){}if(route.page==="settings"||rou
     h.querySelector(".ts-hwho .small").textContent=TSPF.signed?"Signed in with Claude · profile private to you":TSPF.signed===false?"Not signed in · saved on this device only":"Checking sign-in…";}
   const a=document.activeElement;if(!(a&&a.closest&&a.closest("#pfForm")))tsRepaint("profile");if(!(a&&a.closest&&a.closest("#lkForm,#lkRm")))tsRepaint("security");}}
 
-function tsBind(){const app=$("#app");if(!app)return;
+function tsBind(){const app=$("#sgLayer")||$("#app");if(!app)return;
   app.querySelectorAll("[data-sec]").forEach(a=>a.onclick=e=>{e.preventDefault();const s=document.getElementById("ts-"+a.dataset.sec);if(s){s.scrollIntoView({behavior:TSP.reduce?"auto":"smooth",block:"start"});app.querySelectorAll("[data-sec]").forEach(x=>x.removeAttribute("aria-current"));a.setAttribute("aria-current","true");}});
   app.querySelectorAll(".ts-seg").forEach(g=>g.onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;const k=g.dataset.seg,v=b.dataset.v;
     g.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));
@@ -374,11 +374,11 @@ async function tsExport(){const msg=t=>{TSS.exp=t;const m=$("#tsExpMsg");if(m)m.
 function tsCopyBox(json){const b=$("#tsExpBox");if(!b)return;b.innerHTML=`<div class="ts-copy"><textarea id="tsExpTa" readonly rows="8" aria-label="Your data as JSON">${esc(json)}</textarea><button class="btn" type="button" id="tsCopy">Copy to clipboard</button></div>`;
   $("#tsCopy").onclick=async()=>{const ta=$("#tsExpTa");let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true;}catch{}if(!ok){ta.focus();ta.select();try{ok=document.execCommand("copy");}catch{}}toast(ok?"Copied":"Select the text and copy it");};}
 async function tsDeleteAll(){if(TSS.del!=="DELETE")return;const btn=$("#tsDel"),msg=t=>{TSS.delMsg=t;const m=$("#tsDelMsg");if(m)m.textContent=t;};btn.disabled=true;msg("Deleting…");
-  try{refS=null;refJ=null;}catch(e){}tsStopWrites();try{zDB=async()=>null;}catch(e){}try{rxDB=async()=>null;}catch(e){}
+  try{refS=null;refJ=null;}catch(e){}tsStopWrites();const _zDB=typeof zDB==="function"?zDB:null,_rxDB=typeof rxDB==="function"?rxDB:null;try{zDB=async()=>null;}catch(e){}try{rxDB=async()=>null;}catch(e){}
   let failed=0;const c=await tsCaps(),id=await tsId();
   if(c.db&&id){const {docs}=await tsUserDocs();const names=new Set([...Object.keys(docs),"profile","state","journal","live"]);
     for(const n of names){try{await tsWait(c.db.doc("data/users/"+id+"/"+n).delete(),10000,"Deleting");}catch(e){failed++;}}}
-  if(failed){window.__tdWiped=false;msg(`${failed} item${failed>1?"s":""} couldn't be deleted. Check your connection and try again.`);btn.disabled=false;return;}
+  if(failed){window.__tdWiped=false;try{if(_zDB)zDB=_zDB;if(_rxDB)rxDB=_rxDB;}catch(e){}msg(`${failed} item${failed>1?"s":""} couldn't be deleted. Check your connection and try again.`);btn.disabled=false;return;}
   tsWipeLocal();TSPF.data=null;
   tsDoneScreen("Your data has been deleted",`<p class="small muted">Your private profile, progress, notes, journal and saved market data were removed from your Claude account${id?"":" (you weren't signed in, so there was nothing synced)"}, and this device's copy was cleared.</p><p class="small muted">Opening the Desk again starts fresh.</p>`);}
 
