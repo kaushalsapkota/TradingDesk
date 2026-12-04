@@ -118,7 +118,7 @@ const lkOk=()=>!!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
 async function lkHash(pin,salt,iter){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:tsB64d(salt),iterations:iter},k,256);return tsB64e(new Uint8Array(bits));}
 async function lkSet(pin){const salt=tsB64e(crypto.getRandomValues(new Uint8Array(16)));const hash=await lkHash(pin,salt,LK_ITER);
-  tsLS.set("td_lock",JSON.stringify({v:1,salt,hash,iter:LK_ITER,len:pin.length,onOpen:true,at:Date.now()}));tsLS.del("td_lockf");}
+  if(tsLS.set("td_lock",JSON.stringify({v:1,salt,hash,iter:LK_ITER,len:pin.length,onOpen:true,at:Date.now()}))===false)return false;tsLS.del("td_lockf");return true;}
 async function lkVerify(pin){const c=lkCfg();if(!c)return true;const h=await lkHash(pin,c.salt,c.iter||LK_ITER);let d=h.length^c.hash.length;for(let i=0;i<h.length;i++)d|=h.charCodeAt(i)^(c.hash.charCodeAt(i)||0);return d===0;}
 const lkValid=p=>/^\d{4,6}$/.test(p);
 function lkFails(){return tsLS.json("td_lockf",{n:0,until:0});}
@@ -333,7 +333,7 @@ function tsBind(){const app=$("#sgLayer")||$("#app");if(!app)return;
   app.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const a=b.dataset.pin;if(a==="lock"){lkLock("button");return;}TSS.pin=a==="cancel"?"":a;TSS.pinMsg="";tsRepaint("security");const f=$("#lkOld")||$("#lkNew")||$("#lkRmP");f&&f.focus();});
   const lf=$("#lkForm");if(lf)lf.onsubmit=async e=>{e.preventDefault();const o=$("#lkOld"),a=$("#lkNew").value.trim(),b=$("#lkNew2").value.trim();const fail=m=>{TSS.pinMsg=m;tsRepaint("security");};
     if(o&&!(await lkVerify(o.value.trim())))return fail("Current PIN is wrong.");if(!lkValid(a))return fail("Use 4 to 6 digits.");if(/^(\d)\1+$/.test(a)||"0123456789".includes(a)||"9876543210".includes(a))return fail("Pick something less easy to guess.");
-    if(a!==b)return fail("The two PINs don't match.");await lkSet(a);TSS.pin="";TSS.pinMsg="";tsPrefSet("lockMin",TSP.lockMin);tsRepaint("security");toast("PIN set. The Desk locks when it opens and after you're away.");};
+    if(a!==b)return fail("The two PINs don't match.");if(!(await lkSet(a)))return fail("This browser couldn't save the PIN (storage is full or blocked). Free some space and try again.");TSS.pin="";TSS.pinMsg="";tsPrefSet("lockMin",TSP.lockMin);tsRepaint("security");toast("PIN set. The Desk locks when it opens and after you're away.");};
   const rm=$("#lkRm");if(rm)rm.onsubmit=async e=>{e.preventDefault();if(!(await lkVerify($("#lkRmP").value.trim()))){TSS.pinMsg="Current PIN is wrong.";tsRepaint("security");return;}tsLS.del("td_lock");tsLS.del("td_lockf");TSS.pin="";tsRepaint("security");toast("PIN removed");};
   const rt=$("#pfRetry");if(rt)rt.onclick=()=>pfLoad(true);
   const pf=$("#pfForm");if(pf){pf.onsubmit=tsSubmitProfile;const ph=$("#pfPhone");if(ph)ph.onblur=()=>{const r=tsPhone(ph.value,$("#pfCountry").value);ph.setAttribute("aria-invalid",String(!r.ok));$("#pfPhoneH").textContent=r.ok?(r.v?"Will be saved as "+r.v+". Only in your private profile.":"Saved only in your private profile. The Desk never calls, texts or shares it."):r.msg;$("#pfPhoneH").classList.toggle("down-t",!r.ok);};

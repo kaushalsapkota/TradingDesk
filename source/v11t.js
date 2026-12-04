@@ -70,7 +70,7 @@ async function rpLoad(){if(RP.busy){RP.again=true;return;}RP.busy=true;RP.again=
 function rpEnter(dir){const b=RP.bars,i=RP.i,x=b[i],a=RP.atr[i];if(!(a>0))return;const entry=x.close,stop=entry-dir*a,target=entry+dir*2*a;RP.pos={dir,i,entry,stop,target,j:i};rpBtns();rpDraw();
   $("#rpOut").innerHTML=`${dir>0?"Long":"Short"} at ${fmt(entry,entry<10?4:2)}, stop ${fmt(stop,entry<10?4:2)}, target ${fmt(target,entry<10?4:2)}. Playing forward…`;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const step=()=>{const p=RP.pos;if(!p||!document.getElementById("rpSvg")){clearInterval(RP.timer);return;}p.j++;RP.i=p.j;const c=b[p.j];
+  const step=()=>{const p=RP.pos;if(!p||!document.getElementById("rpSvg")){clearInterval(RP.timer);if(p&&!RP.done)RP.pos=null;return;}p.j++;RP.i=p.j;const c=b[p.j];
     const hitS=dir>0?c.low<=p.stop:c.high>=p.stop,hitT=dir>0?c.high>=p.target:c.low<=p.target,out=p.j>=b.length-1||p.j-p.i>=60;
     if(hitS||hitT||out){clearInterval(RP.timer);let r=hitS?-1:hitT?2:(c.close-p.entry)*dir/Math.abs(p.entry-p.stop);r=Math.round(r*100)/100;RP.done=true;
       const t=TT().replay=TT().replay||{n:0,w:0,r:0};t.n++;if(r>0)t.w++;t.r=Math.round((t.r+r)*100)/100;save();
@@ -108,7 +108,7 @@ function szCalc(){const c=$("#szC").value,[name,pt,tick]=FX[c],A=num("#szA"),m=$
   const K=$("#szK"),N=$("#szNote");const budget=m==="pct"?A*R/100:R;
   if(!(Number.isFinite(E)&&Number.isFinite(St)&&E!==St&&budget>0)){K.innerHTML=kpi("Contracts","–")+kpi("Risk budget",money(budget));N.innerHTML=`<p class="muted">Enter the entry and stop to see the size.</p>`;return;}
   const pts=Math.abs(E-St),ticks=Math.round(pts/tick),per=pts*pt+F,n=Math.floor(budget/per),risk=n*per,dir=St<E?1:-1;
-  let rr=null,rew=null,bad="";if(Number.isFinite(T)){if((T-E)*dir<=0){bad=`<p class="down-t">The target is on the same side as the stop. For a ${dir>0?"long":"short"}, the target goes ${dir>0?"above":"below"} the entry.</p>`;}else{rr=Math.abs(T-E)/pts;rew=n*(Math.abs(T-E)*pt-F);}}
+  let rr=null,rew=null,bad="";if(Number.isFinite(T)){if((T-E)*dir<=0){bad=`<p class="down-t">The target is on the same side as the stop. For a ${dir>0?"long":"short"}, the target goes ${dir>0?"above":"below"} the entry.</p>`;}else{rew=n*(Math.abs(T-E)*pt-F);rr=(Math.abs(T-E)*pt-F)/per;}}
   K.innerHTML=kpi("Contracts",n,n?"up":"down")+kpi("Stop distance",`${fmt(pts,tick<.25?1:2)} pts · ${ticks} ticks`)+kpi("Risk if stopped",money(risk))+kpi(rr?"Reward at target":"Risk per contract",rr?`${money(rew)} · ${fmt(rr,1)}R`:money(per));
   const notes=[];
   if(!n){const mc=MICRO[c];notes.push(`<p class="down-t">One ${esc(name)} contract risks ${money(per)}, more than your ${money(budget)} limit.${mc?` One ${FX[mc][0]} risks ${money(pts*FX[mc][1]+F)}.`:""} Size down or find a setup with a tighter stop that still makes sense; don't move the stop just to fit.</p>`);}
@@ -183,7 +183,7 @@ VIEWS.premarket=()=>{const d=today(),x=pmDay(d);return `${head("Pre-market & rev
       <label class="f">If this happens, I will…<textarea id="pmP" rows="3" maxlength="600">${esc(x.p||"")}</textarea></label></div>
     <p class="small muted" id="pmSaved">${pmScore(d)} of ${PM_ITEMS.length} done · saved on this device and synced with your account</p></div>
    <div class="card stack"><div class="row between"><h3>Review</h3><div class="chips" id="pmR">${[[7,"7 days"],[30,"30 days"],[90,"90 days"]].map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${k===pmRange}">${v}</button>`).join("")}</div></div><div id="pmRev"></div></div></div>`;};
-function pmSave(){const d=today(),all=TT().pre=TT().pre||{};all[d]={c:$$("#pmList input").map(i=>i.checked),b:$("#pmB").value,l:$("#pmL").value,n:$("#pmN").value,k:$("#pmK").value.slice(0,200),p:$("#pmP").value.slice(0,600)};
+function pmSave(){const d=pmSave.d||today(),all=TT().pre=TT().pre||{};all[d]={c:$$("#pmList input").map(i=>i.checked),b:$("#pmB").value,l:$("#pmL").value,n:$("#pmN").value,k:$("#pmK").value.slice(0,200),p:$("#pmP").value.slice(0,600)};
   const keys=Object.keys(all).sort();while(keys.length>120)delete all[keys.shift()];clearTimeout(pmSave.t);pmSave.t=setTimeout(save,400);$("#pmSaved").textContent=`${pmScore(d)} of ${PM_ITEMS.length} done · saved on this device and synced with your account`;}
 function pmReview(){const box=$("#pmRev");if(!box)return;const since=Date.now()-pmRange*864e5,tr=J.filter(t=>t.ts>=since&&t.acct!=="Trainer"&&Number.isFinite(t.r));
   if(!tr.length){box.innerHTML=`<p class="muted small">No journal trades in the last ${pmRange} days. Log trades in the <a href="#journal">Journal</a> and the review fills in by itself.</p>`;return;}
@@ -196,7 +196,7 @@ function pmReview(){const box=$("#pmRev");if(!box)return;const since=Date.now()-
    ${mist.size?`<p class="small"><b>Mistakes:</b> ${[...mist.entries()].sort((a,b)=>a[1].r-b[1].r).map(([m,o])=>`${esc(m)} ×${o.n} (${sgn(o.r)}R)`).join(" · ")}</p>`:`<p class="small up-t">No mistakes tagged in this period.</p>`}
    <p class="small">${prepped.length&&rest.length?`Days with the checklist mostly done (5+ of 7): <b>${sgn(avg(prepped),2)}R</b> a trade over ${prepped.length} trades. Other days: <b>${sgn(avg(rest),2)}R</b> over ${rest.length}.`:prepped.length?`All ${prepped.length} trades were on days you prepared.`:`None of these trades were on days with the checklist done. Try it for a week and compare.`}</p>
    ${rows.length>1?`<p class="small muted">Strongest setup in this period: <b>${esc(rows[0][0])}</b>. Weakest: <b>${esc(rows[rows.length-1][0])}</b>. A small sample can mislead; look again after 30 trades.</p>`:""}`;}
-AFTER.premarket=()=>{$$("#pmList input").forEach(i=>i.addEventListener("change",pmSave));["#pmB","#pmL","#pmN","#pmK","#pmP"].forEach(id=>$(id).addEventListener("input",pmSave));
+AFTER.premarket=()=>{pmSave.d=today();$$("#pmList input").forEach(i=>i.addEventListener("change",pmSave));["#pmB","#pmL","#pmN","#pmK","#pmP"].forEach(id=>$(id).addEventListener("input",pmSave));
   $("#pmR").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;pmRange=+b.dataset.d;$$("#pmR .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));pmReview();};pmReview();};
 
 /* =================================================================

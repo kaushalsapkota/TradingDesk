@@ -111,7 +111,14 @@
     return sha256js(bytes).slice(0, 24);
   };
   TDL.snapshot = null; // {at, count} once data/index.json has loaded
-  const snapIndex = () => (TDL._snapP = TDL._snapP || fetch("data/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { TDL.snapshot = j; if (j && j.at) window.TD_SNAP_AT = Math.floor(Date.parse(j.at) / 1000); return j; }));
+  const snapIndex = () => {
+    if (TDL._snapP) return TDL._snapP;
+    const p = (TDL._snapP = fetch("data/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => {
+      if (!j) { if (TDL._snapP === p) TDL._snapP = null; return null; }
+      TDL.snapshot = j; if (j.at) window.TD_SNAP_AT = Math.floor(Date.parse(j.at) / 1000); return j;
+    }));
+    return p;
+  };
   const jsonRes = (status, obj, extra) => new Response(typeof obj === "string" ? obj : JSON.stringify(obj), { status, headers: Object.assign({ "content-type": "application/json" }, extra || {}) });
   /* Live prices on a static copy: the snapshot is refreshed every 30 minutes, so each time the Desk
      refreshes, ask CNBC's public quote feed straight from the browser and lay the latest price over the
@@ -157,7 +164,9 @@
       const r0 = base.results[0].chart.result && base.results[0].chart.result[0]; if (!r0) return null;
       r0.meta = Object.assign({}, r0.meta, { regularMarketPrice: x.last, regularMarketTime: x.t, dataSource: "CNBC" });
       const qd = r0.indicators && r0.indicators.quote && r0.indicators.quote[0];
-      if (qd && qd.close && qd.close.length) { const i = qd.close.length - 1; qd.close[i] = x.last; if (qd.high) qd.high[i] = Math.max(qd.high[i] ?? x.last, x.last); if (qd.low) qd.low[i] = Math.min(qd.low[i] ?? x.last, x.last); }
+      const ts = r0.timestamp || [], li = ts.length - 1, qt = x.t > 1e12 ? x.t / 1000 : x.t;
+      const span = li > 0 ? ts[li] - ts[li - 1] : 86400, mine = li >= 0 && qt && qt >= ts[li] && qt < ts[li] + span;
+      if (mine && qd && qd.close && qd.close.length) { const i = qd.close.length - 1; qd.close[i] = x.last; if (qd.high) qd.high[i] = Math.max(qd.high[i] ?? x.last, x.last); if (qd.low) qd.low[i] = Math.min(qd.low[i] ?? x.last, x.last); }
       return JSON.stringify(base);
     }
     return null;
@@ -291,6 +300,8 @@
         try {
           const tx = idb.transaction("docs", "readwrite"), st = tx.objectStore("docs");
           paths.forEach((p) => { const r = mem.get(p); if (r) st.put(r, p); else st.delete(p); });
+          // a transaction can still abort after this returns (quota, browser shutting the store): keep the writes
+          tx.onabort = tx.onerror = () => { if (!idb) return; console.warn("Trading Desk: saving on this device failed; using local storage instead"); idb = null; paths.forEach((p) => persist(p)); };
           return;
         } catch (e) { idb = null; }
       }

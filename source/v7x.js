@@ -32,14 +32,16 @@
       return Math.max(base,(w/2.6*1000/rate+1200)/sp);};}
   /* attach the chosen narrator's recording when the scene is built */
   function attach(sc,id){if(!sc||!id)return sc;sc.__aid=id;const key=pk(),m=TDA[key]||{},a=m[id];
-    sc.__akey=key;sc.__audio=(a&&a.ch&&a.ch.length===sc.steps.length&&XA.ok&&!((XA.tries[key+"/"+id]||0)>=4))?a:null;return sc;}
+    sc.__akey=key;sc.__audio=(a&&a.ch&&a.ch.length===sc.steps.length&&XA.ok)?a:null;return sc;}
   if(typeof sceneFor==="function"){const _sf=sceneFor;sceneFor=function(id){return attach(_sf(id),id);};}
   if(typeof Player==="function"){const _P=Player;Player=function(host,sc,opt){const off=_P(host,sc,opt);try{const el=host.querySelector(".player");if(el)el.__sc=sc;}catch(e){}return off;};}
   function get(key,id){const k=key+"/"+id;if(XA.buf[k])return Promise.resolve(XA.buf[k]);if(XA.load[k])return XA.load[k];
     const c=ctx();if(!c)return Promise.reject("noctx");
     XA.load[k]=fetch(url(key,id)).then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.arrayBuffer();})
       .then(b=>new Promise((res,rej)=>{try{const p=c.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej);}catch(e){rej(e);}}))
-      .then(ab=>{XA.buf[k]=ab;delete XA.tries[k];return ab;}).catch(e=>{XA.tries[k]=(XA.tries[k]||0)+1;XA.fail[k]=String(e&&e.message||e);delete XA.load[k];
+      .then(ab=>{XA.buf[k]=ab;delete XA.tries[k];delete XA.load[k];XA.lru=(XA.lru||[]).filter(x=>x!==k);XA.lru.push(k);
+      /* keep about three decoded lessons in memory (each is several MB); never the one playing */
+      while(XA.lru.length>3){const i=XA.lru.findIndex(x=>x!==XA.cur&&x!==k);if(i<0)break;delete XA.buf[XA.lru[i]];XA.lru.splice(i,1);}return ab;}).catch(e=>{XA.tries[k]=(XA.tries[k]||0)+1;XA.fail[k]=String(e&&e.message||e);delete XA.load[k];
       if(XA.tries[k]<4)setTimeout(()=>{delete XA.fail[k];},1500*XA.tries[k]*XA.tries[k]);throw e;});
     return XA.load[k];}
   XA.get=get;

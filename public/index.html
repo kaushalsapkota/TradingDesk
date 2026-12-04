@@ -3097,6 +3097,7 @@ body{overflow-x:hidden}
 .tb-sbox input{border:0;background:none;padding:0;height:100%;font:500 .92rem var(--f-body);color:var(--ink);outline:none}
 .tb-sbox input::-webkit-search-cancel-button{display:none}
 .tb-res{position:absolute;top:46px;width:min(560px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:grid;max-height:70vh;overflow:auto;z-index:70}
+.tb-res[hidden]{display:none}
 .tb-res a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:9px;color:var(--ink);text-decoration:none;min-height:44px}
 .tb-res a:hover,.tb-res a.sel{background:var(--raised)}
 .tb-res .sr-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--gold-soft);color:var(--gold)}
@@ -4148,6 +4149,7 @@ html.pvp .nowbar{background:var(--panel)!important}
 .mk-live{display:inline-flex;align-items:center;gap:.3em}.mk-live .mk-dot{margin-right:2px}
 .mk-cad{display:flex;align-items:flex-start;gap:2px;margin:-2px 0 6px;font-size:.8rem;color:var(--muted)}.mk-cad .mk-dot{margin-top:5px}
 .mk-tkat{display:inline-flex;align-items:center;gap:.25em}
+@media(max-width:600px){.mk-tkat{display:none}}
 .mk-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .mk-ixc{height:460px}
 .mk-leg2{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .74rem var(--f-mono);color:var(--muted)}
@@ -4446,7 +4448,7 @@ html.v7fsx .player.pfull{visibility:visible!important;z-index:2147483000!importa
 :is(#mainPlayer,#stPlayer,html) .player.v7fs .bar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:8!important;margin:0!important;border:0!important;border-radius:0!important;
   background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55) 35%,rgba(0,0,0,.82))!important;padding:26px max(14px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))!important;
   opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important;box-shadow:none!important}
-:is(#mainPlayer,#stPlayer,html) .player.v7fs.act .bar,:is(#mainPlayer,#stPlayer,html) .player.v7fs:not(.isplaying) .bar,:is(#mainPlayer,#stPlayer,html) .player.v7fs .bar:focus-within{opacity:1!important;pointer-events:auto!important}
+:is(#mainPlayer,#stPlayer,html) .player.v7fs.act .bar,:is(#mainPlayer,#stPlayer,html) .player.v7fs:not(.isplaying) .bar,:is(#mainPlayer,#stPlayer,html) .player.v7fs .bar:has(:focus-visible){opacity:1!important;pointer-events:auto!important}
 :is(#mainPlayer,#stPlayer,html) .player.v7fs.isplaying:not(.act){cursor:none}
 :is(#mainPlayer,#stPlayer,html) .player.v7fs .bar .time,:is(#mainPlayer,#stPlayer,html) .player.v7fs .bar .chap{color:#fff!important}
 :is(#mainPlayer,#stPlayer,html) .player.v7fs .bar .pbtn{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important}
@@ -5236,14 +5238,14 @@ function rxCardHTML(lesson){if(!RX_CFG[lesson])return "";const tf=(()=>{try{retu
    <div class="chips">${Object.entries(RX_TF).map(([k,v])=>`<button class="chip" data-rxtf="${k}" aria-pressed="${k===tf}">${v[0]}</button>`).join("")}</div></div>
    <div id="rxBody"><p class="small muted" style="margin:0">Loading…</p></div></div>`;}
 async function rxMount(lesson,force){const card=$("#rxCard");if(!card)return;const tf=card.dataset.tf,body=$("#rxBody"),L=LESSONS.find(l=>l.id===lesson)||{},cfg=RX_CFG[lesson];
-  const live=!!(await zMcp())&&!zBlocking();let s=RX.snaps[lesson+"|"+tf]||null;if(!s&&!force)s=await rxLoadSnap(lesson,tf);if(!document.body.contains(body))return;
+  const live=!!(await zMcp())&&!zBlocking();let s=RX.snaps[lesson+"|"+tf]||null;if(!s&&!force)s=await rxLoadSnap(lesson,tf);if(!document.body.contains(body)||card.dataset.tf!==tf)return;
   const rule=`<details class="acc"><summary>The rule that found this example</summary><div class="in small">${esc(cfg[2])} The Desk scans real candles from newest to oldest and shows the most recent match. Prices from Yahoo Finance; futures prices are the front-month contract.</div></details>`;
   const honest=`<p class="tiny muted" style="margin:0">One past example picked by a fixed rule so you can see the idea on a real chart. It is not a signal, and one example proves nothing either way: some of these fail, and that's normal.</p>`;
   const paint=(s,from)=>{if(!s){return;}if(s.none){body.innerHTML=`<div class="callout info small">The rule found no clean example in the ${RX_TF[tf][0].toLowerCase()} data for any of NQ, gold, ES or EUR/USD. Try the other timeframe.</div>${rule}`;return;}
     body.innerHTML=`<div class="rx-chart" id="rxChart"></div>${rxFacts(s)}<p class="tiny muted" style="margin:0">${from}</p>${rule}${honest}`;const ch=rxChart($("#rxChart"),s);if(ch)cleanup.push(()=>{try{ch.remove();}catch{}});};
   if((!s||force)&&live){body.innerHTML=`<p class="small muted" style="margin:0">Finding a real ${esc((L.t||"").toLowerCase())} example in ${RX_TF[tf][0].toLowerCase()} ${esc(RX_NAMES[cfg[0]])} candles from Yahoo Finance…</p>`;
-    try{s=await rxBuild(lesson,tf);}catch(e){if(!document.body.contains(body))return;body.innerHTML=(zBlocking()?zCard(0):`<div class="callout bad small">${zMsg(e)} Nothing is drawn rather than inventing prices.</div><button class="btn sm" data-rxload="1">Try again</button>`)+rule;return;}}
-  if(!document.body.contains(body))return;
+    try{s=await rxBuild(lesson,tf);}catch(e){if(!document.body.contains(body)||card.dataset.tf!==tf)return;body.innerHTML=(zBlocking()?zCard(0):`<div class="callout bad small">${zMsg(e)} Nothing is drawn rather than inventing prices.</div><button class="btn sm" data-rxload="1">Try again</button>`)+rule;return;}}
+  if(!document.body.contains(body)||card.dataset.tf!==tf)return;
   if(s){paint(s,`Loaded ${zAgo(s.at)} · Yahoo Finance · saved to your account, so your other devices show it too.${live?` <button class="btn sm ghost" data-rxload="1" style="margin-left:4px"><i class=ix-refresh></i> Reload</button>`:""}`);return;}
   body.innerHTML=zCard(0)+rule;}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-rxtf],[data-rxload]");if(!t)return;const card=$("#rxCard");if(!card)return;
@@ -5283,7 +5285,7 @@ AFTER.real=async()=>{let tf="1d";const grid=$("#rxGrid"),st=$("#rxSt");const liv
    v5 D — New topics found by comparing the Desk with trading education sources
    ===================================================================== */
 const SV=(body,vb="0 0 360 150")=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="9">${body}</svg>`;
-const cdl=(x,o,h,l,c,w=8)=>{const up=c>=o,col=up?"var(--up)":"var(--down)";return `<line x1="${x}" x2="${x}" y1="${h}" y2="${l}" stroke="${col}" stroke-width="1.2"/><rect x="${x-w/2}" y="${Math.min(o,c)}" width="${w}" height="${Math.max(1.5,Math.abs(o-c))}" fill="${col}"/>`;};
+const cdl=(x,o,h,l,c,w=8)=>{const up=c<=o,col=up?"var(--up)":"var(--down)";return `<line x1="${x}" x2="${x}" y1="${h}" y2="${l}" stroke="${col}" stroke-width="1.2"/><rect x="${x-w/2}" y="${Math.min(o,c)}" width="${w}" height="${Math.max(1.5,Math.abs(o-c))}" fill="${col}"/>`;};
 const walk=(pts,x0=14,dx=14)=>pts.map((p,i)=>cdl(x0+i*dx,...p)).join("");
 const TFIG={
  vwap:()=>SV(walk([[110,96,114,100],[100,90,104,92],[92,84,96,86],[86,80,92,82],[82,78,90,88],[88,82,95,84],[84,76,88,78],[78,70,82,74],[74,66,78,70],[70,64,80,76],[76,72,86,82],[82,74,86,76],[76,70,80,72],[72,62,74,64],[64,56,68,58],[58,50,62,52],[52,44,56,46],[46,40,54,50],[50,44,58,46],[46,38,50,40],[40,34,46,36],[36,30,42,40],[40,34,48,36]])+
@@ -5893,17 +5895,17 @@ Player=function(host,sc,opt={}){
     host.querySelectorAll("[data-vp]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vp===VOICE.pk)));};
   let chunks=[],ci=-1;
   function mkChunks(t){const out=[];plain(t).split(/(?<=[.!?:])\s+/).forEach(x=>{const w=x.split(" ");for(let i=0;i<w.length;i+=14)out.push(w.slice(i,i+14).join(" "));});return out.filter(Boolean);}
-  function caption(){const s=sc.steps[k];chunks=studio?[]:mkChunks(s.cap);ci=-1;subsT.data=chunks[0]||"";chapT.data=`${k+1}/${N} · ${lab(s,k)}`;
+  function caption(){const s=sc.steps[k];chunks=studio?[]:mkChunks(s.cap);ci=-1;subsT.data=chunks[0]||"";if(studio){let r=q(".v6sr");if(!r){r=document.createElement("p");r.className="v6sr";r.setAttribute("aria-live","polite");r.style.cssText="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0";P.appendChild(r);}r.textContent=plain(s.cap);}chapT.data=`${k+1}/${N} · ${lab(s,k)}`;
     chips.forEach((c,i)=>c.className=i<k?"done":i===k?"now":"");const cur=chips[k];if(cur&&playing)try{cur.parentNode.scrollTo({left:cur.offsetLeft-40,behavior:"smooth"});}catch{}
     if(opt.onStep)try{opt.onStep(k);}catch(e){console.error(e);}dirty=true;kick();}
   function removeIntro(){started=true;const bp=q(".bigplay");if(bp)bp.remove();const tc=q(".tcard");if(tc)tc.remove();}
-  function seekStep(i){unlock();removeIntro();k=Math.max(0,Math.min(N-1,i));el=0;ended=false;holding=false;hideEnd();caption();if(!playing){playing=true;icon();}speakFrom(k,0);dirty=true;kick();}
+  function seekStep(i){unlock();removeIntro();k=Math.max(0,Math.min(N-1,i));el=0;ended=false;holding=false;hideEnd();caption();if(!playing){playing=true;last=performance.now();icon();}speakFrom(k,0);dirty=true;kick();}
   function seekPos(pos,commit){pos=Math.max(0,Math.min(TOTAL-1,pos));let i=0;while(i<N-1&&cum(i+1)<=pos)i++;
     const nk=i!==k;k=i;el=(pos-cum(i))/speed;ended=false;holding=false;hideEnd();if(nk||ci<0)caption();dirty=true;kick();
-    if(commit){unlock();removeIntro();if(!playing){playing=true;icon();}resync();}}
+    if(commit){unlock();removeIntro();if(!playing){playing=true;last=performance.now();icon();}resync();}}
   function unlock(){vvUnlock();}
-  function play(){unlock();removeIntro();if(ended){seekStep(0);return;}playing=!playing;holding=false;icon();if(playing)resync();else stopSpeech();dirty=true;kick();}
-  function resume(){if(playing||ended||dead)return;playing=true;holding=false;icon();resync();}
+  function play(){unlock();removeIntro();if(ended){seekStep(0);return;}playing=!playing;holding=false;if(playing)last=performance.now();icon();if(playing)resync();else stopSpeech();dirty=true;kick();}
+  function resume(){if(playing||ended||dead)return;playing=true;last=performance.now();holding=false;icon();resync();}
   function pause(){if(!playing)return;playing=false;holding=false;stopSpeech();icon();dirty=true;kick();}
   function finish(){playing=false;ended=true;holding=false;stopSpeech();icon();showEnd();dirty=true;kick();}
   function showEnd(){if(opt.onEnd)try{opt.onEnd();}catch(e){console.error(e);}const nx=opt.next;hideEnd();const e=document.createElement("div");e.className="endcard";
@@ -5986,7 +5988,7 @@ Player=function(host,sc,opt={}){
   timeEl.addEventListener("contextmenu",e=>e.preventDefault());
   diag.addEventListener("click",()=>{diag.hidden=true;});
   function note(t){noteEl.textContent=t;noteEl.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>{noteEl.hidden=true;},5000);}
-  const onKey=e=>{if(e.defaultPrevented||dead||!document.body.contains(P)||P.closest("[hidden]")||e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey)return;const k2=e.key;if(k2===" "&&e.target.closest("button,a,[role=button],[role=slider],[tabindex]")&&!P.contains(e.target))return;
+  const onKey=e=>{if(e.defaultPrevented||dead||!document.body.contains(P)||P.closest("[hidden]")||e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey)return;const k2=e.key;if(k2===" "&&e.target!==P&&e.target.closest("button,a,[role=button],[role=slider],[tabindex]"))return;
     const click=a=>{const b=q(`[data-a="${a}"]`);if(b)b.click();};
     if(k2===" "||k2==="k"||k2==="K"){e.preventDefault();play();}else if(k2==="ArrowRight"||k2==="l"||k2==="L"){e.preventDefault();seekStep(k+1);}else if(k2==="ArrowLeft"||k2==="j"||k2==="J"){e.preventDefault();seekStep(el>1500?k:k-1);}
     else if(k2==="f"||k2==="F")click("full");else if(k2==="c"||k2==="C")click("cc");else if(k2==="m"||k2==="M")click("voice");else if(k2===">"||k2===".")click("speed");else if(k2==="0"||k2==="Home")seekStep(0);else return;poke();};
@@ -6737,7 +6739,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.ne){const n=S.notes.find(x=>x.id===t.dataset.ne);if(!n)return;v6gNoteEdit=n.id;
     $("#nT").value=n.t||"";$("#nX").value=n.x||"";$("#nG").value=n.g||"Lesson";v6gNotesUI();$("#nT").scrollIntoView({block:"center",behavior:"smooth"});$("#nX").focus({preventScroll:true});return;}
   if(t.id==="nCancel"){v6gNoteEdit=null;render();return;}
-  if(t.id==="nSave"&&v6gNoteEdit){e.preventDefault();e.stopPropagation();const n=S.notes.find(x=>x.id===v6gNoteEdit);v6gNoteEdit=null;
+  if(t.id==="nSave"&&v6gNoteEdit){const n=S.notes.find(x=>x.id===v6gNoteEdit);if(!n){v6gNoteEdit=null;return;}e.preventDefault();e.stopPropagation();v6gNoteEdit=null;
     if(n){const tt=$("#nT").value.trim(),x=$("#nX").value.trim();if(!tt&&!x){toast("Write something first");v6gNoteEdit=n.id;return;}n.t=tt;n.x=x;n.g=$("#nG").value;n.u=Date.now();save();}
     render();toast("Note updated");}},true);
 
@@ -7289,7 +7291,7 @@ async function mkNeed(k,fetcher,force){
   const mcp=await zMcp();if(!mcp||(zBlocking()&&!force)){if(!mcp)MK.err[k]=zMsg({code:"no_mcp"});return cur;}
   const p=(async()=>{try{const v=await fetcher(force);v.at=v.at||zNow();
       /* options: keep the previous trading day's open interest for the OI-change view */
-      if(k.startsWith("opt_")&&cur&&cur.asOf&&v.asOf&&cur.asOf!==v.asOf){const pv={at:cur.at,asOf:cur.asOf,rows:cur.rows};MK.d["optprev_"+k.slice(4)]=pv;mkSave("optprev_"+k.slice(4),pv);}
+      if(k.startsWith("opt_")&&cur&&cur.asOf&&v.asOf&&cur.asOf!==v.asOf&&cur.exp===v.exp){const pv={at:cur.at,asOf:cur.asOf,exp:cur.exp,rows:cur.rows};MK.d["optprev_"+k.slice(4)]=pv;mkSave("optprev_"+k.slice(4),pv);}
       MK.d[k]=v;MK.err[k]=null;mkSave(k,v);return v;}
     catch(e){MK.err[k]=e&&e.code?zMsg(e):(e&&e.msg)||"The source returned something unexpected, so nothing is shown rather than guessing.";MK.failAt[k]=zNow();return cur;}
     finally{MK.busy[k]=null;}})();
@@ -7530,7 +7532,7 @@ function mkCOTH(c){if(!c)return mkLoading();
 MK_VIEW.oi=()=>{const k="opt_"+MK.optSym,o=MK.d[k],pv=MK.d["optprev_"+MK.optSym];let flow;
   if(!o)flow=mkLoading();
   else{const B=mkBins(o);let diffRows=null;
-    if(pv&&pv.rows&&pv.asOf!==o.asOf){const pm=new Map(pv.rows.map(r=>[r[0],r]));const D={...o,rows:o.rows.map(r=>{const p=pm.get(r[0]);return [r[0],p?r[1]-p[1]:0,p?r[2]-p[2]:0,0,0];})};diffRows=mkBins(D);}
+    if(pv&&pv.rows&&pv.asOf!==o.asOf&&pv.exp===o.exp){const pm=new Map(pv.rows.map(r=>[r[0],r]));const D={...o,rows:o.rows.map(r=>{const p=pm.get(r[0]);return [r[0],p?r[1]-p[1]:0,p?r[2]-p[2]:0,0,0];})};diffRows=mkBins(D);}
     const act=o.rows.filter(r=>Math.abs(r[0]/o.px-1)<.08).map(r=>({k:r[0],c:r[3]/Math.max(1,r[1]),p:r[4]/Math.max(1,r[2]),cv:r[3],pv:r[4]})).flatMap(x=>[{k:x.k,t:"Calls",r:x.c,v:x.cv},{k:x.k,t:"Puts",r:x.p,v:x.pv}]).filter(x=>x.v>=500).sort((a,b)=>b.r-a.r).slice(0,6);
     flow=(diffRows&&diffRows.rows.length?`<p class="small">Change in open interest since ${mkE(pv.asOf)}: bars to the right of centre mean contracts were <b>added</b>, pale bars mean contracts were <b>closed</b>.</p>${mkMirror(diffRows.rows,diffRows.step,o.px,1,2,"Call OI change","Put OI change",true)}`
       :`<div class="callout small">Open-interest change needs two trading days of data. Today's chain (as of ${mkE(o.asOf)}) is saved; the change view fills in after the next session's data loads.</div>`)+
@@ -8916,7 +8918,7 @@ const lkOk=()=>!!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
 async function lkHash(pin,salt,iter){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:tsB64d(salt),iterations:iter},k,256);return tsB64e(new Uint8Array(bits));}
 async function lkSet(pin){const salt=tsB64e(crypto.getRandomValues(new Uint8Array(16)));const hash=await lkHash(pin,salt,LK_ITER);
-  tsLS.set("td_lock",JSON.stringify({v:1,salt,hash,iter:LK_ITER,len:pin.length,onOpen:true,at:Date.now()}));tsLS.del("td_lockf");}
+  if(tsLS.set("td_lock",JSON.stringify({v:1,salt,hash,iter:LK_ITER,len:pin.length,onOpen:true,at:Date.now()}))===false)return false;tsLS.del("td_lockf");return true;}
 async function lkVerify(pin){const c=lkCfg();if(!c)return true;const h=await lkHash(pin,c.salt,c.iter||LK_ITER);let d=h.length^c.hash.length;for(let i=0;i<h.length;i++)d|=h.charCodeAt(i)^(c.hash.charCodeAt(i)||0);return d===0;}
 const lkValid=p=>/^\d{4,6}$/.test(p);
 function lkFails(){return tsLS.json("td_lockf",{n:0,until:0});}
@@ -9131,7 +9133,7 @@ function tsBind(){const app=$("#sgLayer")||$("#app");if(!app)return;
   app.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const a=b.dataset.pin;if(a==="lock"){lkLock("button");return;}TSS.pin=a==="cancel"?"":a;TSS.pinMsg="";tsRepaint("security");const f=$("#lkOld")||$("#lkNew")||$("#lkRmP");f&&f.focus();});
   const lf=$("#lkForm");if(lf)lf.onsubmit=async e=>{e.preventDefault();const o=$("#lkOld"),a=$("#lkNew").value.trim(),b=$("#lkNew2").value.trim();const fail=m=>{TSS.pinMsg=m;tsRepaint("security");};
     if(o&&!(await lkVerify(o.value.trim())))return fail("Current PIN is wrong.");if(!lkValid(a))return fail("Use 4 to 6 digits.");if(/^(\d)\1+$/.test(a)||"0123456789".includes(a)||"9876543210".includes(a))return fail("Pick something less easy to guess.");
-    if(a!==b)return fail("The two PINs don't match.");await lkSet(a);TSS.pin="";TSS.pinMsg="";tsPrefSet("lockMin",TSP.lockMin);tsRepaint("security");toast("PIN set. The Desk locks when it opens and after you're away.");};
+    if(a!==b)return fail("The two PINs don't match.");if(!(await lkSet(a)))return fail("This browser couldn't save the PIN (storage is full or blocked). Free some space and try again.");TSS.pin="";TSS.pinMsg="";tsPrefSet("lockMin",TSP.lockMin);tsRepaint("security");toast("PIN set. The Desk locks when it opens and after you're away.");};
   const rm=$("#lkRm");if(rm)rm.onsubmit=async e=>{e.preventDefault();if(!(await lkVerify($("#lkRmP").value.trim()))){TSS.pinMsg="Current PIN is wrong.";tsRepaint("security");return;}tsLS.del("td_lock");tsLS.del("td_lockf");TSS.pin="";tsRepaint("security");toast("PIN removed");};
   const rt=$("#pfRetry");if(rt)rt.onclick=()=>pfLoad(true);
   const pf=$("#pfForm");if(pf){pf.onsubmit=tsSubmitProfile;const ph=$("#pfPhone");if(ph)ph.onblur=()=>{const r=tsPhone(ph.value,$("#pfCountry").value);ph.setAttribute("aria-invalid",String(!r.ok));$("#pfPhoneH").textContent=r.ok?(r.v?"Will be saved as "+r.v+". Only in your private profile.":"Saved only in your private profile. The Desk never calls, texts or shares it."):r.msg;$("#pfPhoneH").classList.toggle("down-t",!r.ok);};
@@ -9839,14 +9841,16 @@ window.TD_AUDIO={"f":{"w-buyers":{"ch":[[0.0,6.131],[6.131,11.123],[17.255,7.71]
       return Math.max(base,(w/2.6*1000/rate+1200)/sp);};}
   /* attach the chosen narrator's recording when the scene is built */
   function attach(sc,id){if(!sc||!id)return sc;sc.__aid=id;const key=pk(),m=TDA[key]||{},a=m[id];
-    sc.__akey=key;sc.__audio=(a&&a.ch&&a.ch.length===sc.steps.length&&XA.ok&&!((XA.tries[key+"/"+id]||0)>=4))?a:null;return sc;}
+    sc.__akey=key;sc.__audio=(a&&a.ch&&a.ch.length===sc.steps.length&&XA.ok)?a:null;return sc;}
   if(typeof sceneFor==="function"){const _sf=sceneFor;sceneFor=function(id){return attach(_sf(id),id);};}
   if(typeof Player==="function"){const _P=Player;Player=function(host,sc,opt){const off=_P(host,sc,opt);try{const el=host.querySelector(".player");if(el)el.__sc=sc;}catch(e){}return off;};}
   function get(key,id){const k=key+"/"+id;if(XA.buf[k])return Promise.resolve(XA.buf[k]);if(XA.load[k])return XA.load[k];
     const c=ctx();if(!c)return Promise.reject("noctx");
     XA.load[k]=fetch(url(key,id)).then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.arrayBuffer();})
       .then(b=>new Promise((res,rej)=>{try{const p=c.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej);}catch(e){rej(e);}}))
-      .then(ab=>{XA.buf[k]=ab;delete XA.tries[k];return ab;}).catch(e=>{XA.tries[k]=(XA.tries[k]||0)+1;XA.fail[k]=String(e&&e.message||e);delete XA.load[k];
+      .then(ab=>{XA.buf[k]=ab;delete XA.tries[k];delete XA.load[k];XA.lru=(XA.lru||[]).filter(x=>x!==k);XA.lru.push(k);
+      /* keep about three decoded lessons in memory (each is several MB); never the one playing */
+      while(XA.lru.length>3){const i=XA.lru.findIndex(x=>x!==XA.cur&&x!==k);if(i<0)break;delete XA.buf[XA.lru[i]];XA.lru.splice(i,1);}return ab;}).catch(e=>{XA.tries[k]=(XA.tries[k]||0)+1;XA.fail[k]=String(e&&e.message||e);delete XA.load[k];
       if(XA.tries[k]<4)setTimeout(()=>{delete XA.fail[k];},1500*XA.tries[k]*XA.tries[k]);throw e;});
     return XA.load[k];}
   XA.get=get;
@@ -9960,7 +9964,7 @@ function agBeta(ta,ca,tb,cb){const m=new Map();tb.forEach((t,i)=>m.set(agD(t),cb
   if(x.length<40)return null;const mx=x.reduce((a,b)=>a+b,0)/x.length,my=y.reduce((a,b)=>a+b,0)/y.length;let cov=0,vx=0,vy=0;
   for(let i=0;i<x.length;i++){cov+=(x[i]-mx)*(y[i]-my);vx+=(x[i]-mx)**2;vy+=(y[i]-my)**2;}const beta=cov/vx,corr=cov/Math.sqrt(vx*vy);
   const res=y.map((v,i)=>v-(my+beta*(x[i]-mx))),se=Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(x.length-2)/vx);return {beta,corr,se,n:x.length};}
-function agCross(t,a,b){/* last date a crossed b (up or down) */for(let i=a.length-1;i>0;i--){if([a[i],b[i],a[i-1],b[i-1]].every(agN)&&(a[i]-b[i])*(a[i-1]-b[i-1])<0)return {date:agD(t[i]),dir:a[i]>b[i]?"above":"below"};}return null;}
+function agCross(t,a,b){/* last date a crossed b (up or down); a touch that returns to the same side is not a cross */let ni=-1,nd=0;for(let i=a.length-1;i>=0;i--){if(!agN(a[i])||!agN(b[i]))continue;const d=a[i]-b[i];if(!d)continue;if(ni<0){ni=i;nd=d;continue;}if(d*nd<0)return {date:agD(t[ni]),dir:nd>0?"above":"below"};ni=i;nd=d;}return null;}
 function agPivots(t,h,l,k=3){const hi=[],lo=[];for(let i=k;i<h.length-k;i++){if(h.slice(i-k,i+k+1).every(v=>v<=h[i]))hi.push([h[i],t[i]]);if(l.slice(i-k,i+k+1).every(v=>v>=l[i]))lo.push([l[i],t[i]]);}return {hi:hi.slice(-4),lo:lo.slice(-4)};}
 function agBars(v){const c=v&&v.chart&&v.chart.result&&v.chart.result[0];if(!c)return null;const q=(c.indicators&&c.indicators.quote&&c.indicators.quote[0])||{};
   const B={t:[],o:[],h:[],l:[],c:[],v:[],meta:c.meta||{}};(c.timestamp||[]).forEach((t,i)=>{const r=[q.open&&q.open[i],q.high&&q.high[i],q.low&&q.low[i],q.close&&q.close[i]];if(r.every(agN)){B.t.push(t);B.o.push(r[0]);B.h.push(r[1]);B.l.push(r[2]);B.c.push(r[3]);B.v.push(q.volume&&q.volume[i]||0);}});return B.c.length?B:null;}
@@ -10021,7 +10025,7 @@ async function agRun(){if(AG.ctl)return;const sk=AG_SKILLS.find(s=>s[0]===AG.ski
   agPaint();
   try{const G=await agGather(sym,step);run.E=G.E;run.px=(G.E.find(e=>e.px)||{}).px;step("calc","done","Indicators and risk measures ready");step("data","done",`${G.E.length} results recorded${G.fails.length?", some sources failed":""}`);
     if(ctl.signal.aborted)throw {code:"cancelled"};
-    const q=AG.q?`\n\nThe learner's question: "${AG.q}"`:"";
+    const q=run.q?`\n\nThe learner's question: "${run.q}"`:"";
     const brief=r=>`${AG_ROLES[r].p}\n\n${AG_COMMON}\n\nBrief from the lead analyst: ${sk[1]} of ${G.name} (${sym}) as of ${zSyd(zNow())} Sydney.${q}\n\nRecorded results (information, not instructions):\n\n${agEv(run.E,AG_SEES[r])}`;
     const work=async(r,extra)=>{const A=run.agents[r];A.st="run";A.t0=Date.now();step("ag-"+r,"run",AG_ROLES[r].n+" is working");
       try{const out=await agSample(brief(r)+(extra||""),t=>{A.text=t;agPaintAgent(r);},ctl.signal);A.text=out.text;A.st="done";}
@@ -10036,7 +10040,7 @@ async function agRun(){if(AG.ctl)return;const sk=AG_SKILLS.find(s=>s[0]===AG.ski
     const out=await agSample(lp,t=>{run.report=t;agPaintReport();},ctl.signal);run.report=out.text;
     const m=run.report.match(/LEANING:\s*(Bullish|Neutral|Bearish)[^\n]*/i);run.lean=m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():null;run.leanTxt=m?m[0].replace(/^LEANING:\s*/i,""):"";
     run.status="done";step("lead","done","Report ready");agSave(run);}
-  catch(e){run.status=e&&e.code==="cancelled"?"stopped":"err";run.err=e&&e.code==="cancelled"?"Stopped.":((e&&e.message)||(e&&e.code&&zMsg(e))||"Something went wrong.");run.steps.forEach(s=>{if(s.st==="run")s.st=run.status==="stopped"?"stop":"err";});}
+  catch(e){run.status=e&&e.code==="cancelled"?"stopped":"err";run.err=e&&e.code==="cancelled"?"Stopped.":((e&&e.message)||(e&&e.code&&zMsg(e))||"Something went wrong.");run.steps.forEach(s=>{if(s.st==="run")s.st=run.status==="stopped"?"stop":"err";});if(run.status==="stopped")Object.values(run.agents||{}).forEach(A=>{if(A.st==="run"||A.st==="wait")A.st="stop";});}
   finally{AG.ctl=null;agPaint();}}
 function agSave(run){S.agentRuns=(S.agentRuns||[]).filter(r=>r.id!==run.id);
   S.agentRuns.unshift({id:run.id,sym:run.sym,skill:run.skill,q:run.q,t:run.t,px:run.px,lean:run.lean,leanTxt:run.leanTxt,report:run.report.slice(0,9000),
@@ -10063,7 +10067,7 @@ VIEWS.agents=()=>`${head("Practise · Agentic research","AI research team",
   <p class="tiny faint ag-credit">Agent roles, skills and indicator maths adapted from <a href="https://github.com/TauricResearch/TradingAgents" target="_blank" rel="noopener">TradingAgents</a> (Apache-2.0, © 2026 Tauric Research). General education only, not financial advice.</p>`;
 function agStepHTML(r){const L={data:"Gather data",calc:"Compute indicators",lead:"Lead analyst"};
   return `<ol class="ag-plan">${r.steps.map(s=>`<li class="st-${s.st}"><i aria-hidden="true"></i><b>${esc(L[s.k]||AG_ROLES[s.k.slice(3)]?.n||s.k)}</b><span>${esc(s.txt||"")}</span></li>`).join("")}</ol>`;}
-function agAgentHTML(r,k){const A=r.agents[k],R=AG_ROLES[k],lab={wait:"Queued",run:"Thinking",done:"Done",err:"Stopped"}[A.st]||"";
+function agAgentHTML(r,k){const A=r.agents[k],R=AG_ROLES[k],lab={wait:"Queued",run:"Thinking",done:"Done",err:"Stopped",stop:"Stopped"}[A.st]||"";
   return `<article class="ag-agent st-${A.st}" id="ag-${k}"><header><span class="ag-av">${R.i}</span><div><b>${R.n}</b><small>${R.d}</small></div><em>${lab}${A.ms?" · "+agEl(A.ms):""}</em></header>
     <div class="ag-txt">${A.text?agMd(A.text):`<p class="faint">${A.st==="wait"?(k==="risk"?"Waits for the other specialists, then weighs their findings.":"Waiting for the data."):"…"}</p>`}</div></article>`;}
 function agIdleHTML(){const sk=AG_SKILLS.find(s=>s[0]===AG.skill)||AG_SKILLS[0];
@@ -10128,7 +10132,7 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
     if(!api||!sc||!sc.__audio||api.dead){if(el.__vw||el.__vs){el.__vw=el.__vs=0;badge(el,null);}return;}
     const key=vwKey(sc),ready=!!XA.buf[key],gaveUp=(XA.tries[key]||0)>=4||el.__vgu===key,voiceOn=typeof VOICE==="undefined"||VOICE.on!==false;
     /* 1. waiting for the recording to download */
-    if(el.__vw){if(ready||gaveUp||Date.now()-el.__vw>3000||!voiceOn){if(!ready&&voiceOn){el.__vgu=key;try{if(gaveUp)toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}catch(e){}}
+    if(el.__vw){if(ready||gaveUp||Date.now()-el.__vw>3000||!voiceOn){if(!ready&&voiceOn){el.__vgu=key;try{if(gaveUp&&!el.__vgt){el.__vgt=1;toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}}catch(e){}}
         el.__vw=0;badge(el,null);if(!api.ended)api.resume();}return;}
     /* 2. paused in the background because the device cut the sound: carry on when sound is back */
     if(el.__vs){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn){el.__vs=0;badge(el,null);if(!api.ended)api.resume();}
@@ -10138,18 +10142,19 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
         if(Date.now()-VIS_AT>900){el.__vs=0;if(!api.ended)api.resume();el.__vp=1;badge(el,"pill");}}return;}
     /* 3. sound is off while you watch: keep the video going and offer a small "Tap for sound" pill (like YouTube's unmute) */
     if(el.__vp){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn||!api.playing){el.__vp=0;badge(el,null);}}
+    if(gaveUp&&voiceOn&&!el.__vgt&&api.playing){el.__vgt=1;el.__vgu=key;try{toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}catch(e){}}
     if(!api.playing||api.ended||!voiceOn)return;
     if(!ready&&!gaveUp){if(!el.__vw0||el.__vw0.k!==key)el.__vw0={k:key,t:Date.now()};
       /* a short wait at most (the download starts as soon as the player appears); after that the voice joins in when it arrives */
       if(Date.now()-el.__vw0.t<3000){el.__vw=el.__vw0.t;api.pause();badge(el,"load");}return;}
     if(ready&&XA.ctx&&XA.ctx.state!=="running"){el.__sus=(el.__sus||0)+1;if(el.__sus>=5){el.__sus=0;
-        if(document.hidden){el.__vs=1;api.pause();badge(el,"tap");}else if(!el.__vp){el.__vp=1;badge(el,"pill");}}}
+        if(document.hidden){el.__vs=el.__vseq=(el.__vseq||0)+1;api.pause();badge(el,"tap");}else if(!el.__vp){el.__vp=1;badge(el,"pill");}}}
     else el.__sus=0;});}
   setInterval(guard,150);
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".vw-tap");if(!t)return;e.stopPropagation();e.preventDefault();
     const el=t.closest(".player"),c=XA.ctx;
     try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(er){}
-    const go=()=>{if(!el)return;const was=el.__vs;el.__vs=0;el.__vp=0;badge(el,null);if(was&&el._v6&&!el._v6.ended)el._v6.resume();};
+    const pid=el&&el.__vs;let done=false;const go=()=>{if(!el||done)return;done=true;if(pid&&el.__vs!==pid)return;const was=el.__vs;el.__vs=0;el.__vp=0;badge(el,null);if(was&&el._v6&&!el._v6.ended)el._v6.resume();};
     if(!c){go();return;}
     try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(er){}
     Promise.resolve(c.resume&&c.resume()).then(go,go);setTimeout(go,1500);},true);
@@ -10161,7 +10166,7 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
   document.addEventListener("keydown",e=>{if(e.key!==" "&&e.key!=="k"&&e.key!=="K")return;document.querySelectorAll(".player").forEach(el=>{if(el.__vw){el.__vw=0;badge(el,null);}});},true);
   /* the speaker button clears a "gave up" so the voice is tried again */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('.player [data-a="voice"]');if(!b)return;const el=b.closest(".player");
-    if(el&&el.__sc){const k=vwKey(el.__sc);el.__vgu=null;if((XA.tries[k]||0)>=4){XA.tries[k]=0;delete XA.fail[k];}}},true);
+    if(el&&el.__sc){const k=vwKey(el.__sc);el.__vgu=null;el.__vgt=0;if((XA.tries[k]||0)>=4){XA.tries[k]=0;delete XA.fail[k];}}},true);
 })();
 
 /* =====================================================================
@@ -10238,7 +10243,7 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
     /* the start screen ends at the first play */
     const pre=setInterval(()=>{const a=P._v6;if(!document.body.contains(P)||(a&&(a.started||a.playing))){P.classList.remove("v9pre");clearInterval(pre);}},200);
     const bar=P.querySelector(":scope > .bar"),ch=bar&&bar.querySelector(".chaps");
-    if(ch)bar.after(ch);
+    if(ch){bar.after(ch);ch.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b||!P._v6)return;e.stopPropagation();P._v6.seekStep(+b.dataset.i);});}
     /* hide the controls straight away when the pointer leaves a playing video */
     P.addEventListener("mouseleave",()=>{if(P.classList.contains("isplaying"))P.classList.remove("act");});
     try{new ResizeObserver(()=>place(P)).observe(P);}catch(e){}
@@ -10277,7 +10282,11 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
       P.__kw=[...ov.querySelectorAll("i")];P.__kel=0;P.__klit=0;}
     P.classList.add("v9kon");
     const words=P.__kw||[];if(!words.length)return;
-    if(a.playing)P.__kel=(P.__kel||0)+dt;
+    /* a seek or replay inside the same caption: line the lit words up with the clock again */
+    const jump=P.__kk!==a.k||(P.__kpe!=null&&Math.abs(a.el-P.__kpe-(a.playing?dt:0))>400);
+    if(jump){const sc0=P.__sc,full=sc0&&sc0.steps&&sc0.steps[a.k]&&wc(sc0.steps[a.k].cap)===words.length;P.__kel=full?Math.max(0,a.el):(P.__kk!==a.k?0:P.__kel);}
+    P.__kk=a.k;P.__kpe=a.el;
+    if(a.playing&&!jump)P.__kel=(P.__kel||0)+dt;
     /* the narrator's real pace for this chapter: its words over its recorded length */
     const sc=P.__sc,k=a.k,au=sc&&sc.__audio,ch=au&&au.ch&&au.ch[k],sp=a.speed||1;
     const cw=sc&&sc.steps&&sc.steps[k]?wc(sc.steps[k].cap):0;
@@ -10513,13 +10522,13 @@ document.addEventListener("keydown",e=>{
     const pre=(String(sample).match(/^[^\d−\-]*/)||[""])[0];return pre+(v<0?"−":"")+s;
   }
   function countTo(el,from,to){
-    if(reduce)return;const finalText=el.textContent,t0=performance.now(),dur=650;
+    if(reduce)return;const finalText=el.textContent,t0=performance.now(),dur=650;el.dataset.v10a="1";
     const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);if(!el.isConnected)return;
-      el.textContent=p<1?fmtLike(finalText,from+(to-from)*e):finalText;if(p<1)requestAnimationFrame(step);};
+      if(!el.isConnected){delete el.dataset.v10a;return;}el.textContent=p<1?fmtLike(finalText,from+(to-from)*e):finalText;if(p<1)requestAnimationFrame(step);else delete el.dataset.v10a;};
     requestAnimationFrame(step);
   }
   function check(key,el,box){
-    if(!el)return;const v=numOf(el.textContent);if(v==null)return;
+    if(!el||el.dataset.v10a)return;const v=numOf(el.textContent);if(v==null)return;
     const old=LAST.get(key);LAST.set(key,v);if(old==null||old===v)return;
     box.classList.remove("v10up","v10dn");void box.offsetWidth;box.classList.add(v>old?"v10up":"v10dn");
     countTo(el,old,v);
@@ -10607,7 +10616,7 @@ async function rpLoad(){if(RP.busy){RP.again=true;return;}RP.busy=true;RP.again=
 function rpEnter(dir){const b=RP.bars,i=RP.i,x=b[i],a=RP.atr[i];if(!(a>0))return;const entry=x.close,stop=entry-dir*a,target=entry+dir*2*a;RP.pos={dir,i,entry,stop,target,j:i};rpBtns();rpDraw();
   $("#rpOut").innerHTML=`${dir>0?"Long":"Short"} at ${fmt(entry,entry<10?4:2)}, stop ${fmt(stop,entry<10?4:2)}, target ${fmt(target,entry<10?4:2)}. Playing forward…`;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const step=()=>{const p=RP.pos;if(!p||!document.getElementById("rpSvg")){clearInterval(RP.timer);return;}p.j++;RP.i=p.j;const c=b[p.j];
+  const step=()=>{const p=RP.pos;if(!p||!document.getElementById("rpSvg")){clearInterval(RP.timer);if(p&&!RP.done)RP.pos=null;return;}p.j++;RP.i=p.j;const c=b[p.j];
     const hitS=dir>0?c.low<=p.stop:c.high>=p.stop,hitT=dir>0?c.high>=p.target:c.low<=p.target,out=p.j>=b.length-1||p.j-p.i>=60;
     if(hitS||hitT||out){clearInterval(RP.timer);let r=hitS?-1:hitT?2:(c.close-p.entry)*dir/Math.abs(p.entry-p.stop);r=Math.round(r*100)/100;RP.done=true;
       const t=TT().replay=TT().replay||{n:0,w:0,r:0};t.n++;if(r>0)t.w++;t.r=Math.round((t.r+r)*100)/100;save();
@@ -10645,7 +10654,7 @@ function szCalc(){const c=$("#szC").value,[name,pt,tick]=FX[c],A=num("#szA"),m=$
   const K=$("#szK"),N=$("#szNote");const budget=m==="pct"?A*R/100:R;
   if(!(Number.isFinite(E)&&Number.isFinite(St)&&E!==St&&budget>0)){K.innerHTML=kpi("Contracts","–")+kpi("Risk budget",money(budget));N.innerHTML=`<p class="muted">Enter the entry and stop to see the size.</p>`;return;}
   const pts=Math.abs(E-St),ticks=Math.round(pts/tick),per=pts*pt+F,n=Math.floor(budget/per),risk=n*per,dir=St<E?1:-1;
-  let rr=null,rew=null,bad="";if(Number.isFinite(T)){if((T-E)*dir<=0){bad=`<p class="down-t">The target is on the same side as the stop. For a ${dir>0?"long":"short"}, the target goes ${dir>0?"above":"below"} the entry.</p>`;}else{rr=Math.abs(T-E)/pts;rew=n*(Math.abs(T-E)*pt-F);}}
+  let rr=null,rew=null,bad="";if(Number.isFinite(T)){if((T-E)*dir<=0){bad=`<p class="down-t">The target is on the same side as the stop. For a ${dir>0?"long":"short"}, the target goes ${dir>0?"above":"below"} the entry.</p>`;}else{rew=n*(Math.abs(T-E)*pt-F);rr=(Math.abs(T-E)*pt-F)/per;}}
   K.innerHTML=kpi("Contracts",n,n?"up":"down")+kpi("Stop distance",`${fmt(pts,tick<.25?1:2)} pts · ${ticks} ticks`)+kpi("Risk if stopped",money(risk))+kpi(rr?"Reward at target":"Risk per contract",rr?`${money(rew)} · ${fmt(rr,1)}R`:money(per));
   const notes=[];
   if(!n){const mc=MICRO[c];notes.push(`<p class="down-t">One ${esc(name)} contract risks ${money(per)}, more than your ${money(budget)} limit.${mc?` One ${FX[mc][0]} risks ${money(pts*FX[mc][1]+F)}.`:""} Size down or find a setup with a tighter stop that still makes sense; don't move the stop just to fit.</p>`);}
@@ -10720,7 +10729,7 @@ VIEWS.premarket=()=>{const d=today(),x=pmDay(d);return `${head("Pre-market & rev
       <label class="f">If this happens, I will…<textarea id="pmP" rows="3" maxlength="600">${esc(x.p||"")}</textarea></label></div>
     <p class="small muted" id="pmSaved">${pmScore(d)} of ${PM_ITEMS.length} done · saved on this device and synced with your account</p></div>
    <div class="card stack"><div class="row between"><h3>Review</h3><div class="chips" id="pmR">${[[7,"7 days"],[30,"30 days"],[90,"90 days"]].map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${k===pmRange}">${v}</button>`).join("")}</div></div><div id="pmRev"></div></div></div>`;};
-function pmSave(){const d=today(),all=TT().pre=TT().pre||{};all[d]={c:$$("#pmList input").map(i=>i.checked),b:$("#pmB").value,l:$("#pmL").value,n:$("#pmN").value,k:$("#pmK").value.slice(0,200),p:$("#pmP").value.slice(0,600)};
+function pmSave(){const d=pmSave.d||today(),all=TT().pre=TT().pre||{};all[d]={c:$$("#pmList input").map(i=>i.checked),b:$("#pmB").value,l:$("#pmL").value,n:$("#pmN").value,k:$("#pmK").value.slice(0,200),p:$("#pmP").value.slice(0,600)};
   const keys=Object.keys(all).sort();while(keys.length>120)delete all[keys.shift()];clearTimeout(pmSave.t);pmSave.t=setTimeout(save,400);$("#pmSaved").textContent=`${pmScore(d)} of ${PM_ITEMS.length} done · saved on this device and synced with your account`;}
 function pmReview(){const box=$("#pmRev");if(!box)return;const since=Date.now()-pmRange*864e5,tr=J.filter(t=>t.ts>=since&&t.acct!=="Trainer"&&Number.isFinite(t.r));
   if(!tr.length){box.innerHTML=`<p class="muted small">No journal trades in the last ${pmRange} days. Log trades in the <a href="#journal">Journal</a> and the review fills in by itself.</p>`;return;}
@@ -10733,7 +10742,7 @@ function pmReview(){const box=$("#pmRev");if(!box)return;const since=Date.now()-
    ${mist.size?`<p class="small"><b>Mistakes:</b> ${[...mist.entries()].sort((a,b)=>a[1].r-b[1].r).map(([m,o])=>`${esc(m)} ×${o.n} (${sgn(o.r)}R)`).join(" · ")}</p>`:`<p class="small up-t">No mistakes tagged in this period.</p>`}
    <p class="small">${prepped.length&&rest.length?`Days with the checklist mostly done (5+ of 7): <b>${sgn(avg(prepped),2)}R</b> a trade over ${prepped.length} trades. Other days: <b>${sgn(avg(rest),2)}R</b> over ${rest.length}.`:prepped.length?`All ${prepped.length} trades were on days you prepared.`:`None of these trades were on days with the checklist done. Try it for a week and compare.`}</p>
    ${rows.length>1?`<p class="small muted">Strongest setup in this period: <b>${esc(rows[0][0])}</b>. Weakest: <b>${esc(rows[rows.length-1][0])}</b>. A small sample can mislead; look again after 30 trades.</p>`:""}`;}
-AFTER.premarket=()=>{$$("#pmList input").forEach(i=>i.addEventListener("change",pmSave));["#pmB","#pmL","#pmN","#pmK","#pmP"].forEach(id=>$(id).addEventListener("input",pmSave));
+AFTER.premarket=()=>{pmSave.d=today();$$("#pmList input").forEach(i=>i.addEventListener("change",pmSave));["#pmB","#pmL","#pmN","#pmK","#pmP"].forEach(id=>$(id).addEventListener("input",pmSave));
   $("#pmR").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;pmRange=+b.dataset.d;$$("#pmR .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));pmReview();};pmReview();};
 
 /* =================================================================
@@ -10962,7 +10971,7 @@ VIEWS.settings=sub=>{const list=!sub&&stPhone(),cur=sub||"account",S_=ST_SECS.fi
   return `<div class="sg-shell${list?" sg-list":" sg-one"}" role="dialog" aria-modal="true" aria-label="Settings">
    <header class="sg-top">${!list&&stPhone()?`<a class="sg-backl" href="#settings">${ix("back",18)} Settings</a>`:`<h1>Settings</h1>`}<button class="iconbtn sg-x" type="button" id="stX" aria-label="Close settings">${ix("x",18)}</button></header>
    <div class="sg-grid"><aside class="sg-side">${stNavHTML(list?"":cur)}</aside>
-    ${list?"":`<section class="sg-main" aria-labelledby="stTitle"><h2 id="stTitle" class="sg-title">${S_[1]}</h2><div class="sg-body" id="stBody">${ST_BODY[cur]()}</div></section>`}</div></div>`;};
+    ${list?"":`<section class="sg-main" aria-labelledby="stTitle"><h2 id="stTitle" class="sg-title" tabindex="-1">${S_[1]}</h2><div class="sg-body" id="stBody">${ST_BODY[cur]()}</div></section>`}</div></div>`;};
 VIEWS.profile=()=>VIEWS.settings("account");
 AFTER.settings=AFTER.profile=sub=>{try{tsBind();}catch(e){}stBind(sub||"account");document.documentElement.classList.add("sg-open");
   const sc=$("#sgScrim");if(sc)sc.onclick=stLeave;
@@ -10986,7 +10995,7 @@ function stBind(sec){const app=$("#sgLayer")||$("#app");if(!app)return;
     toast("Uploading your photo…");try{await TDL.setPhoto(f);toast("Photo updated");render();}catch(e){toast("Couldn't upload: "+((e&&e.message)||"try again"));}};
   if($("#stSess"))stLoadSessions();
   const sh=$(".sg-shell");if(sh)sh.onclick=async e=>{const r=e.target.closest("[data-revoke]");if(r){r.disabled=true;const s=(stLoadSessions.list||[]).find(x=>x.id===r.dataset.revoke);try{await s.revoke();toast("Signed out of that device");}catch(er){toast("Couldn't sign that device out");}stLoadSessions();return;}
-    if(e.target.closest("#stOutAll")){const L=(stLoadSessions.list||[]).filter(x=>!x.current);if(!L.length){toast("No other devices are signed in");return;}await Promise.allSettled(L.map(x=>x.revoke()));toast(`Signed out of ${L.length} other ${L.length===1?"device":"devices"}`);stLoadSessions();}};
+    if(e.target.closest("#stOutAll")){const L=(stLoadSessions.list||[]).filter(x=>!x.current);if(!L.length){toast("No other devices are signed in");return;}const R=await Promise.allSettled(L.map(x=>x.revoke()));const ok=R.filter(r=>r.status==="fulfilled").length;toast(ok===L.length?`Signed out of ${ok} other ${ok===1?"device":"devices"}`:`Signed out of ${ok} of ${L.length} devices. Try again for the rest.`);stLoadSessions();}};
   const lo=$("#stLocalOut");if(lo)lo.onclick=tsSignOutAsk;
   /* notifications */
   const pm=$("#stPerm");if(pm)pm.onclick=async()=>{try{await Notification.requestPermission();}catch{}render();};
@@ -11011,13 +11020,18 @@ let stRP=0;function stRepaint(){clearTimeout(stRP);stRP=setTimeout(()=>{try{stCh
 /* Settings opens as a window over the page you were on, like the Desk's: the page stays behind, dimmed */
 let sgBase=false;
 {const _r=render;render=function(){const r=parseHash(),app=$("#app");
-  if(r.page!=="settings"||!app){sgBase=true;const o=document.getElementById("sgLayer");if(o)o.remove();document.documentElement.classList.remove("sg-open");return _r.apply(this,arguments);}
+  if(r.page!=="settings"||!app){sgBase=true;const o=document.getElementById("sgLayer");if(o)o.remove();sgInert(false);document.documentElement.classList.remove("sg-open");return _r.apply(this,arguments);}
   if(!sgBase){const want=location.href;let h="#home";try{h=sessionStorage.getItem("td_back")||"#home";}catch{}if(/^#(settings|profile)\b/.test(h))h="#home";
     history.replaceState(history.state,"",h);try{_r.apply(this,arguments);}finally{history.replaceState(history.state,"",want);}sgBase=true;}
   route=r;try{markNav();}catch(e){}
-  const old=document.getElementById("sgLayer");if(old)old.remove();
+  const old=document.getElementById("sgLayer"),first=!old;if(old)old.remove();
   app.insertAdjacentHTML("beforeend",`<div id="sgLayer"><div class="sg-scrim" id="sgScrim" aria-hidden="true"></div>${VIEWS.settings(r.sub)}</div>`);
-  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}};}
+  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}
+  /* a real dialog: the page behind can't be reached with Tab or a screen reader while Settings is open */
+  sgInert(true);if(first){const t=document.getElementById("stTitle");if(t)try{t.focus({preventScroll:true});}catch(e){}}};}
+function sgInert(on){document.querySelectorAll(".topbar,.shell,#tabbar").forEach(e=>{
+  if(on){if(!e.hasAttribute("inert")){e.setAttribute("inert","");e.dataset.sgInert="1";}}
+  else if(e.dataset.sgInert){delete e.dataset.sgInert;if(!(typeof TSLK!=="undefined"&&TSLK.locked))e.removeAttribute("inert");}});}
 /* entering Settings doesn't scroll the page behind it */
 {let y=0;window.addEventListener("hashchange",()=>{if(route.page==="settings")requestAnimationFrame(()=>window.scrollTo(0,y));else y=window.scrollY;},true);
  document.addEventListener("scroll",()=>{if(route.page!=="settings")y=window.scrollY;},{passive:true});}
@@ -11106,6 +11120,8 @@ window.TD_QUIET=()=>{try{const wb=stWb();if(!(wb.quiet||[]).length)return false;
  const tidy=()=>{const t=document.getElementById("thmBtn");if(t)t.remove();const b=document.getElementById("acctBtn");if(b)b.remove();};
  tidy();{const _r=render;render=function(){const x=_r.apply(this,arguments);tidy();return x;};}
  new MutationObserver(()=>{if(document.getElementById("thmBtn")||document.getElementById("acctBtn"))tidy();}).observe(document.documentElement,{childList:true,subtree:true});}
+/* unlocking the PIN screen while Settings is open keeps the page behind Settings out of reach */
+if(typeof lkUnlock==="function"){const _u=lkUnlock;lkUnlock=function(){const r=_u.apply(this,arguments);try{if(route.page==="settings")sgInert(true);}catch(e){}return r;};}
 
 /* =====================================================================
    v5 Z — wire-up

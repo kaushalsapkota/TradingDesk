@@ -200,6 +200,7 @@
 .mk-live{display:inline-flex;align-items:center;gap:.3em}.mk-live .mk-dot{margin-right:2px}
 .mk-cad{display:flex;align-items:flex-start;gap:2px;margin:-2px 0 6px;font-size:.8rem;color:var(--muted)}.mk-cad .mk-dot{margin-top:5px}
 .mk-tkat{display:inline-flex;align-items:center;gap:.25em}
+@media(max-width:600px){.mk-tkat{display:none}}
 .mk-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .mk-ixc{height:460px}
 .mk-leg2{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .74rem var(--f-mono);color:var(--muted)}

@@ -65,7 +65,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.ne){const n=S.notes.find(x=>x.id===t.dataset.ne);if(!n)return;v6gNoteEdit=n.id;
     $("#nT").value=n.t||"";$("#nX").value=n.x||"";$("#nG").value=n.g||"Lesson";v6gNotesUI();$("#nT").scrollIntoView({block:"center",behavior:"smooth"});$("#nX").focus({preventScroll:true});return;}
   if(t.id==="nCancel"){v6gNoteEdit=null;render();return;}
-  if(t.id==="nSave"&&v6gNoteEdit){e.preventDefault();e.stopPropagation();const n=S.notes.find(x=>x.id===v6gNoteEdit);v6gNoteEdit=null;
+  if(t.id==="nSave"&&v6gNoteEdit){const n=S.notes.find(x=>x.id===v6gNoteEdit);if(!n){v6gNoteEdit=null;return;}e.preventDefault();e.stopPropagation();v6gNoteEdit=null;
     if(n){const tt=$("#nT").value.trim(),x=$("#nX").value.trim();if(!tt&&!x){toast("Write something first");v6gNoteEdit=n.id;return;}n.t=tt;n.x=x;n.g=$("#nG").value;n.u=Date.now();save();}
     render();toast("Note updated");}},true);
 

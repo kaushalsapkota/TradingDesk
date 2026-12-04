@@ -2,7 +2,7 @@
    v5 D — New topics found by comparing the Desk with trading education sources
    ===================================================================== */
 const SV=(body,vb="0 0 360 150")=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="9">${body}</svg>`;
-const cdl=(x,o,h,l,c,w=8)=>{const up=c>=o,col=up?"var(--up)":"var(--down)";return `<line x1="${x}" x2="${x}" y1="${h}" y2="${l}" stroke="${col}" stroke-width="1.2"/><rect x="${x-w/2}" y="${Math.min(o,c)}" width="${w}" height="${Math.max(1.5,Math.abs(o-c))}" fill="${col}"/>`;};
+const cdl=(x,o,h,l,c,w=8)=>{const up=c<=o,col=up?"var(--up)":"var(--down)";return `<line x1="${x}" x2="${x}" y1="${h}" y2="${l}" stroke="${col}" stroke-width="1.2"/><rect x="${x-w/2}" y="${Math.min(o,c)}" width="${w}" height="${Math.max(1.5,Math.abs(o-c))}" fill="${col}"/>`;};
 const walk=(pts,x0=14,dx=14)=>pts.map((p,i)=>cdl(x0+i*dx,...p)).join("");
 const TFIG={
  vwap:()=>SV(walk([[110,96,114,100],[100,90,104,92],[92,84,96,86],[86,80,92,82],[82,78,90,88],[88,82,95,84],[84,76,88,78],[78,70,82,74],[74,66,78,70],[70,64,80,76],[76,72,86,82],[82,74,86,76],[76,70,80,72],[72,62,74,64],[64,56,68,58],[58,50,62,52],[52,44,56,46],[46,40,54,50],[50,44,58,46],[46,38,50,40],[40,34,46,36],[36,30,42,40],[40,34,48,36]])+

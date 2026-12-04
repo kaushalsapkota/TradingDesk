@@ -62,7 +62,7 @@ async function mkNeed(k,fetcher,force){
   const mcp=await zMcp();if(!mcp||(zBlocking()&&!force)){if(!mcp)MK.err[k]=zMsg({code:"no_mcp"});return cur;}
   const p=(async()=>{try{const v=await fetcher(force);v.at=v.at||zNow();
       /* options: keep the previous trading day's open interest for the OI-change view */
-      if(k.startsWith("opt_")&&cur&&cur.asOf&&v.asOf&&cur.asOf!==v.asOf){const pv={at:cur.at,asOf:cur.asOf,rows:cur.rows};MK.d["optprev_"+k.slice(4)]=pv;mkSave("optprev_"+k.slice(4),pv);}
+      if(k.startsWith("opt_")&&cur&&cur.asOf&&v.asOf&&cur.asOf!==v.asOf&&cur.exp===v.exp){const pv={at:cur.at,asOf:cur.asOf,exp:cur.exp,rows:cur.rows};MK.d["optprev_"+k.slice(4)]=pv;mkSave("optprev_"+k.slice(4),pv);}
       MK.d[k]=v;MK.err[k]=null;mkSave(k,v);return v;}
     catch(e){MK.err[k]=e&&e.code?zMsg(e):(e&&e.msg)||"The source returned something unexpected, so nothing is shown rather than guessing.";MK.failAt[k]=zNow();return cur;}
     finally{MK.busy[k]=null;}})();
@@ -303,7 +303,7 @@ function mkCOTH(c){if(!c)return mkLoading();
 MK_VIEW.oi=()=>{const k="opt_"+MK.optSym,o=MK.d[k],pv=MK.d["optprev_"+MK.optSym];let flow;
   if(!o)flow=mkLoading();
   else{const B=mkBins(o);let diffRows=null;
-    if(pv&&pv.rows&&pv.asOf!==o.asOf){const pm=new Map(pv.rows.map(r=>[r[0],r]));const D={...o,rows:o.rows.map(r=>{const p=pm.get(r[0]);return [r[0],p?r[1]-p[1]:0,p?r[2]-p[2]:0,0,0];})};diffRows=mkBins(D);}
+    if(pv&&pv.rows&&pv.asOf!==o.asOf&&pv.exp===o.exp){const pm=new Map(pv.rows.map(r=>[r[0],r]));const D={...o,rows:o.rows.map(r=>{const p=pm.get(r[0]);return [r[0],p?r[1]-p[1]:0,p?r[2]-p[2]:0,0,0];})};diffRows=mkBins(D);}
     const act=o.rows.filter(r=>Math.abs(r[0]/o.px-1)<.08).map(r=>({k:r[0],c:r[3]/Math.max(1,r[1]),p:r[4]/Math.max(1,r[2]),cv:r[3],pv:r[4]})).flatMap(x=>[{k:x.k,t:"Calls",r:x.c,v:x.cv},{k:x.k,t:"Puts",r:x.p,v:x.pv}]).filter(x=>x.v>=500).sort((a,b)=>b.r-a.r).slice(0,6);
     flow=(diffRows&&diffRows.rows.length?`<p class="small">Change in open interest since ${mkE(pv.asOf)}: bars to the right of centre mean contracts were <b>added</b>, pale bars mean contracts were <b>closed</b>.</p>${mkMirror(diffRows.rows,diffRows.step,o.px,1,2,"Call OI change","Put OI change",true)}`
       :`<div class="callout small">Open-interest change needs two trading days of data. Today's chain (as of ${mkE(o.asOf)}) is saved; the change view fills in after the next session's data loads.</div>`)+
