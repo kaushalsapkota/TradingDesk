@@ -67,8 +67,12 @@
       if (!m || sentReports.has(k) || sentReports.size >= 4 || location.protocol === "file:") return;
       sentReports.add(k);
       const body = JSON.stringify({ kind, message: m, page: location.href });
-      if (navigator.sendBeacon && navigator.sendBeacon("/api/report", new Blob([body], { type: "application/json" }))) return;
-      fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+      const send = () => {
+        if (navigator.sendBeacon && navigator.sendBeacon("/api/report", new Blob([body], { type: "application/json" }))) return;
+        fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+      };
+      // a static copy (GitHub Pages) has no API to report to
+      Promise.resolve(TDL.getConfig ? TDL.getConfig() : null).then((c) => { if (!c || !c.staticSite) send(); }, send);
     } catch (e) {}
   };
   window.addEventListener("error", (e) => {
