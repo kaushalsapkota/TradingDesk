@@ -6,11 +6,13 @@
 // passphrase can open the same sync space, so it must be long and private.
 //
 //   POST {action:"login", passphrase}           -> {token, account, created, exp}
+//   POST {action:"account", acct}               -> the same, for a signed-in member (acct = their account token);
+//                                                  their progress follows the account with no passphrase
 //   GET  (header X-Sync-Token)                  -> {docs, rev}
 //   POST {action:"push", docs:{path:{d,u,del}}} -> {docs, rev}   (merged, last-writer-wins per document)
 //   POST {action:"wipe"}                        -> {ok:true}     (delete everything in this sync space)
-import { env, envInt, json, err, rateLimit, limited, requireAccess, clientIp, readJson, signToken, verifyToken, syncAccountId, secret } from "../lib/common.mjs";
-import { getJSON, setJSON, storeAvailable } from "../lib/store.mjs";
+import { env, envInt, json, err, rateLimit, limited, requireAccess, clientIp, readJson, signToken, verifyToken, syncAccountId, memberSyncId, secret } from "../lib/common.mjs";
+import { getJSON, setJSON, storeAvailable, sharedLimit } from "../lib/store.mjs";
 
 const MAX_BYTES = () => envInt("SYNC_MAX_BYTES", 2_000_000);
 const TOKEN_DAYS = () => envInt("SYNC_TOKEN_DAYS", 180);
@@ -41,12 +43,26 @@ export default async (req, context) => {
   if (body.action === "login") {
     const rl = rateLimit("synclogin|" + ip, 10, 10 * 60_000);
     if (!rl.ok) return limited(rl);
+    const rs = await sharedLimit("synclogin|" + ip, 10, 10 * 60_000);
+    if (!rs.ok) return limited(rs);
     const pass = String(body.passphrase || "");
     if (pass.normalize("NFKC").trim().length < 12) return err(400, "bad_request", "Use a sync passphrase of at least 12 characters.");
     const account = syncAccountId(pass);
     const { data } = await getJSON(keyFor(account));
     const exp = Math.floor(Date.now() / 1000) + TOKEN_DAYS() * 86400;
     return json({ token: signToken({ k: "sync", sub: account, exp }), account, created: !data, exp, count: data ? Object.keys(data.docs || {}).length : 0 });
+  }
+
+  if (body.action === "account") {
+    const rl = rateLimit("syncacct|" + ip, 30, 10 * 60_000);
+    if (!rl.ok) return limited(rl);
+    const a = verifyToken(String(body.acct || ""), "acct");
+    if (!a || !a.sub) return err(401, "not_signed", "Sign in again to sync.");
+    const account = memberSyncId(a.sub);
+    const { data } = await getJSON(keyFor(account));
+    // the sync token never outlives the account sign-in it came from
+    const exp = Math.min(a.exp, Math.floor(Date.now() / 1000) + TOKEN_DAYS() * 86400);
+    return json({ token: signToken({ k: "sync", sub: account, exp }), account, created: !data, exp, count: data ? Object.keys(data.docs || {}).length : 0, member: true });
   }
 
   const tok = verifyToken(req.headers.get("x-sync-token"), "sync");

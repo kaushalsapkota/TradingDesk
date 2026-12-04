@@ -16,6 +16,7 @@ const MAX_BYTES = 3_000_000;
 const STALE_MS = 5 * 60_000; // when a source refuses, the last good answer (up to 5 min old) keeps the page filled
 const COOLDOWN_MS = 30_000; // after a 429, leave that host alone for 30 s
 const cooldown = new Map(); // host -> ms until which we don't call it
+const inflight = new Map(); // url -> promise settled when its upstream call finishes
 
 export default async (req, context) => {
   if (req.method !== "GET") return err(405, "bad_request", "GET only");
@@ -57,40 +58,53 @@ export default async (req, context) => {
       return new Response(body, { status: 200, headers: { "content-type": "application/json", "x-cache": "miss", "x-source": "cnbc", ...cacheHeaders } });
     } catch { return null; }
   };
-  if ((cooldown.get(host) || 0) > Date.now()) return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
-
-  // Yahoo serves the same data from two hosts that are limited separately
-  const tries = [key];
-  if (/^query[12]\.finance\.yahoo\.com$/.test(host)) { const alt = new URL(key); alt.hostname = host.startsWith("query1") ? "query2.finance.yahoo.com" : "query1.finance.yahoo.com"; tries.push(alt.toString()); }
-  let res, text;
-  for (const u of tries) {
-    try {
-      // follow redirects by hand, and only to allowed https hosts, so a redirect can't send this server elsewhere
-      let next = u;
-      for (let hop = 0; ; hop++) {
-        res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "manual" }, 15000);
-        if (res.status < 300 || res.status > 399) break;
-        const loc = res.headers.get("location");
-        let to; try { to = new URL(loc || "", next); } catch { to = null; }
-        if (!to || hop >= 3 || to.protocol !== "https:" || !allowed().has(to.hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
-        next = to.toString();
-      }
-      text = await readCapped(res, MAX_BYTES);
-    } catch (e) {
-      res = null;
-      continue;
-    }
-    if (res.status !== 429 && res.status < 500) break;
+  // many viewers asking for the same prices at once share one upstream call
+  if (inflight.has(key)) {
+    const from = Date.now();
+    try { await inflight.get(key); } catch {}
+    const h2 = cache.get(key);
+    if (h2 && (h2.at >= from || Date.now() - h2.at < TTL)) return new Response(h2.body, { status: 200, headers: { "content-type": "application/json", "x-cache": "hit", ...cacheHeaders } });
   }
-  if (!res) return (await fallback()) || stale() || err(504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
-  if (res.status === 429) { cooldown.set(host, Date.now() + COOLDOWN_MS); return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 }); }
-  if (!res.ok && isYahoo && (res.status >= 500 || res.status === 401 || res.status === 403)) { const fb = await fallback(); if (fb) return fb; }
-  if (!res.ok) return (res.status >= 500 && stale()) || err(502, "tool_error", `The data source returned HTTP ${res.status}.`, { upstreamStatus: res.status, detail: text.slice(0, 300) });
-  let data;
-  try { data = JSON.parse(text); } catch { return err(502, "tool_error", "The data source didn't return JSON."); }
-  const body = JSON.stringify({ results: [data] });
-  cache.set(key, { at: Date.now(), body });
-  if (cache.size > 300) cache.delete(cache.keys().next().value);
-  return new Response(body, { status: 200, headers: { "content-type": "application/json", "x-cache": "miss", ...cacheHeaders } });
+  let release;
+  inflight.set(key, new Promise((r) => (release = r)));
+  try { return await upstream(); } finally { inflight.delete(key); release(); }
+
+  async function upstream() {
+    if ((cooldown.get(host) || 0) > Date.now()) return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 });
+
+    // Yahoo serves the same data from two hosts that are limited separately
+    const tries = [key];
+    if (/^query[12]\.finance\.yahoo\.com$/.test(host)) { const alt = new URL(key); alt.hostname = host.startsWith("query1") ? "query2.finance.yahoo.com" : "query1.finance.yahoo.com"; tries.push(alt.toString()); }
+    let res, text;
+    for (const u of tries) {
+      try {
+        // follow redirects by hand, and only to allowed https hosts, so a redirect can't send this server elsewhere
+        let next = u;
+        for (let hop = 0; ; hop++) {
+          res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "manual" }, 15000);
+          if (res.status < 300 || res.status > 399) break;
+          const loc = res.headers.get("location");
+          let to; try { to = new URL(loc || "", next); } catch { to = null; }
+          if (!to || hop >= 3 || to.protocol !== "https:" || !allowed().has(to.hostname.toLowerCase())) return err(403, "bad_request", "Redirected to a host that isn't allowed");
+          next = to.toString();
+        }
+        text = await readCapped(res, MAX_BYTES);
+      } catch (e) {
+        res = null;
+        continue;
+      }
+      if (res.status !== 429 && res.status < 500) break;
+    }
+    if (!res) return (await fallback()) || stale() || err(504, "upstream_error", "The data source didn't answer in time.", { retryable: true });
+    if (res.status === 429) { cooldown.set(host, Date.now() + COOLDOWN_MS); return (await fallback()) || stale() || err(429, "rate_limited", "The data source is limiting requests.", { retryable: true, retryAfterMs: 5000 }); }
+    if (!res.ok && isYahoo && (res.status >= 500 || res.status === 401 || res.status === 403)) { const fb = await fallback(); if (fb) return fb; }
+    if (!res.ok) return (res.status >= 500 && stale()) || err(502, "tool_error", `The data source returned HTTP ${res.status}.`, { upstreamStatus: res.status, detail: text.slice(0, 300) });
+    let data;
+    try { data = JSON.parse(text); } catch { return err(502, "tool_error", "The data source didn't return JSON."); }
+    const body = JSON.stringify({ results: [data] });
+    cache.set(key, { at: Date.now(), body });
+    if (cache.size > 300) cache.delete(cache.keys().next().value);
+    return new Response(body, { status: 200, headers: { "content-type": "application/json", "x-cache": "miss", ...cacheHeaders } });
+  }
 };
 export const config = { path: "/api/fetch" };

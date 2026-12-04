@@ -537,37 +537,60 @@
     state: () => ({ ...syncState, signedIn: !!TDL.syncInfo(), account: (TDL.syncInfo() || {}).account || null }),
     subscribe(fn) { syncSubs.add(fn); return () => syncSubs.delete(fn); },
     now: syncNow,
-    async signIn(passphrase) {
-      const res = await TDL.api("/api/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "login", passphrase }) });
+    signIn(passphrase) { return enterSync({ action: "login", passphrase }); },
+    // a signed-in member: their account is their sync space (no passphrase)
+    signInAccount(acct) { LS.del("tdl_sync_optout"); return enterSync({ action: "account", acct }); },
+    signOut: null, wipe: null,
+  };
+  async function enterSync(reqBody) {
+    {
+      const res = await TDL.api("/api/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(reqBody) });
       const j = await res.json().catch(() => null);
       if (!res.ok || !j || !j.token) throw E((j && j.error && j.error.code) || "unavailable", (j && j.error && j.error.message) || "Couldn't sign in to sync (" + res.status + ")");
       await ready;
-      const from = anonId();
-      LS.set("tdl_sync", JSON.stringify({ token: j.token, account: j.account, exp: j.exp }));
+      const from = TDL.syncInfo() ? TDL.syncInfo().account : anonId();
+      LS.set("tdl_sync", JSON.stringify({ token: j.token, account: j.account, exp: j.exp, member: !!j.member }));
       // Pull the space first, then copy this device's progress across and push it.
       try { const r = await syncCall("GET"); applyRemote(r.docs); } catch (e) {}
       moveUserDocs(from, j.account);
       mem.forEach((r, p) => { if (!p.startsWith("data/users/") || p.startsWith("data/users/" + j.account + "/")) dirty.add(p); });
       saveDirty();
       await syncNow();
+      startSyncLoop();
       return { created: j.created, count: j.count };
-    },
+    }
+  }
+  Object.assign(TDL.sync, {
     async signOut() {
       const s = TDL.syncInfo();
       await ready;
-      if (s) { await syncNow().catch(() => {}); moveUserDocs(s.account, anonId()); }
+      if (s) { await syncNow().catch(() => {}); moveUserDocs(s.account, anonId()); if (s.member) LS.set("tdl_sync_optout", "1"); }
       LS.del("tdl_sync");
       dirty.clear(); saveDirty();
       setSyncState("off");
     },
     async wipe() { await syncCall("POST", { action: "wipe" }); },
-  };
-  if (TDL.syncInfo()) {
-    ready.then(() => syncNow());
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); else if (dirty.size) syncNow(); });
+  });
+  let syncLoop = false;
+  function startSyncLoop() {
+    if (syncLoop) return; syncLoop = true;
+    document.addEventListener("visibilitychange", () => { if (!TDL.syncInfo()) return; if (document.visibilityState === "visible") syncNow(); else if (dirty.size) syncNow(); });
     window.addEventListener("online", () => syncNow());
     setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 90000);
   }
+  if (TDL.syncInfo()) { ready.then(() => syncNow()); startSyncLoop(); }
+  // a signed-in member syncs through their account automatically, unless they already use a passphrase space
+  TDL.sync.autoAccount = async function () {
+    try {
+      const a = getJ("tdl_acct");
+      if (!a || !a.acct || !(a.acctExp * 1000 > Date.now()) || TDL.syncInfo() || LS.get("tdl_sync_optout")) return false;
+      const c = await TDL.getConfig();
+      if (!c || c.staticSite) return false;
+      await TDL.sync.signInAccount(a.acct);
+      return true;
+    } catch (e) { return false; }
+  };
+  setTimeout(() => TDL.sync.autoAccount(), 1200);
 
   /* ------------------------------------------------------------------ user */
   // who is signed in: the Clerk account when there is one (name, email, photo), else this device

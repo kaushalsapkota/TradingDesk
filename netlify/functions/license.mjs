@@ -2,6 +2,7 @@
 // return a signed session token the browser keeps in localStorage.
 // LICENSE_PROVIDER = lemonsqueezy | gumroad | dev   (dev = keys listed in LICENSE_DEV_KEYS, for testing only)
 import { env, envInt, json, err, rateLimit, limited, clientIp, readJson, signToken, secret } from "../lib/common.mjs";
+import { sharedLimit } from "../lib/store.mjs";
 import { createHash } from "node:crypto";
 
 async function lemonSqueezy(key) {
@@ -44,6 +45,8 @@ export default async (req, context) => {
   if (!secret()) return err(500, "misconfigured", "The site owner still needs to set SESSION_SECRET.");
   const rl = rateLimit("lic|" + clientIp(req, context), 12, 10 * 60_000);
   if (!rl.ok) return limited(rl);
+  const rs = await sharedLimit("lic|" + clientIp(req, context), 12, 10 * 60_000);
+  if (!rs.ok) return limited(rs);
   let body;
   try { body = await readJson(req, 4000); } catch { return err(400, "bad_request", "Bad request"); }
   const key = String(body.key || "").trim();

@@ -4,7 +4,7 @@
 //   {action:"me"}  with Authorization: Bearer <acct token> -> {user, acct, lic?}   (renews tokens, re-checks Stripe)
 //   {action:"password", old, password} with the acct token -> {ok}
 import { env, json, err, rateLimit, limited, clientIp, readJson, secret, verifyToken, bearer } from "../lib/common.mjs";
-import { storeAvailable } from "../lib/store.mjs";
+import { storeAvailable, sharedLimit } from "../lib/store.mjs";
 import { normEmail, validEmail, userKey, hashPassword, checkPassword, getUser, updateUser, issueTokens, publicUser, refreshFromStripe } from "../lib/users.mjs";
 import { clerkEnabled, verifyClerkToken, clerkUser, siteOrigins } from "../lib/clerk.mjs";
 
@@ -56,6 +56,11 @@ export default async (req, context) => {
     if (!rl.ok) return limited(rl);
     const email = normEmail(body.email), pw = String(body.password || "");
     if (!validEmail(email)) return err(400, "invalid", "Enter a valid email address.");
+    // counted across every server instance: per address, and per email so one account can't be guessed at from many addresses
+    const rs = await sharedLimit("acct|" + ip, action === "signup" ? 8 : 15, 10 * 60_000);
+    if (!rs.ok) return limited(rs);
+    const re = await sharedLimit("acct-email|" + action + "|" + email, 10, 15 * 60_000);
+    if (!re.ok) return limited(re);
     if (action === "signup") {
       if (pw.length < 8 || pw.length > 200) return err(400, "invalid", "Use a password of at least 8 characters.");
       if (/^(.)\1+$/.test(pw) || /^(password|12345678|qwerty)/i.test(pw)) return err(400, "invalid", "Pick a less common password.");
