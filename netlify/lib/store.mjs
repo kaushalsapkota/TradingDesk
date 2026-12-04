@@ -1,0 +1,84 @@
+// Key-value JSON store with conditional writes (etag). Backends, in order:
+//   TDL_STORE_DIR set            -> JSON files on disk (dev-server.mjs, tests)
+//   UPSTASH_REDIS_REST_URL/TOKEN -> Upstash Redis over its REST API (Vercel, or anywhere)
+//   running on Vercel otherwise  -> none (sync answers 501, the app stays local-only)
+//   otherwise                    -> Netlify Blobs (store "trading-desk")
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+
+const sha1 = (s) => createHash("sha1").update(s).digest("hex");
+const upstash = () => (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? { url: process.env.UPSTASH_REDIS_REST_URL.replace(/\/+$/, ""), token: process.env.UPSTASH_REDIS_REST_TOKEN } : null);
+export function backend() {
+  if (process.env.TDL_STORE_DIR) return "file";
+  if (upstash()) return "upstash";
+  if (process.env.VERCEL) return "none";
+  return "blobs";
+}
+export const storeAvailable = () => backend() !== "none";
+
+let blobStore = null;
+async function blobs() {
+  if (blobStore) return blobStore;
+  const { getStore } = await import("@netlify/blobs");
+  blobStore = getStore({ name: "trading-desk", consistency: "strong" });
+  return blobStore;
+}
+async function redis(cmd) {
+  const u = upstash();
+  const r = await fetch(u.url, { method: "POST", headers: { authorization: "Bearer " + u.token, "content-type": "application/json" }, body: JSON.stringify(cmd) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error("upstash: " + (j.error || r.status));
+  return j.result;
+}
+// Set only if the current value's sha1 matches ARGV[2] ("" = must not exist).
+const CAS = "local c=redis.call('GET',KEYS[1]) if (c==false and ARGV[2]=='') or (c~=false and redis.sha1hex(c)==ARGV[2]) then redis.call('SET',KEYS[1],ARGV[1]) return 1 end return 0";
+
+function fileFor(dir, key) {
+  const safe = key.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 60) + "-" + sha1(key).slice(0, 10);
+  return path.join(dir, safe + ".json");
+}
+
+/** Returns { data, etag } (data null when missing). */
+export async function getJSON(key) {
+  const b = backend();
+  if (b === "none") throw new Error("no store configured");
+  if (b === "file") {
+    try { const raw = await fs.readFile(fileFor(process.env.TDL_STORE_DIR, key), "utf8"); return { data: JSON.parse(raw), etag: sha1(raw) }; }
+    catch { return { data: null, etag: null }; }
+  }
+  if (b === "upstash") {
+    const raw = await redis(["GET", "tdl:" + key]);
+    return raw == null ? { data: null, etag: null } : { data: JSON.parse(raw), etag: sha1(raw) };
+  }
+  const s = await blobs();
+  const r = await s.getWithMetadata(key, { type: "json" });
+  return r ? { data: r.data, etag: r.etag || null } : { data: null, etag: null };
+}
+
+/** Write; when etag is given (null = must not exist) it is a conditional write. Returns false on conflict. */
+export async function setJSON(key, data, etag) {
+  const b = backend();
+  if (b === "none") throw new Error("no store configured");
+  const raw = JSON.stringify(data);
+  if (b === "file") {
+    const dir = process.env.TDL_STORE_DIR;
+    await fs.mkdir(dir, { recursive: true });
+    const f = fileFor(dir, key);
+    if (etag !== undefined) {
+      let cur = null;
+      try { cur = sha1(await fs.readFile(f, "utf8")); } catch {}
+      if ((etag || null) !== cur) return false;
+    }
+    await fs.writeFile(f, raw);
+    return true;
+  }
+  if (b === "upstash") {
+    if (etag === undefined) { await redis(["SET", "tdl:" + key, raw]); return true; }
+    return (await redis(["EVAL", CAS, "1", "tdl:" + key, raw, etag || ""])) === 1;
+  }
+  const s = await blobs();
+  const opts = etag === undefined ? {} : etag ? { onlyIfMatch: etag } : { onlyIfNew: true };
+  const r = await s.setJSON(key, data, opts);
+  return !r || r.modified !== false;
+}
