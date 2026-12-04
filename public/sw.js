@@ -1,6 +1,6 @@
 /* Trading Desk service worker: caches the app shell so the Desk opens fast and works offline
    (lessons, trainer, journal). API calls (/api/*) are never cached here. */
-const CACHE = "tdl-shell-7f059091eece";
+const CACHE = "tdl-shell-ea4d1d36ecfc";
 const SHELL = ["./","./index.html","./runtime-shim.js","./landing.js","./gate.js","./gate.css","./vendor/lightweight-charts.standalone.production.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png","./legal/disclaimer.html","./legal/privacy.html","./legal/terms.html","./legal/legal.css"]; // relative to the worker, so the site works at a domain root or under a folder (GitHub Pages)
 const BASE = new URL("./", self.location).pathname; // "/" or "/TradingDesk/"
 const HOME = new URL("./index.html", self.location).href;
