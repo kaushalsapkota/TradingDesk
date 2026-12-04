@@ -82,3 +82,28 @@ export async function setJSON(key, data, etag) {
   const r = await s.setJSON(key, data, opts);
   return !r || r.modified !== false;
 }
+
+// ---------- rate limits shared by every server instance ----------
+// The in-memory limiter in common.mjs only sees one instance; sign-in and passphrase guessing
+// are counted here too, in the store, so spreading requests over instances doesn't help.
+// Fixed window. Fails open (the in-memory limiter still applies) if the store is unreachable.
+const INCR = "local n=redis.call('INCR',KEYS[1]) if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]) end return {n,redis.call('PTTL',KEYS[1])}";
+export async function sharedLimit(key, max, windowMs) {
+  const b = backend();
+  if (b === "none") return { ok: true };
+  try {
+    const k = "rl/" + sha1(key);
+    if (b === "upstash") {
+      const [n, ttl] = await redis(["EVAL", INCR, "1", "tdl:" + k, String(windowMs)]);
+      return n > max ? { ok: false, retryAfterMs: Math.max(1000, ttl) } : { ok: true };
+    }
+    for (let i = 0; i < 4; i++) {
+      const now = Date.now();
+      const { data, etag } = await getJSON(k);
+      const cur = data && now - data.s < windowMs ? data : { s: now, n: 0 };
+      const next = { s: cur.s, n: cur.n + 1 };
+      if (await setJSON(k, next, etag)) return next.n > max ? { ok: false, retryAfterMs: Math.max(1000, windowMs - (now - next.s)) } : { ok: true };
+    }
+    return { ok: true };
+  } catch { return { ok: true }; }
+}

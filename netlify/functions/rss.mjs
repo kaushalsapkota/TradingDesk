@@ -9,9 +9,17 @@ const allowed = () => new Set([...DEFAULT_HOSTS, ...env("RSS_EXTRA_HOSTS").split
 const cache = new Map(); // feed url -> {at, items}
 const TTL = 5 * 60_000;
 
-async function one(u) {
+const STALE = 60 * 60_000; // a feed that fails keeps its last good items for up to an hour
+const inflight = new Map();
+function one(u) {
   const hit = cache.get(u);
-  if (hit && Date.now() - hit.at < TTL) return hit.items;
+  if (hit && Date.now() - hit.at < TTL) return Promise.resolve(hit.items);
+  if (inflight.has(u)) return inflight.get(u);
+  const p = load(u).catch((e) => { if (hit && Date.now() - hit.at < STALE) return hit.items; throw e; }).finally(() => inflight.delete(u));
+  inflight.set(u, p);
+  return p;
+}
+async function load(u) {
   // follow at most 3 redirects, and only to hosts on the allowlist
   let res, next = u;
   for (let hop = 0; ; hop++) {

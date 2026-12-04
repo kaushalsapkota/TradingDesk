@@ -70,6 +70,31 @@ assert.equal(j.created, false); assert.equal(j.account, acct);
 r = await syncFn(req("/api/sync", { headers: { ...H, "x-sync-token": "bad" } })); assert.equal(r.status, 401);
 r = await syncFn(req("/api/sync", { headers: { "x-sync-token": stok } })); assert.equal(r.status, 401, "licence still required");
 ok("sync: login, push/merge LWW, re-login, auth");
+// a signed-in member's sync space comes from their account token: same space on every device, private to them
+{
+  const now = Math.floor(Date.now() / 1000);
+  const acctA = common.signToken({ k: "acct", sub: "user_A", e: "a@x.test", exp: now + 3600 });
+  const acctB = common.signToken({ k: "acct", sub: "user_B", e: "b@x.test", exp: now + 3600 });
+  r = await syncFn(req("/api/sync", J({ body: { action: "account", acct: acctA }, headers: H }))); assert.equal(r.status, 200); const ma = await r.json();
+  assert.match(ma.account, /^m[0-9a-f]{40}$/); assert.ok(!ma.account.includes("user_A")); assert.equal(ma.member, true);
+  assert.ok(ma.exp <= now + 3600, "sync token never outlives the account token");
+  r = await syncFn(req("/api/sync", J({ body: { action: "account", acct: acctA }, headers: H }))); assert.equal((await r.json()).account, ma.account, "same account -> same space");
+  r = await syncFn(req("/api/sync", J({ body: { action: "account", acct: acctB }, headers: H }))); const mb = await r.json(); assert.notEqual(mb.account, ma.account);
+  r = await syncFn(req("/api/sync", J({ body: { action: "push", docs: { ["data/users/" + ma.account + "/state"]: { d: { done: ["x"] }, u: 9 } } }, headers: { ...H, "x-sync-token": ma.token } }))); assert.equal(r.status, 200);
+  r = await syncFn(req("/api/sync", { headers: { ...H, "x-sync-token": mb.token } })); assert.deepEqual((await r.json()).docs, {}, "member B can't see member A");
+  r = await syncFn(req("/api/sync", J({ body: { action: "account", acct: common.signToken({ k: "lic", sub: "user_A", exp: now + 3600 }) }, headers: H }))); assert.equal(r.status, 401, "only an account token");
+  r = await syncFn(req("/api/sync", J({ body: { action: "account", acct: common.signToken({ k: "acct", sub: "user_A", exp: now - 5 }) }, headers: H }))); assert.equal(r.status, 401, "expired");
+  r = await syncFn(req("/api/sync", J({ body: { action: "account", acct: acctA.slice(0, -3) + "AAA" }, headers: H }))); assert.equal(r.status, 401, "tampered");
+}
+ok("sync: member spaces from the account token (isolated, expiring, tamper-proof)");
+{
+  const { sharedLimit } = await import("../netlify/lib/store.mjs");
+  const k = "t|" + Math.random();
+  assert.equal((await sharedLimit(k, 2, 60_000)).ok, true); assert.equal((await sharedLimit(k, 2, 60_000)).ok, true);
+  const third = await sharedLimit(k, 2, 60_000); assert.equal(third.ok, false); assert.ok(third.retryAfterMs > 0);
+  assert.equal((await sharedLimit(k + "x", 2, 60_000)).ok, true, "keys are separate");
+}
+ok("rate limits shared through the store");
 // new market hub hosts: params pass through, Nasdaq gets browser-like headers, short cache
 {
   const { mockFetch } = await import("./mock-upstream.mjs");

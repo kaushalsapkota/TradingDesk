@@ -119,6 +119,14 @@ export function syncAccountId(passphrase) {
   return "s" + h.toString("hex").slice(0, 40);
 }
 
+// a signed-in member's own sync space: derived from their account id with the server secret,
+// so the id in storage never shows the account id and can't be guessed from it
+export function memberSyncId(sub) {
+  const pepper = env("SYNC_PEPPER") || secret();
+  if (!pepper) throw new Error("SESSION_SECRET is missing");
+  return "m" + createHmac("sha256", pepper).update("tdl-member|" + String(sub)).digest("hex").slice(0, 40);
+}
+
 export const randomId = (n = 12) => randomBytes(n).toString("base64url");
 
 export async function readJson(req, maxBytes) {

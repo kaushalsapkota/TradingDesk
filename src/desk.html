@@ -9830,14 +9830,14 @@ window.TD_AUDIO={"f":{"w-buyers":{"ch":[[0.0,6.131],[6.131,11.123],[17.255,7.71]
     const on=api.playing&&!api.ended&&(typeof VOICE==="undefined"||VOICE.on!==false);
     const i=api.k,t=api.el/1000,ch=au.ch[i];
     if(!on||!ch||t<0||t>=ch[1]){if(XA.src)stop();return;}
-    if(XA.ctx&&XA.ctx.state!=="running"){try{XA.ctx.resume();}catch(e){}return;}
+    if(XA.ctx&&XA.ctx.state!=="running"){try{Promise.resolve(XA.ctx.resume()).catch(()=>{});}catch(e){}return;}
     const want=ch[0]+t,rate=api.speed||1;
     const off=XA.src&&XA.cur===k?Math.abs(now()-want):9;XA.drift=off>0.35?XA.drift+1:0;
     if(!XA.src||XA.cur!==k||XA.rate!==rate||off>1.2||XA.drift>=3){XA.drift=0;start(k,want,rate);}}
   setInterval(tick,100);
   /* iPhone: unlock audio inside the first tap on a player and start loading the recording */
   const unlock=e=>{try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(er){}if(!e.target.closest||!e.target.closest(".player,.vbar,.pv-mid,.vvcard"))return;const c=ctx();if(!c)return;
-    try{if(c.state!=="running")c.resume();const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(err){}
+    try{if(c.state!=="running")Promise.resolve(c.resume()).catch(()=>{});const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(err){}
     const el=active(),sc=el&&el.__sc;if(sc&&sc.__audio)get(sc.__akey,sc.__aid).catch(()=>{});};
   ["pointerdown","click","touchend","keydown"].forEach(t=>document.addEventListener(t,unlock,true));
   window.addEventListener("hashchange",()=>{stop();setTimeout(()=>{const el=active(),sc=el&&el.__sc;if(sc&&sc.__audio&&XA.ctx)get(sc.__akey,sc.__aid).catch(()=>{});},300);});
@@ -10063,7 +10063,7 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
 
 /* =====================================================================
    v8 V: the voice never gets left behind
-   - the video waits (up to 12 s) while its recorded narration downloads, with a small
+   - the video waits (up to 3 s) while its recorded narration downloads, with a small
      "Loading the voice" badge, then carries on from exactly where it was
    - if the phone has paused audio (iOS after a call, app switch, lock screen, or a page
      opened without a tap) the video pauses and shows "Tap for sound" instead of playing silently
@@ -10080,6 +10080,8 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
     b.innerHTML=kind==="load"?'<span class="vw-spin" aria-hidden="true"></span><span>Loading the voice…</span>'
       :'<button type="button" class="vw-tap"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.3 6.3 0 0 1 0 9"/></svg>Tap for sound</button>';
     b.setAttribute("role","status");}
+  let VIS_AT=Date.now();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)VIS_AT=Date.now();});
   function guard(){document.querySelectorAll(".player").forEach(el=>{const api=el._v6,sc=el.__sc;
     if(!api||!sc||!sc.__audio||api.dead){if(el.__vw||el.__vs){el.__vw=el.__vs=0;badge(el,null);}return;}
     const key=vwKey(sc),ready=!!XA.buf[key],gaveUp=(XA.tries[key]||0)>=4||el.__vgu===key,voiceOn=typeof VOICE==="undefined"||VOICE.on!==false;
@@ -10088,7 +10090,10 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
         el.__vw=0;badge(el,null);if(!api.ended)api.resume();}return;}
     /* 2. paused in the background because the device cut the sound: carry on when sound is back */
     if(el.__vs){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn){el.__vs=0;badge(el,null);if(!api.ended)api.resume();}
-      else if(!document.hidden&&XA.ctx&&XA.ctx.resume){try{XA.ctx.resume();}catch(e){}}return;}
+      else if(!document.hidden){if(XA.ctx&&XA.ctx.resume){try{Promise.resolve(XA.ctx.resume()).catch(()=>{});}catch(e){}}
+        /* back on screen but the phone still holds the sound (iOS needs a tap): carry on playing with captions
+           and the small "Tap for sound" pill instead of sitting paused */
+        if(Date.now()-VIS_AT>900){el.__vs=0;if(!api.ended)api.resume();el.__vp=1;badge(el,"pill");}}return;}
     /* 3. sound is off while you watch: keep the video going and offer a small "Tap for sound" pill (like YouTube's unmute) */
     if(el.__vp){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn||!api.playing){el.__vp=0;badge(el,null);}}
     if(!api.playing||api.ended||!voiceOn)return;
@@ -10106,6 +10111,12 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
     if(!c){go();return;}
     try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(er){}
     Promise.resolve(c.resume&&c.resume()).then(go,go);setTimeout(go,1500);},true);
+  /* any play, pause or seek by the viewer during the short voice wait ends the wait: the viewer is in charge,
+     so the guard never resumes a video they paused */
+  const takeOver=e=>{const t=e.target.closest&&e.target.closest('.player [data-a="play"],.player .bigplay,.player .pv-mid,.player .chaps,.player .tl,.player .screen');if(!t)return;const el=t.closest(".player");
+    if(el&&el.__vw){el.__vw=0;badge(el,null);}};
+  document.addEventListener("click",takeOver,true);
+  document.addEventListener("keydown",e=>{if(e.key!==" "&&e.key!=="k"&&e.key!=="K")return;document.querySelectorAll(".player").forEach(el=>{if(el.__vw){el.__vw=0;badge(el,null);}});},true);
   /* the speaker button clears a "gave up" so the voice is tried again */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('.player [data-a="voice"]');if(!b)return;const el=b.closest(".player");
     if(el&&el.__sc){const k=vwKey(el.__sc);el.__vgu=null;if((XA.tries[k]||0)>=4){XA.tries[k]=0;delete XA.fail[k];}}},true);

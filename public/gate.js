@@ -142,12 +142,15 @@
     LS.set("tdl_acct", JSON.stringify({ acct: j.acct, acctExp: j.acctExp, email: j.user && j.user.email, user: j.user }));
     if (j.lic) LS.set("tdl_lic", JSON.stringify({ token: j.lic, exp: j.licExp, acct: true }));
     else LS.del("tdl_lic");
+    try { if (TDL.sync && TDL.sync.autoAccount) TDL.sync.autoAccount(); } catch (e) {}
   }
+  // signing out (or another person signing in) also ends the account's sync on this device
+  function dropAcct() { LS.del("tdl_acct"); LS.del("tdl_lic"); const s = getJ("tdl_sync"); if (s && s.member) LS.del("tdl_sync"); LS.del("tdl_sync_optout"); }
   async function acctMe(recheck) {
     const a = acctTok();
     if (!a) return null;
     try { const j = await acctApi("/api/account", { action: "me", recheck: !!recheck }, a.acct); keepTokens(j); return j; }
-    catch (e) { if (e.status === 401) { LS.del("tdl_acct"); LS.del("tdl_lic"); } throw e; }
+    catch (e) { if (e.status === 401) dropAcct(); throw e; }
   }
   /* ---------------- Clerk sign-in (when the site sets CLERK_PUBLISHABLE_KEY) ----------------
      Clerk's own form signs people in (email, Google, password reset, verification codes).
@@ -207,7 +210,7 @@
   // the page this copy of the site lives at (on GitHub Pages that is /TradingDesk/, not /)
   function siteHome() { return location.origin + location.pathname.replace(/[^/]*$/, ""); }
   async function signOutAll(c) {
-    LS.del("tdl_acct"); LS.del("tdl_lic"); LS.del("tdl_mode"); LS.del("tdl_clerk_in"); LS.del("tdl_member");
+    dropAcct(); LS.del("tdl_mode"); LS.del("tdl_clerk_in"); LS.del("tdl_member");
     // a shared phone or laptop: the next person shouldn't see this person's progress, journal or notes
     try { if (typeof tsWipeLocal === "function") tsWipeLocal(); } catch (e) {}
     try { sessionStorage.removeItem("tdl_plans_seen"); } catch (e) {}
@@ -533,7 +536,7 @@
       ${!syncOn ? `<p>Cloud sync isn't switched on for this site, so progress is saved on this device only.</p>` : s.signedIn ? `
         <p><span class="tdl-status ${s.status === "error" ? "err" : "on"}"><i></i>${s.status === "error" ? "Sync paused" : "Sync on"}</span></p>
         <p>Last synced: ${esc(when)}${s.error ? ` · ${esc(s.error)}` : ""}</p>
-        <p>To add another device, open the Desk there and enter the same sync passphrase.</p>
+        <p>${(getJ("tdl_sync") || {}).member ? "Synced with your account: sign in on your phone or laptop and your progress is there." : "To add another device, open the Desk there and enter the same sync passphrase."}</p>
         <div class="tdl-row"><button class="tdl-btn gold" type="button" data-sync-now>Sync now</button><button class="tdl-btn" type="button" data-sync-out>Stop syncing on this device</button></div>` : `
         <p>Pick a private sync passphrase and enter the same one on your phone and laptop. Lessons, flashcards, journal and notes then stay in step. No email needed. Keep it secret: anyone with the passphrase can open your synced data.</p>
         <label class="tdl-label" for="tdl-pass">Sync passphrase (12+ characters)</label>
@@ -622,14 +625,14 @@
       mode = "full"; html.classList.remove("tdl-boot"); renewSoon();
       loadClerk(c).then(async (C) => {
         if (!C.user) { await signOutAll(c); location.reload(); return; }
-        if (!sameClerkUser(C)) { LS.del("tdl_acct"); LS.del("tdl_lic"); location.reload(); }
+        if (!sameClerkUser(C)) { dropAcct(); location.reload(); }
       }, () => {});
       return;
     }
     let C;
     try { C = await loadClerk(c); }
     catch (e) { return previewOk() ? startPreview(c) : showAccount(c, e.message, "in"); }
-    if (!C.user) { LS.del("tdl_acct"); LS.del("tdl_lic"); return previewOk() ? startPreview(c) : landingOr(c); }
+    if (!C.user) { dropAcct(); return previewOk() ? startPreview(c) : landingOr(c); }
     if (checkout) return acctTok() && sameClerkUser(C) ? afterCheckout(c) : clerkExchange(C).then(() => afterCheckout(c), () => showAccount(c, "", "in"));
     try {
       const j = sameClerkUser(C) ? await acctMe(false) : await clerkExchange(C);

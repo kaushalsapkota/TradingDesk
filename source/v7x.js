@@ -61,14 +61,14 @@
     const on=api.playing&&!api.ended&&(typeof VOICE==="undefined"||VOICE.on!==false);
     const i=api.k,t=api.el/1000,ch=au.ch[i];
     if(!on||!ch||t<0||t>=ch[1]){if(XA.src)stop();return;}
-    if(XA.ctx&&XA.ctx.state!=="running"){try{XA.ctx.resume();}catch(e){}return;}
+    if(XA.ctx&&XA.ctx.state!=="running"){try{Promise.resolve(XA.ctx.resume()).catch(()=>{});}catch(e){}return;}
     const want=ch[0]+t,rate=api.speed||1;
     const off=XA.src&&XA.cur===k?Math.abs(now()-want):9;XA.drift=off>0.35?XA.drift+1:0;
     if(!XA.src||XA.cur!==k||XA.rate!==rate||off>1.2||XA.drift>=3){XA.drift=0;start(k,want,rate);}}
   setInterval(tick,100);
   /* iPhone: unlock audio inside the first tap on a player and start loading the recording */
   const unlock=e=>{try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(er){}if(!e.target.closest||!e.target.closest(".player,.vbar,.pv-mid,.vvcard"))return;const c=ctx();if(!c)return;
-    try{if(c.state!=="running")c.resume();const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(err){}
+    try{if(c.state!=="running")Promise.resolve(c.resume()).catch(()=>{});const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(err){}
     const el=active(),sc=el&&el.__sc;if(sc&&sc.__audio)get(sc.__akey,sc.__aid).catch(()=>{});};
   ["pointerdown","click","touchend","keydown"].forEach(t=>document.addEventListener(t,unlock,true));
   window.addEventListener("hashchange",()=>{stop();setTimeout(()=>{const el=active(),sc=el&&el.__sc;if(sc&&sc.__audio&&XA.ctx)get(sc.__akey,sc.__aid).catch(()=>{});},300);});
