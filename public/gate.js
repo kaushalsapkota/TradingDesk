@@ -276,7 +276,10 @@
           const j = await clerkExchange(C);
           if (j.lic) { say("Welcome. Opening the Desk…", "ok"); LS.del("tdl_mode"); setTimeout(() => location.reload(), 300); return; }
           showAccount(c, "", "plan");
-        } catch (er) { done = false; say(er.message, "bad"); }
+        } catch (er) {
+          done = false; say(er.message + " ", "bad");
+          if (msg) { const again = document.createElement("button"); again.type = "button"; again.className = "tdl-linkbtn"; again.textContent = "Try again"; again.addEventListener("click", () => proceed(C)); msg.appendChild(again); }
+        }
       };
       loadClerk(c).then((C) => {
         if (!document.body.contains(slot)) return;
@@ -516,7 +519,7 @@
   function openDialog() {
     const c = TDL.config || {};
     let d = document.getElementById("tdl-dialog");
-    if (d) d.remove();
+    if (d) (d._close || (() => d.remove()))();
     d = document.createElement("div");
     d.id = "tdl-dialog";
     const s = TDL.sync.state();
@@ -547,7 +550,10 @@
     if (inv) loadInvoices(inv);
     const msg = d.querySelector("#tdl-dmsg");
     const say = (t, cls) => { msg.className = "tdl-msg " + (cls || ""); msg.textContent = t; };
-    const close = () => d.remove();
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const close = () => { document.removeEventListener("keydown", onKey); d.remove(); };
+    d._close = close;
+    document.addEventListener("keydown", onKey);
     d.addEventListener("click", async (e) => {
       const t = e.target;
       if (t === d || t.closest("[data-x]")) return close();
@@ -624,7 +630,7 @@
     try { C = await loadClerk(c); }
     catch (e) { return previewOk() ? startPreview(c) : showAccount(c, e.message, "in"); }
     if (!C.user) { LS.del("tdl_acct"); LS.del("tdl_lic"); return previewOk() ? startPreview(c) : landingOr(c); }
-    if (checkout) return acctTok() ? afterCheckout(c) : clerkExchange(C).then(() => afterCheckout(c), () => showAccount(c, "", "in"));
+    if (checkout) return acctTok() && sameClerkUser(C) ? afterCheckout(c) : clerkExchange(C).then(() => afterCheckout(c), () => showAccount(c, "", "in"));
     try {
       const j = sameClerkUser(C) ? await acctMe(false) : await clerkExchange(C);
       if (j && j.lic) { location.reload(); return; }
@@ -679,14 +685,15 @@
   async function memberState(C, c) {
     if (!planKey(c)) return { gated: false, member: true };
     let plans = null;
-    try { const res = C.billing && C.billing.getPlans ? await C.billing.getPlans({ for: "user" }) : null; plans = res && (res.data || res); } catch (e) { plans = null; }
+    try { const res = C.billing && C.billing.getPlans ? await C.billing.getPlans({ for: "user" }) : null; plans = res && (res.data || res); }
+    catch (e) { return { gated: true, member: hasPlan(C, c), plan: null, lookupFailed: true }; }
     if (!Array.isArray(plans) || !plans.length) return { gated: false, member: true, noPlans: true };
     const plan = plans.find((p) => p.slug === planKey(c)) || null;
     return { gated: true, member: hasPlan(C, c), plan };
   }
   function showClerkPlans(c) {
     const C = TDL.clerk; if (!C) return;
-    let d = document.getElementById("tdl-plans"); if (d) d.remove();
+    let d = document.getElementById("tdl-plans"); if (d) { if (d._close) d._close(); d.remove(); }
     d = document.createElement("div"); d.id = "tdl-plans"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "tdl-plans-h");
     const cb = c.clerkBilling || {};
     d.innerHTML = `<div class="tdl-plans-card"><button class="tdl-plans-x" type="button" aria-label="Close">×</button>
@@ -698,10 +705,12 @@
     document.body.appendChild(d);
     requestAnimationFrame(() => d.classList.add("in"));
     const slot = d.querySelector("#tdl-plans-slot");
-    const close = () => { try { C.unmountPricingTable && C.unmountPricingTable(slot); } catch (e) {} d.classList.remove("in"); setTimeout(() => d.remove(), 250); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const close = () => { document.removeEventListener("keydown", onKey); try { C.unmountPricingTable && C.unmountPricingTable(slot); } catch (e) {} d.classList.remove("in"); setTimeout(() => d.remove(), 250); };
+    d._close = close;
+    document.addEventListener("keydown", onKey);
     d.querySelector(".tdl-plans-x").onclick = close; d.querySelector("[data-tdl-plans-close]").onclick = close;
     d.addEventListener("click", (e) => { if (e.target === d) close(); });
-    document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
     try {
       slot.innerHTML = ""; slot.removeAttribute("aria-busy");
       C.mountPricingTable(slot, { appearance: clerkLook(), forOrganizations: false, newSubscriptionRedirectUrl: location.origin + location.pathname + "#home" });

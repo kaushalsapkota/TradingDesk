@@ -14,7 +14,8 @@ async function lemonSqueezy(key) {
   if (!d || !d.valid) return { ok: false, reason: (d && d.error) || "This licence key isn't valid." };
   const meta = d.meta || {};
   const want = env("LICENSE_PRODUCT_ID");
-  if (want && String(meta.product_id) !== String(want)) return { ok: false, reason: "This key is for a different product." };
+  if (!want) return { ok: false, reason: "The shop isn't set up yet (missing product id)." };
+  if (String(meta.product_id) !== String(want)) return { ok: false, reason: "This key is for a different product." };
   const store = env("LEMONSQUEEZY_STORE_ID");
   if (store && String(meta.store_id) !== String(store)) return { ok: false, reason: "This key is for a different store." };
   const st = d.license_key && d.license_key.status;

@@ -63,7 +63,7 @@ export default async (req, context) => {
       let created = null;
       try {
         await updateUser(key, (cur) => {
-          if (cur) return null;
+          if (cur) { created = null; return null; }
           created = { id: key.slice(6, 30), email, name: String(body.name || "").trim().slice(0, 80), pw: hashPassword(pw), created: Math.floor(Date.now() / 1000), sub: null };
           return created;
         });

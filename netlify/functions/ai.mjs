@@ -41,16 +41,22 @@ function cleanTools(tools) {
   }));
 }
 
-async function dailyQuota(subject) {
-  const limit = envInt("AI_DAILY_LIMIT", 80);
-  if (limit <= 0 || !storeAvailable()) return true;
+// Questions and tool round-trips are counted separately: a question uses one unit of AI_DAILY_LIMIT,
+// and tool follow-ups (which the client could fake) have their own cap of 4 per question allowance.
+async function dailyQuota(subject, followUp) {
+  const base = envInt("AI_DAILY_LIMIT", 80);
+  if (base <= 0 || !storeAvailable()) return true;
+  const limit = followUp ? base * 4 : base;
   const day = new Date().toISOString().slice(0, 10);
-  const key = "ai-usage/" + day + "/" + subject.replace(/[^a-zA-Z0-9:._-]/g, "_");
+  const key = "ai-usage/" + day + "/" + subject.replace(/[^a-zA-Z0-9:._-]/g, "_") + (followUp ? "/tools" : "");
   try {
-    const { data, etag } = await getJSON(key);
-    const n = (data && data.n) || 0;
-    if (n >= limit) return false;
-    await setJSON(key, { n: n + 1 }, etag); // best effort; a lost race only under-counts by one
+    for (let i = 0; i < 5; i++) {
+      const { data, etag } = await getJSON(key);
+      const n = (data && data.n) || 0;
+      if (n >= limit) return false;
+      if (await setJSON(key, { n: n + 1 }, etag)) return true;
+    }
+    return false; // heavy contention on one account: refuse rather than run uncounted
   } catch { /* storage unavailable: fall back to the per-IP limiter only */ }
   return true;
 }
@@ -83,7 +89,7 @@ export default async (req, context) => {
   } catch (e) { return err(e.status || 400, "invalid_request", String(e.message || e)); }
   // Count one quota unit per question, not per tool round-trip.
   const isFollowUp = messages[messages.length - 1].role === "user" && Array.isArray(messages[messages.length - 1].content) && messages[messages.length - 1].content.some((b) => b.type === "tool_result");
-  if (!isFollowUp && !(await dailyQuota(subject))) return err(429, "rate_limited", "Daily coach limit reached. It resets at midnight UTC.", { retryAfterMs: 3600_000 });
+  if (!(await dailyQuota(subject, isFollowUp))) return err(429, "rate_limited", "Daily coach limit reached. It resets at midnight UTC.", { retryAfterMs: 3600_000 });
 
   const model = env("ANTHROPIC_MODEL", "claude-sonnet-5-5");
   const maxTokens = Math.min(envInt("AI_MAX_TOKENS", 2200), 4000);
@@ -105,7 +111,7 @@ export default async (req, context) => {
     async start(ctrl) {
       const send = (o) => ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n"));
       const blocks = [];
-      let stop = null, modelUsed = model, buf = "";
+      let stop = null, modelUsed = model, buf = "", finished = false, failed = false;
       const dec = new TextDecoder();
       const reader = upstream.body.getReader();
       try {
@@ -131,7 +137,8 @@ export default async (req, context) => {
               if (d.delta.type === "text_delta") { b.text += d.delta.text; send({ t: "text", d: d.delta.text }); }
               else if (d.delta.type === "input_json_delta") b._json += d.delta.partial_json || "";
             } else if (d.type === "message_delta" && d.delta) stop = d.delta.stop_reason || stop;
-            else if (d.type === "error") send({ t: "error", code: "upstream_error", message: (d.error && d.error.message) || "AI error" });
+            else if (d.type === "message_stop") finished = true;
+            else if (d.type === "error") { failed = true; send({ t: "error", code: "upstream_error", message: (d.error && d.error.message) || "AI error" }); }
           }
         }
         const content = blocks.filter((b) => b && !b._skip).map((b) => {
@@ -140,7 +147,8 @@ export default async (req, context) => {
           try { input = b._json ? JSON.parse(b._json) : {}; } catch {}
           return { type: "tool_use", id: b.id, name: b.name, input };
         });
-        send({ t: "done", stop_reason: stop, content, model: modelUsed });
+        if (finished && !failed) send({ t: "done", stop_reason: stop, content, model: modelUsed });
+        else if (!failed) send({ t: "error", code: "upstream_error", message: "The answer was cut off. Try again." });
       } catch (e) {
         try { send({ t: "error", code: req.signal && req.signal.aborted ? "cancelled" : "upstream_error", message: "Stream interrupted" }); } catch {}
       } finally {

@@ -12,7 +12,15 @@ const TTL = 5 * 60_000;
 async function one(u) {
   const hit = cache.get(u);
   if (hit && Date.now() - hit.at < TTL) return hit.items;
-  const res = await fetchWithTimeout(u, { headers: { "user-agent": UA, accept: "application/rss+xml,application/atom+xml,application/xml,text/xml,*/*" } }, 10000);
+  // follow at most 3 redirects, and only to hosts on the allowlist
+  let res, next = u;
+  for (let hop = 0; ; hop++) {
+    res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/rss+xml,application/atom+xml,application/xml,text/xml,*/*" }, redirect: "manual" }, 10000);
+    if (res.status < 300 || res.status > 399) break;
+    let to; try { to = new URL(res.headers.get("location") || "", next); } catch { to = null; }
+    if (!to || hop >= 3 || to.protocol !== "https:" || !allowed().has(to.hostname.toLowerCase())) throw new Error("redirected to a host that isn't allowed");
+    next = to.toString();
+  }
   if (!res.ok) throw new Error("HTTP " + res.status);
   const xml = await readCapped(res, 2_500_000);
   const items = parseFeed(xml, u);

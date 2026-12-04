@@ -5,7 +5,6 @@
 // and put its signing secret in STRIPE_WEBHOOK_SECRET.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { env, json, err } from "../lib/common.mjs";
-import { getJSON } from "../lib/store.mjs";
 import { updateUser, subFromStripe, stripe } from "../lib/users.mjs";
 import { alertOwner } from "../lib/alert.mjs";
 
@@ -38,24 +37,34 @@ export default async (req) => {
   let ev;
   try { ev = JSON.parse(raw); } catch { return err(400, "bad_request", "Bad JSON"); }
   const o = ev.data && ev.data.object;
+  // Each event is a nudge: the subscription is read back from Stripe, so an older event arriving late
+  // can't overwrite newer state. A known account whose record is missing is an error (Stripe retries);
+  // events for customers this site doesn't know are acknowledged and skipped.
+  const apply = async (key, subId, extra = {}) => {
+    const s = await stripe("GET", "subscriptions/" + subId);
+    if (!s || !s.id) throw new Error("subscription " + subId + " not readable");
+    const fresh = subFromStripe(s);
+    let found = false;
+    await updateUser(key, (cur) => {
+      if (!cur) return null;
+      found = true;
+      // a different subscription that is still live wins over one that has ended
+      if (cur.sub && cur.sub.id && cur.sub.id !== fresh.id && ["active", "trialing"].includes(cur.sub.status) && !["active", "trialing"].includes(fresh.status)) return null;
+      return { ...cur, ...extra, sub: fresh };
+    });
+    if (!found) throw new Error("account record missing for " + key);
+  };
   try {
     if (ev.type === "checkout.session.completed" && o && o.mode === "subscription") {
       const key = await keyForCustomer(o.customer, o.client_reference_id);
-      if (key && o.subscription) {
-        const s = await stripe("GET", "subscriptions/" + o.subscription);
-        await updateUser(key, (cur) => (cur ? { ...cur, stripeCustomer: o.customer, sub: subFromStripe(s) } : null));
-      }
-    } else if (ev.type && ev.type.startsWith("customer.subscription.") && o) {
+      if (key && o.subscription) await apply(key, o.subscription, { stripeCustomer: o.customer });
+      else console.warn("stripe webhook: checkout for an unknown account skipped", o.id);
+    } else if (ev.type && ev.type.startsWith("customer.subscription.") && o && o.id) {
       const key = await keyForCustomer(o.customer, o.metadata && o.metadata.tdl_key);
-      if (key) await updateUser(key, (cur) => {
-        if (!cur) return null;
-        // ignore an older event arriving after a newer one for a different subscription
-        if (cur.sub && cur.sub.id && cur.sub.id !== o.id && ["active", "trialing"].includes(cur.sub.status) && ev.type !== "customer.subscription.created") return null;
-        return { ...cur, stripeCustomer: o.customer, sub: subFromStripe(ev.type === "customer.subscription.deleted" ? { ...o, status: "canceled" } : o) };
-      });
+      if (key) await apply(key, o.id, { stripeCustomer: o.customer });
     } else if (ev.type === "invoice.payment_failed" && o && o.subscription) {
       const key = await keyForCustomer(o.customer);
-      if (key) { const s = await stripe("GET", "subscriptions/" + o.subscription); await updateUser(key, (cur) => (cur ? { ...cur, sub: subFromStripe(s) } : null)); }
+      if (key) await apply(key, o.subscription);
       await alertOwner({ level: "warning", title: "A member's payment failed", detail: `Invoice ${o.number || o.id}, US$${((o.amount_due || 0) / 100).toFixed(2)}. Stripe will retry; they keep access for the grace period.`, key: "payfail|" + o.id });
     }
   } catch (e) {

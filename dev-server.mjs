@@ -68,10 +68,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname.startsWith("/api/")) { res.writeHead(404, { "content-type": "application/json" }); return res.end('{"error":{"code":"not_found"}}'); }
-  let p = decodeURIComponent(url.pathname);
+  let p;
+  try { p = decodeURIComponent(url.pathname); } catch { res.writeHead(400, { "content-type": "text/plain" }); return res.end("Bad request"); }
   if (p.endsWith("/")) p += "index.html";
   const file = path.normalize(path.join(PUB, p));
-  if (!file.startsWith(PUB) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
+  if (!(file === PUB || file.startsWith(PUB + path.sep)) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
   const type = TYPES[path.extname(file)] || "application/octet-stream", size = statSync(file).size;
   // byte ranges, like Vercel's static hosting, so audio can be seeked
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
