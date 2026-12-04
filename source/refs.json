@@ -1,0 +1,1057 @@
+[
+  {
+    "title": "E-mini S&P 500 Futures Contract Specs",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/markets/equities/sp/e-mini-sandp500.contractSpecs.html",
+    "topics": [
+      "futures"
+    ],
+    "note": "Contract size, tick value and settlement details for ES, the benchmark US index future.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Gold Futures Contract Specs",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/markets/metals/precious/gold.contractSpecs.html",
+    "topics": [
+      "futures",
+      "gold"
+    ],
+    "note": "COMEX GC specifications: 100-ounce size, tick value, delivery months and trading hours.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Micro Gold Futures Contract Specs",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/markets/metals/precious/e-micro-gold.contractSpecs.html",
+    "topics": [
+      "futures",
+      "gold"
+    ],
+    "note": "MGC is one-tenth of GC; shows how small gold positions are sized and valued per tick.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Understanding Futures Expiration & Contract Roll",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/introduction-to-futures/understanding-futures-expiration-contract-roll.html",
+    "topics": [
+      "futures"
+    ],
+    "note": "Explains your choices near expiry: close out, roll to the next month, or hold into settlement.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Futures Order Types",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/things-to-know-before-trading-cme-futures/futures-order-types.html",
+    "topics": [
+      "execution"
+    ],
+    "note": "Market, limit and stop orders on futures, plus price protection and day versus good-till-cancel durations.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Open Interest",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/introduction-to-futures/open-interest.html",
+    "topics": [
+      "volume",
+      "futures"
+    ],
+    "note": "How open interest differs from volume and how traders read it alongside price trends.",
+    "kind": "exchange"
+  },
+  {
+    "title": "CME FedWatch Tool",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html",
+    "topics": [
+      "macro"
+    ],
+    "note": "Market-implied odds of Fed rate moves at upcoming FOMC meetings, derived from fed funds futures.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Chart Types: Candlestick, Line, Bar",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/technical-analysis/chart-types-candlestick-line-bar.html",
+    "topics": [
+      "candles",
+      "basics"
+    ],
+    "note": "Compares candlestick, line and bar charts and what each reveals about trend and reversals.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Support and Resistance (lesson)",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/technical-analysis/support-and-resistance.html",
+    "topics": [
+      "sr"
+    ],
+    "note": "Using prior highs and lows, round numbers, trend lines and moving averages to mark reaction zones.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Understanding Moving Averages",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/technical-analysis/understanding-moving-averages.html",
+    "topics": [
+      "trend",
+      "indicators"
+    ],
+    "note": "Simple versus exponential averages in futures and how they act as dynamic support and trend filters.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Technical Patterns: Reversals",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/education/courses/technical-analysis/technical-patterns-reversals.html",
+    "topics": [
+      "patterns"
+    ],
+    "note": "Double tops and bottoms and head-and-shoulders as warnings that a trend may be turning.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Commitments of Traders",
+    "org": "Commodity Futures Trading Commission (CFTC)",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+    "topics": [
+      "macro",
+      "futures"
+    ],
+    "note": "The official weekly COT release, historical files, schedule and explanatory notes.",
+    "kind": "regulator"
+  },
+  {
+    "title": "Basics of Futures Trading",
+    "org": "Commodity Futures Trading Commission (CFTC)",
+    "url": "https://www.cftc.gov/LearnAndProtect/EducationCenter/FuturesMarketBasics/index.htm",
+    "topics": [
+      "basics",
+      "futures"
+    ],
+    "note": "Regulator's plain guide to how futures work, who regulates them and the risks involved.",
+    "kind": "regulator"
+  },
+  {
+    "title": "Investors hub",
+    "org": "National Futures Association (NFA)",
+    "url": "https://www.nfa.futures.org/investors/index.html",
+    "topics": [
+      "basics",
+      "futures"
+    ],
+    "note": "Tools to check a futures or forex firm's registration and disciplinary history before using it.",
+    "kind": "regulator"
+  },
+  {
+    "title": "Frequent Intraday Trading: Understanding the Basics",
+    "org": "FINRA",
+    "url": "https://www.finra.org/investors/insights/am-i-pattern-day-trader",
+    "topics": [
+      "risk",
+      "execution"
+    ],
+    "note": "Risks of rapid same-day trading and how margin rules treat frequent day traders.",
+    "kind": "regulator"
+  },
+  {
+    "title": "Thinking of Day Trading? Know the Risks",
+    "org": "U.S. SEC (Investor.gov)",
+    "url": "https://www.investor.gov/additional-resources/spotlight/directors-take/thinking-day-trading-know-risks",
+    "topics": [
+      "risk",
+      "psychology"
+    ],
+    "note": "A sober warning on how leverage and frequent trading can produce fast, large losses.",
+    "kind": "regulator"
+  },
+  {
+    "title": "Contracts for Difference (CFD)",
+    "org": "ASIC Moneysmart",
+    "url": "https://moneysmart.gov.au/glossary/contracts-for-difference-cfd",
+    "topics": [
+      "tax",
+      "risk"
+    ],
+    "note": "Australian regulator's warning that CFDs are leveraged bets on which most retail traders lose.",
+    "kind": "regulator"
+  },
+  {
+    "title": "ASIC's CFD product intervention order takes effect",
+    "org": "ASIC",
+    "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2021-releases/21-060mr-asic-s-cfd-product-intervention-order-takes-effect",
+    "topics": [
+      "tax",
+      "risk"
+    ],
+    "note": "Why Australian retail CFD leverage is capped and which sales practices were restricted from 2021.",
+    "kind": "regulator"
+  },
+  {
+    "title": "Share investing versus share trading",
+    "org": "Australian Taxation Office",
+    "url": "https://www.ato.gov.au/individuals-and-families/investments-and-assets/capital-gains-tax/shares-and-similar-investments/share-investing-versus-share-trading",
+    "topics": [
+      "tax"
+    ],
+    "note": "How the ATO decides if you are a trader or investor and how that changes your tax treatment.",
+    "kind": "official"
+  },
+  {
+    "title": "Foreign exchange gains and losses",
+    "org": "Australian Taxation Office",
+    "url": "https://www.ato.gov.au/businesses-and-organisations/corporate-tax-measures-and-assurance/foreign-exchange-gains-and-losses",
+    "topics": [
+      "tax"
+    ],
+    "note": "ATO rules on how gains and losses from foreign currency dealings are taxed.",
+    "kind": "official"
+  },
+  {
+    "title": "Meeting calendars, statements, and minutes",
+    "org": "Federal Reserve Board",
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+    "topics": [
+      "macro"
+    ],
+    "note": "FOMC meeting dates, statements, minutes and projections to mark high-volatility days.",
+    "kind": "official"
+  },
+  {
+    "title": "Schedule of Releases for the Consumer Price Index",
+    "org": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+    "topics": [
+      "macro"
+    ],
+    "note": "Official CPI release dates and times (8:30 ET) for planning around inflation prints.",
+    "kind": "official"
+  },
+  {
+    "title": "Schedule of Releases for the Employment Situation",
+    "org": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+    "topics": [
+      "macro"
+    ],
+    "note": "Official dates for the monthly jobs report (NFP), one of the most volatile releases for NQ and gold.",
+    "kind": "official"
+  },
+  {
+    "title": "10-Year Treasury Inflation-Indexed Yield (DFII10)",
+    "org": "Federal Reserve Bank of St. Louis (FRED)",
+    "url": "https://fred.stlouisfed.org/series/DFII10",
+    "topics": [
+      "gold",
+      "macro"
+    ],
+    "note": "Daily US 10-year real yield series, the classic inverse driver to compare against gold.",
+    "kind": "official"
+  },
+  {
+    "title": "OTC foreign exchange turnover in April 2025",
+    "org": "Bank for International Settlements",
+    "url": "https://www.bis.org/statistics/rpfx25_fx.htm",
+    "topics": [
+      "basics",
+      "macro"
+    ],
+    "note": "Triennial survey results showing global FX turnover size and the dominant currency pairs.",
+    "kind": "official"
+  },
+  {
+    "title": "Cash Rate Target",
+    "org": "Reserve Bank of Australia",
+    "url": "https://www.rba.gov.au/statistics/cash-rate/",
+    "topics": [
+      "macro"
+    ],
+    "note": "History of RBA cash rate decisions with links to statements, relevant to AUD and local context.",
+    "kind": "official"
+  },
+  {
+    "title": "Official interest rates",
+    "org": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+    "topics": [
+      "macro"
+    ],
+    "note": "The ECB's three key policy rates, a core input for EUR/USD direction.",
+    "kind": "official"
+  },
+  {
+    "title": "VIX Volatility Products",
+    "org": "Cboe",
+    "url": "https://www.cboe.com/tradable_products/vix/",
+    "topics": [
+      "macro",
+      "indicators"
+    ],
+    "note": "Cboe's hub for the VIX index and futures, the market's main gauge of expected equity volatility.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Nasdaq-100 Index Product Guide",
+    "org": "Nasdaq",
+    "url": "https://www.nasdaq.com/docs/nasdaq-100-index-product-guide",
+    "topics": [
+      "futures",
+      "basics"
+    ],
+    "note": "What the index behind NQ/MNQ contains, how it is weighted and how it is maintained.",
+    "kind": "exchange"
+  },
+  {
+    "title": "S&P 500",
+    "org": "S&P Dow Jones Indices",
+    "url": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
+    "topics": [
+      "futures",
+      "basics"
+    ],
+    "note": "Index provider page for the S&P 500 that underlies ES futures, with methodology and data.",
+    "kind": "official"
+  },
+  {
+    "title": "Gold Return Attribution Model",
+    "org": "World Gold Council",
+    "url": "https://www.gold.org/goldhub/data/short-term-gold-price-drivers",
+    "topics": [
+      "gold",
+      "macro"
+    ],
+    "note": "Breaks gold returns into drivers such as the dollar, rates, risk and momentum over different horizons.",
+    "kind": "research"
+  },
+  {
+    "title": "LBMA Gold Price",
+    "org": "LBMA",
+    "url": "https://www.lbma.org.uk/prices-and-data/lbma-gold-price/lbma-gold-price",
+    "topics": [
+      "gold"
+    ],
+    "note": "How the twice-daily London gold benchmark auction works and who administers it.",
+    "kind": "official"
+  },
+  {
+    "title": "School of Pipsology",
+    "org": "BabyPips",
+    "url": "https://www.babypips.com/learn/forex",
+    "topics": [
+      "basics"
+    ],
+    "note": "Free step-by-step forex course from pips and lots through technical analysis to risk management.",
+    "kind": "education"
+  },
+  {
+    "title": "Calculating Forex Position Sizes",
+    "org": "BabyPips",
+    "url": "https://www.babypips.com/learn/forex/calculating-position-sizes",
+    "topics": [
+      "risk"
+    ],
+    "note": "Worked examples of sizing a trade from account balance, risk percent and stop distance.",
+    "kind": "education"
+  },
+  {
+    "title": "Introduction to Candlesticks",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/candlestick-charts/introduction-to-candlesticks",
+    "topics": [
+      "candles"
+    ],
+    "note": "How bodies and wicks show buying versus selling pressure and why some patterns hint at reversals.",
+    "kind": "education"
+  },
+  {
+    "title": "Support & Resistance",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/support-and-resistance",
+    "topics": [
+      "sr"
+    ],
+    "note": "How support and resistance form, how to identify them and what a break says about supply and demand.",
+    "kind": "education"
+  },
+  {
+    "title": "Dow Theory",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/market-analysis/dow-theory",
+    "topics": [
+      "structure",
+      "trend"
+    ],
+    "note": "The original higher-highs/higher-lows definition of trend that modern market structure builds on.",
+    "kind": "education"
+  },
+  {
+    "title": "Head and Shoulders Top",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/head-and-shoulders-top",
+    "topics": [
+      "patterns"
+    ],
+    "note": "Anatomy of the head-and-shoulders reversal, neckline breaks and how the pattern is confirmed.",
+    "kind": "education"
+  },
+  {
+    "title": "Relative Strength Index (RSI)",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/relative-strength-index-rsi",
+    "topics": [
+      "indicators"
+    ],
+    "note": "Wilder's RSI calculation, overbought/oversold levels, divergences and failure swings.",
+    "kind": "education"
+  },
+  {
+    "title": "Average True Range (ATR)",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/average-true-range-atr-and-average-true-range-percent-atrp",
+    "topics": [
+      "indicators",
+      "risk"
+    ],
+    "note": "How ATR measures volatility including gaps, handy for setting stop distances.",
+    "kind": "education"
+  },
+  {
+    "title": "Bollinger Bands",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/bollinger-bands",
+    "topics": [
+      "indicators"
+    ],
+    "note": "Volatility bands around a moving average and how squeezes and band walks are traded.",
+    "kind": "education"
+  },
+  {
+    "title": "Volume-Weighted Average Price (VWAP)",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-weighted-average-price-vwap",
+    "topics": [
+      "volume"
+    ],
+    "note": "How intraday VWAP is built, why it resets each session and how traders use it as a fair-value line.",
+    "kind": "education"
+  },
+  {
+    "title": "Volume-by-Price",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-by-price",
+    "topics": [
+      "volume",
+      "sr"
+    ],
+    "note": "Horizontal volume bars that reveal price zones where heavy trading may act as support or resistance.",
+    "kind": "education"
+  },
+  {
+    "title": "Chart Patterns Index",
+    "org": "ThePatternSite (Thomas Bulkowski)",
+    "url": "https://thepatternsite.com/chartpatterns.html",
+    "topics": [
+      "patterns",
+      "backtest"
+    ],
+    "note": "Bulkowski's catalogue of chart patterns with measured historical performance statistics.",
+    "kind": "author"
+  },
+  {
+    "title": "Candlestick Patterns",
+    "org": "ThePatternSite (Thomas Bulkowski)",
+    "url": "https://thepatternsite.com/CandleEntry.html",
+    "topics": [
+      "candles",
+      "backtest"
+    ],
+    "note": "Over 100 candlestick patterns tested on historical data, showing which actually performed.",
+    "kind": "author"
+  },
+  {
+    "title": "Relative Strength Index (RSI) Calculation",
+    "org": "Macroption",
+    "url": "https://www.macroption.com/rsi-calculation/",
+    "topics": [
+      "indicators"
+    ],
+    "note": "Step-by-step RSI maths and how different averaging methods change the reading.",
+    "kind": "education"
+  },
+  {
+    "title": "The Behavioral Biases of Individuals",
+    "org": "CFA Institute",
+    "url": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2025/the-behavioral-biases-of-individuals",
+    "topics": [
+      "psychology"
+    ],
+    "note": "Catalogue of cognitive and emotional biases such as loss aversion and overconfidence, and how to curb them.",
+    "kind": "education"
+  },
+  {
+    "title": "Technical Analysis: A Beginner's Guide",
+    "org": "Corporate Finance Institute",
+    "url": "https://corporatefinanceinstitute.com/resources/career-map/sell-side/capital-markets/technical-analysis/",
+    "topics": [
+      "basics",
+      "candles",
+      "indicators"
+    ],
+    "note": "Overview of charting basics, doji candles, moving averages, Fibonacci and momentum tools.",
+    "kind": "education"
+  },
+  {
+    "title": "Technical Indicator Guide",
+    "org": "Fidelity",
+    "url": "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/overview",
+    "topics": [
+      "indicators"
+    ],
+    "note": "Reference library explaining dozens of indicators and overlays, how they are calculated and read.",
+    "kind": "broker"
+  },
+  {
+    "title": "Order block trading explained",
+    "org": "CMC Markets",
+    "url": "https://www.cmcmarkets.com/en-gb/trading-strategies/order-block-trading-explained",
+    "topics": [
+      "liquidity",
+      "sr"
+    ],
+    "note": "Beginner explanation of order blocks, how to spot them and their limitations.",
+    "kind": "broker"
+  },
+  {
+    "title": "What is slippage and how to avoid it",
+    "org": "Pepperstone",
+    "url": "https://pepperstone.com/en/learn-to-trade/trading-guides/what-is-slippage/",
+    "topics": [
+      "execution"
+    ],
+    "note": "Causes of slippage around news and thin liquidity, and order choices that reduce it.",
+    "kind": "broker"
+  },
+  {
+    "title": "Trading Psychology course",
+    "org": "IG Academy",
+    "url": "https://www.ig.com/en-ch/learn-to-trade/ig-academy/trading-psychology",
+    "topics": [
+      "psychology"
+    ],
+    "note": "Free course on recognising fear, greed and other emotions that derail a trading plan.",
+    "kind": "broker"
+  },
+  {
+    "title": "Trade planning & risk management course",
+    "org": "IG Academy",
+    "url": "https://www.ig.com/en-ch/learn-to-trade/ig-academy/planning-and-risk-management",
+    "topics": [
+      "risk",
+      "psychology"
+    ],
+    "note": "Free course on writing a trading plan, defining risk limits and choosing a trading style.",
+    "kind": "broker"
+  },
+  {
+    "title": "Futures Margin (lesson)",
+    "org": "Interactive Brokers (IBKR Campus)",
+    "url": "https://ibkrcampus.com/campus/trading-lessons/futures-margin/",
+    "topics": [
+      "futures",
+      "risk"
+    ],
+    "note": "How initial and maintenance margin are set and collected by exchanges and brokers.",
+    "kind": "broker"
+  },
+  {
+    "title": "Understanding Futures Margin",
+    "org": "Charles Schwab",
+    "url": "https://www.schwab.com/learn/story/understanding-futures-margin",
+    "topics": [
+      "futures",
+      "risk"
+    ],
+    "note": "How daily price moves change account equity and trigger margin calls on futures.",
+    "kind": "broker"
+  },
+  {
+    "title": "A Moving Average: Simple vs. Exponential",
+    "org": "Charles Schwab",
+    "url": "https://www.schwab.com/learn/story/trading-up-close-sma-vs-ema",
+    "topics": [
+      "trend",
+      "indicators"
+    ],
+    "note": "How SMA and EMA are calculated differently and when each is more useful.",
+    "kind": "broker"
+  },
+  {
+    "title": "Use Volume Profile to Track Order Flow",
+    "org": "NinjaTrader",
+    "url": "https://ninjatrader.com/futures/blogs/use-volume-profile-to-track-order-flow-on-charts/",
+    "topics": [
+      "volume"
+    ],
+    "note": "Reading volume-at-price, point of control and value areas on futures charts.",
+    "kind": "broker"
+  },
+  {
+    "title": "Ultimate Guide to Trading Fair Value Gaps",
+    "org": "NinjaTrader",
+    "url": "https://ninjatrader.com/futures/blogs/fair-value-gaps/",
+    "topics": [
+      "liquidity"
+    ],
+    "note": "How three-candle imbalances form, how to map FVG zones and plan trades around them.",
+    "kind": "broker"
+  },
+  {
+    "title": "Futures Education Center",
+    "org": "TradeStation",
+    "url": "https://www.tradestation.com/learn/futures-education-center",
+    "topics": [
+      "futures",
+      "basics"
+    ],
+    "note": "Free videos and webinars on contract mechanics, margin and spreads.",
+    "kind": "broker"
+  },
+  {
+    "title": "Order Types: Learn to Trade Futures",
+    "org": "AMP Futures",
+    "url": "https://www.ampfutures.com/education/order-types",
+    "topics": [
+      "execution"
+    ],
+    "note": "Futures broker guide to market, limit, stop and stop-limit orders and when to use them.",
+    "kind": "broker"
+  },
+  {
+    "title": "OCO and Bracket Orders Explained",
+    "org": "Optimus Futures",
+    "url": "https://learn.optimusfutures.com/oco-bracket-orders",
+    "topics": [
+      "execution",
+      "risk"
+    ],
+    "note": "Linking a stop and target to every entry so exits and risk are enforced automatically.",
+    "kind": "broker"
+  },
+  {
+    "title": "Trading Times / Market Hours",
+    "org": "OANDA",
+    "url": "https://www.oanda.com/au-en/trading/hours-of-operation/",
+    "topics": [
+      "execution"
+    ],
+    "note": "Forex trading hours in Australian time, useful for planning Sydney-based sessions.",
+    "kind": "broker"
+  },
+  {
+    "title": "What is the Maximum Loss Limit?",
+    "org": "Topstep",
+    "url": "https://help.topstep.com/en/articles/8284204-what-is-the-maximum-loss-limit",
+    "topics": [
+      "prop",
+      "risk"
+    ],
+    "note": "How Topstep's trailing maximum loss floor works and when it stops trailing.",
+    "kind": "prop"
+  },
+  {
+    "title": "Trading Combine Parameters",
+    "org": "Topstep",
+    "url": "https://help.topstep.com/en/articles/8284197-trading-combine-parameters",
+    "topics": [
+      "prop"
+    ],
+    "note": "Profit targets, loss limits and position caps you must respect to pass the evaluation.",
+    "kind": "prop"
+  },
+  {
+    "title": "Funded Trader Tax Questions",
+    "org": "Topstep",
+    "url": "https://help.topstep.com/en/articles/8284238-funded-trader-tax-questions",
+    "topics": [
+      "prop",
+      "tax"
+    ],
+    "note": "Funded traders are paid as independent contractors, which affects how payouts are reported.",
+    "kind": "prop"
+  },
+  {
+    "title": "End of Day (EOD) Drawdown Explained",
+    "org": "MyFundedFutures",
+    "url": "https://help.myfundedfutures.com/en/articles/8348565-end-of-day-eod-drawdown-explained",
+    "topics": [
+      "prop",
+      "risk"
+    ],
+    "note": "How an end-of-day trailing drawdown differs from intraday trailing and when it locks.",
+    "kind": "prop"
+  },
+  {
+    "title": "News Trading Policy",
+    "org": "MyFundedFutures",
+    "url": "https://help.myfundedfutures.com/en/articles/8230009-news-trading-policy",
+    "topics": [
+      "prop",
+      "macro"
+    ],
+    "note": "What is allowed around major scheduled releases like CPI, FOMC and NFP.",
+    "kind": "prop"
+  },
+  {
+    "title": "Essential Trading Rules Overview",
+    "org": "Tradeify",
+    "url": "https://help.tradeify.co/en/articles/12268167-essential-trading-rules-overview",
+    "topics": [
+      "prop"
+    ],
+    "note": "Summary of loss limits, drawdown, position caps and payout conditions for each account type.",
+    "kind": "prop"
+  },
+  {
+    "title": "Trading Objectives",
+    "org": "FTMO",
+    "url": "https://ftmo.com/en/trading-objectives/",
+    "topics": [
+      "prop"
+    ],
+    "note": "FTMO's profit targets, daily and overall loss limits and minimum trading days per phase.",
+    "kind": "prop"
+  },
+  {
+    "title": "Maximum Daily Loss (lesson)",
+    "org": "FTMO Academy",
+    "url": "https://academy.ftmo.com/lesson/maximum-daily-loss/",
+    "topics": [
+      "prop",
+      "risk"
+    ],
+    "note": "How a daily loss limit is calculated, when it resets and how open trades count toward it.",
+    "kind": "prop"
+  },
+  {
+    "title": "Trading psychology course",
+    "org": "FTMO Academy",
+    "url": "https://academy.ftmo.com/psychology-course",
+    "topics": [
+      "psychology"
+    ],
+    "note": "Course with a performance coach on managing emotions, habits and mindset under pressure.",
+    "kind": "prop"
+  },
+  {
+    "title": "Change of Character (ChoCh) guide",
+    "org": "ATAS",
+    "url": "https://atas.net/blog/understanding-change-of-character-choch-in-trading/",
+    "topics": [
+      "structure",
+      "liquidity"
+    ],
+    "note": "Defines CHoCH, contrasts it with break of structure and shows chart-based entry ideas.",
+    "kind": "education"
+  },
+  {
+    "title": "Liquidity Grab in Trading",
+    "org": "ATAS",
+    "url": "https://atas.net/blog/liquidity-grab-in-trading-meaning-trading-strategy-and-pattern/",
+    "topics": [
+      "liquidity"
+    ],
+    "note": "How price briefly runs past a swing high or low to trigger stops before reversing.",
+    "kind": "education"
+  },
+  {
+    "title": "Smart Money Concepts (SMC) Explained",
+    "org": "ATAS",
+    "url": "https://atas.net/blog/what-is-the-smart-money-concept-and-how-does-the-ict-trading-strategy-work/",
+    "topics": [
+      "liquidity",
+      "structure"
+    ],
+    "note": "Overview of SMC ideas: liquidity pools, structure, order blocks and fair value gaps.",
+    "kind": "education"
+  },
+  {
+    "title": "Order Flow Trading Guide",
+    "org": "ATAS",
+    "url": "https://atas.net/blog/order-flow-in-trading-free-training-by-atas/",
+    "topics": [
+      "volume"
+    ],
+    "note": "Beginner guide to tape reading, footprint charts and delta analysis.",
+    "kind": "education"
+  },
+  {
+    "title": "Liquidity Sweep",
+    "org": "LuxAlgo Library",
+    "url": "https://www.luxalgo.com/library/concept/liquidity-sweep/",
+    "topics": [
+      "liquidity"
+    ],
+    "note": "Concise definition of a liquidity sweep through clustered stops and breakout orders.",
+    "kind": "education"
+  },
+  {
+    "title": "Break of Structure",
+    "org": "LuxAlgo Library",
+    "url": "https://www.luxalgo.com/library/concept/break-of-structure/",
+    "topics": [
+      "structure"
+    ],
+    "note": "Defines a with-trend break of structure and how to identify it objectively.",
+    "kind": "education"
+  },
+  {
+    "title": "Understanding Liquidity (order flow)",
+    "org": "Bookmap",
+    "url": "https://bookmap.com/blog/understanding-liquidity",
+    "topics": [
+      "liquidity",
+      "volume"
+    ],
+    "note": "How resting orders create liquidity and how heatmaps help separate real from spoofed size.",
+    "kind": "education"
+  },
+  {
+    "title": "How to Trade Price Action Manual",
+    "org": "Brooks Trading Course (Al Brooks)",
+    "url": "https://www.brookstradingcourse.com/how-to-trade-price-action-manual/",
+    "topics": [
+      "structure",
+      "trend"
+    ],
+    "note": "Al Brooks' free manual on reading bars, trends, ranges and setups consistently.",
+    "kind": "author"
+  },
+  {
+    "title": "What is Price Action? 6 Aspects",
+    "org": "Brooks Trading Course (Al Brooks)",
+    "url": "https://www.brookstradingcourse.com/price-action/what-is-price-action-6-aspects/",
+    "topics": [
+      "structure",
+      "candles"
+    ],
+    "note": "Why price action is about trader decisions rather than isolated candle patterns.",
+    "kind": "author"
+  },
+  {
+    "title": "Tharp Think Trading Concepts",
+    "org": "Van Tharp Institute",
+    "url": "https://vantharp.com/tharp-think-trading-concepts/",
+    "topics": [
+      "risk",
+      "backtest",
+      "psychology"
+    ],
+    "note": "Defines 1R, R-multiples, expectancy and position sizing strategies in Van Tharp's framework.",
+    "kind": "author"
+  },
+  {
+    "title": "Trading in the Zone (Mark Douglas)",
+    "org": "Penguin Random House",
+    "url": "https://www.penguinrandomhouse.com/books/350665/trading-in-the-zone-by-mark-douglas/",
+    "topics": [
+      "psychology"
+    ],
+    "note": "Publisher page for the classic book on thinking in probabilities and consistent execution.",
+    "kind": "author"
+  },
+  {
+    "title": "TraderFeed",
+    "org": "Brett Steenbarger",
+    "url": "https://traderfeed.blogspot.com/",
+    "topics": [
+      "psychology",
+      "backtest"
+    ],
+    "note": "Trading psychologist's long-running blog on performance, self-coaching and journaling.",
+    "kind": "author"
+  },
+  {
+    "title": "What Is Backtesting & How to Backtest a Strategy",
+    "org": "QuantInsti",
+    "url": "https://www.quantinsti.com/articles/backtesting-trading/",
+    "topics": [
+      "backtest"
+    ],
+    "note": "Backtesting workflow, performance metrics, pitfalls and a simple Python example.",
+    "kind": "research"
+  },
+  {
+    "title": "What is Backtesting? 3 Aims of Backtesting",
+    "org": "AlgoTrading101",
+    "url": "https://algotrading101.com/learn/backtesting-guide/",
+    "topics": [
+      "backtest"
+    ],
+    "note": "Purpose of backtesting, common biases and how to avoid fooling yourself with results.",
+    "kind": "research"
+  },
+  {
+    "title": "The Probability of Backtest Overfitting",
+    "org": "SSRN (Bailey, Borwein, Lopez de Prado, Zhu)",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253",
+    "topics": [
+      "backtest"
+    ],
+    "note": "Academic paper giving a method to estimate how likely a good backtest is just overfit.",
+    "kind": "research"
+  },
+  {
+    "title": "Backtest Overfitting: An Interactive Example",
+    "org": "Lawrence Berkeley National Laboratory",
+    "url": "https://datagrid.lbl.gov/backtest/",
+    "topics": [
+      "backtest"
+    ],
+    "note": "Interactive demo showing a tuned strategy that shines in-sample but fails out-of-sample.",
+    "kind": "research"
+  },
+  {
+    "title": "Drawdown Reports",
+    "org": "Tradervue",
+    "url": "https://help.tradervue.com/article/4092-drawdown-reports",
+    "topics": [
+      "backtest",
+      "risk"
+    ],
+    "note": "How a trade journal measures drawdown depth and recovery from your own trade history.",
+    "kind": "education"
+  },
+  {
+    "title": "JeaFx Academy",
+    "org": "JeaFx",
+    "url": "https://www.jeafx.com/",
+    "topics": [
+      "jeafx"
+    ],
+    "note": "JeaFx's home site describing his systematic market-reading approach and course.",
+    "kind": "author"
+  },
+  {
+    "title": "JeaFx YouTube channel",
+    "org": "JeaFx (YouTube)",
+    "url": "https://www.youtube.com/@JeaFxForexTrading",
+    "topics": [
+      "jeafx",
+      "structure",
+      "sr"
+    ],
+    "note": "Free videos on price action, supply and demand, structure and trader mindset.",
+    "kind": "author"
+  },
+  {
+    "title": "JeaFx free class and daily email",
+    "org": "JeaFx",
+    "url": "https://jeafx.com/class",
+    "topics": [
+      "jeafx",
+      "psychology"
+    ],
+    "note": "Sign-up for JeaFx's free long-form class and daily mindset email.",
+    "kind": "author"
+  },
+  {
+    "title": "JeaFx on TradingView",
+    "org": "TradingView",
+    "url": "https://www.tradingview.com/u/JeaFx/",
+    "topics": [
+      "jeafx",
+      "sr"
+    ],
+    "note": "JeaFx's published chart ideas and scripts to see his levels marked on live charts.",
+    "kind": "author"
+  },
+  {
+    "title": "Share traders vs share investors: Tax time tips",
+    "org": "CommSec (CBA)",
+    "url": "https://www.commsec.com.au/education/the-academy/tax-time/share-traders-vs-investors-tax-tips.html",
+    "topics": [
+      "tax"
+    ],
+    "note": "Australian broker's plain guide to how trader versus investor status changes gains, losses and deductions.",
+    "kind": "broker"
+  },
+  {
+    "title": "Course 11: Technical analysis",
+    "org": "ASX",
+    "url": "https://www.asx.com.au/content/dam/asx/investors/investment-options/shares-course-11-technical-analysis.pdf",
+    "topics": [
+      "basics",
+      "trend",
+      "sr"
+    ],
+    "note": "Australian exchange course on trends, support, resistance and moving averages, with honest limits of charting.",
+    "kind": "exchange"
+  },
+  {
+    "title": "Interest rates and Bank Rate",
+    "org": "Bank of England",
+    "url": "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate",
+    "topics": [
+      "macro"
+    ],
+    "note": "How the Bank of England sets Bank Rate to target inflation, plus its latest decision.",
+    "kind": "official"
+  },
+  {
+    "title": "Daily Treasury Real Yield Curve Rates",
+    "org": "U.S. Department of the Treasury",
+    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+    "topics": [
+      "gold",
+      "macro"
+    ],
+    "note": "Official daily real yields across maturities, the key rate input when analysing gold.",
+    "kind": "official"
+  },
+  {
+    "title": "Understanding Gold Prices",
+    "org": "PIMCO",
+    "url": "https://www.pimco.com/ca/en/resources/education/understanding-gold-prices",
+    "topics": [
+      "gold",
+      "macro"
+    ],
+    "note": "Asset manager's explanation of why real yields have been the dominant driver of gold.",
+    "kind": "research"
+  },
+  {
+    "title": "Double Top Reversal",
+    "org": "StockCharts ChartSchool",
+    "url": "https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/double-top-reversal",
+    "topics": [
+      "patterns",
+      "structure"
+    ],
+    "note": "Identifying two roughly equal peaks and the trough break that confirms a bearish turn.",
+    "kind": "education"
+  },
+  {
+    "title": "Micro E-mini Nasdaq-100 Futures Contract Specs",
+    "org": "CME Group",
+    "url": "https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100.contractSpecs.html",
+    "topics": [
+      "futures"
+    ],
+    "note": "Official MNQ tick size, point value, trading hours and contract months straight from the exchange.",
+    "kind": "exchange"
+  },
+  {
+    "title": "CMT Association",
+    "org": "CMT Association",
+    "url": "https://cmtassociation.org/",
+    "topics": [
+      "basics"
+    ],
+    "note": "Professional body for technical analysts; links to publications, webinars and market insights.",
+    "kind": "education"
+  }
+]

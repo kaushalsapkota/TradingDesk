@@ -1,0 +1,17 @@
+<style>
+/* ---- v7 R: unit videos on reading pages ---- */
+.vr-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 6px;min-width:0;max-width:100%}
+.vr-sec #vrPlayer{min-width:0;max-width:100%}
+@media (min-width:900px){.vr-sec #vrPlayer{max-width:820px}}
+.vr-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-width:0}
+.vr-k{display:inline-flex;align-items:center;gap:6px;font:700 .74rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vr-k svg,.vr-k i{color:var(--gold)}
+.vr-w{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;min-height:32px}
+.vr-tip{margin:0}
+.vr-notes{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.vr-notes span{font:800 1.25rem var(--f-display,var(--f-body));color:var(--ink)}
+.vr-notes em{font-style:normal;font-size:.84rem;color:var(--muted);min-width:0}
+.vr-quiz{margin-top:12px}
+.vr-quiz .qq button{min-height:44px}
+@media (max-width:520px){.vr-w{font-size:.8rem}}
+</style>
