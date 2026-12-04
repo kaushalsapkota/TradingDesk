@@ -1,3 +1,4 @@
+import sys
 import os
 """Voice reliability: in sync, waits for slow audio, tap-for-sound after the phone suspends audio. usage: python3 voicetest.py"""
 import asyncio,subprocess,time
@@ -50,5 +51,7 @@ async def main():
       await c.close()
     await b.close()
   print(f"{sum(R)}/{len(R)} passed")
-try: asyncio.run(main())
+  return all(R) and len(R) > 0
+try: okall = asyncio.run(main())
 finally: srv.terminate()
+sys.exit(0 if okall else 1)

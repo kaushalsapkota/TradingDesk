@@ -46,7 +46,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
   ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".jpg": "image/jpeg" };
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+  let url;
+  try { url = new URL(req.url, "http://" + (req.headers.host || "localhost")); } catch { res.writeHead(400).end("Bad request"); return; }
   const handler = ROUTES[url.pathname];
   if (handler) {
     try {

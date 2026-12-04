@@ -485,9 +485,9 @@ vrMake({id:"w-u-orders",n:"8.4",t:"Order types, brackets and slippage",d:"Market
   {lb:"Rules",ti:"Rules for your <em>orders</em>",pn:[{id:"a",label:"Put these in your plan"}],
    cap:"{r1}Always enter with a bracket, so the stop exists the moment you're in. {r2}Allow a few ticks of slippage in your risk maths, more around news. {r3}And never move a stop further away because price is getting close.",
    ob:vrB3(["r1","r2","r3"],[["Rule 1","Bracket every trade","Stop in from the start","up"],["Rule 2","Allow for slippage","A few ticks, more at news","gold"],["Rule 3","Never widen a stop","Accept the planned loss","coral"]])},
-  vrEnd([["Market: fills now, price not guaranteed","Limit: price guaranteed, fill not"],["A stop becomes a market order","So it can slip"],["Slippage is worst at news and gaps","Allow for it in your risk"],["Use a bracket on every trade","OCO: one exit cancels the other"]],
+  vrEnd([["Market: fills fast, price not guaranteed","Limit: price guaranteed, fill not"],["A stop becomes a market order","So it can slip (a stop-limit may not fill)"],["Slippage is worst at news and gaps","Allow for it in your risk"],["Use a bracket on every trade","OCO: one exit cancels the other"]],
    "{t0}Market orders fill now, limit orders fill at your price or better. {t1}A stop becomes a market order, so it can slip. {t2}Slippage is worst at news and gaps. {t3}Enter with a bracket every time.")
- ],quiz:[{q:"Which order can fill worse than your price?",a:["A limit order","A stop order","Neither"],c:1,why:"Once triggered, a stop becomes a market order and fills at whatever is available."},
+ ],quiz:[{q:"Which order can fill worse than your price?",a:["A limit order","A stop order","Neither"],c:1,why:"Once triggered, a plain stop becomes a market order and fills at the next available prices, so it can slip. A stop-limit becomes a limit order instead, which may not fill at all."},
   {q:"Your MGC stop is at 2,640 and fills at 2,638.50. MGC is US$10 per dollar. What's the slippage?",a:["US$1.50","US$15","US$150"],c:1,why:"1.5 × US$10 = US$15 per contract."},
   {q:"What does OCO mean in a bracket?",a:["One cancels the other","Open, close, open","Only close once"],c:0,why:"When the stop or target fills, the other order is cancelled automatically."}]});
 
@@ -673,7 +673,7 @@ vrMake({id:"w-u-backtest",n:"10.3",t:"Backtesting without fooling yourself",d:"T
    cap:"Split your data. {in}Build and tune on one part. {out}Then test once, unchanged, on data you haven't looked at. {cost}Include costs: commission and a few ticks of slippage on every stop. If it's still positive, paper trade it.",
    ob:[{k:"vrbox",p:"a",x:.04,y:.22,w:.58,h:.34,tag:"In sample",t:"Build and tune",c:"vio",at:"in"},{k:"vrbox",p:"a",x:.64,y:.22,w:.32,h:.34,tag:"Out of sample",t:"Test once",c:"gold",solid:true,at:"out"},
     {k:"vrbox",p:"a",x:.14,y:.68,w:.72,h:.14,t:"Include commission and slippage",c:"coral",at:"cost",ts:.85}]},
-  vrEnd([["Write rules before you test","Record every valid setup"],["Expectancy = win% × avg win − loss% × 1R","Positive after costs means an edge"],["Beware overfitting and look-ahead","Step forward one candle at a time"],["Test once on unseen data","Then paper trade before going live"]],
+  vrEnd([["Write rules before you test","Record every valid setup"],["Expectancy = win% × avg win − loss% × avg loss","In R: positive after costs means an edge"],["Beware overfitting and look-ahead","Step forward one candle at a time"],["Test once on unseen data","Then paper trade before going live"]],
    "{t0}Write the rules before you test, and record every setup. {t1}Work out expectancy from your win rate and average win. {t2}Beware overfitting and look-ahead bias. {t3}Test once on unseen data, then paper trade it.")
  ],quiz:[{q:"40% wins at an average of 2R, losses of 1R. What's the expectancy?",a:["+0.2R","−0.2R","+1R"],c:0,why:"0.4 × 2 − 0.6 × 1 = 0.8 − 0.6 = +0.2R per trade."},
   {q:"What is overfitting?",a:["Rules tuned so closely to the past they fail on new data","Testing too many years","Using a stop"],c:0,why:"Perfect past results usually mean the rules learned noise."},

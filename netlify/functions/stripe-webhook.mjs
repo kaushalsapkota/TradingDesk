@@ -41,16 +41,16 @@ export default async (req) => {
   // can't overwrite newer state. A known account whose record is missing is an error (Stripe retries);
   // events for customers this site doesn't know are acknowledged and skipped.
   const apply = async (key, subId, extra = {}) => {
-    const s = await stripe("GET", "subscriptions/" + subId);
-    if (!s || !s.id) throw new Error("subscription " + subId + " not readable");
-    const fresh = subFromStripe(s);
     let found = false;
-    await updateUser(key, (cur) => {
+    await updateUser(key, async (cur) => {
       if (!cur) return null;
       found = true;
+      const s = await stripe("GET", "subscriptions/" + subId);
+      if (!s || !s.id) throw new Error("subscription " + subId + " not readable");
+      const fresh = subFromStripe(s);
       // a different subscription that is still live wins over one that has ended
       if (cur.sub && cur.sub.id && cur.sub.id !== fresh.id && ["active", "trialing"].includes(cur.sub.status) && !["active", "trialing"].includes(fresh.status)) return null;
-      return { ...cur, ...extra, sub: fresh };
+      return { ...cur, ...extra, sub: fresh, hadSub: true };
     });
     if (!found) throw new Error("account record missing for " + key);
   };

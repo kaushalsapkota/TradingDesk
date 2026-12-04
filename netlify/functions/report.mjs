@@ -12,12 +12,13 @@ export default async (req, context) => {
   if (!rl.ok) return limited(rl);
   let b;
   try { b = await readJson(req, 4000); } catch { return err(400, "bad_request", "Bad request"); }
-  const kind = KINDS[b.kind] ? b.kind : "script";
+  const kind = Object.hasOwn(KINDS, b.kind) ? b.kind : "script";
   const msg = String(b.message || "").replace(/\s+/g, " ").slice(0, 300);
   if (!msg) return err(400, "bad_request", "Empty report");
   let page = "";
   try { const p = new URL(String(b.page || "")); page = p.origin + p.pathname + p.hash.slice(0, 40); } catch {}
-  // the same message from many visitors is one alert
+  // the same message from many visitors is one alert, and the whole site sends at most 30 per 10 minutes
+  if (!rateLimit("report|global", 30, 10 * 60_000).ok) return json({ received: true, forwarded: false });
   const r = await alertOwner({ level: KINDS[kind], title: TITLES[kind], detail: msg, url: page, key: "report|" + kind + "|" + msg.slice(0, 80) });
   return json({ received: true, forwarded: !!r.sent });
 };

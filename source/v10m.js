@@ -45,13 +45,13 @@
     const pre=(String(sample).match(/^[^\d−\-]*/)||[""])[0];return pre+(v<0?"−":"")+s;
   }
   function countTo(el,from,to){
-    if(reduce)return;const finalText=el.textContent,t0=performance.now(),dur=650;
+    if(reduce)return;const finalText=el.textContent,t0=performance.now(),dur=650;el.dataset.v10a="1";
     const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);if(!el.isConnected)return;
-      el.textContent=p<1?fmtLike(finalText,from+(to-from)*e):finalText;if(p<1)requestAnimationFrame(step);};
+      if(!el.isConnected){delete el.dataset.v10a;return;}el.textContent=p<1?fmtLike(finalText,from+(to-from)*e):finalText;if(p<1)requestAnimationFrame(step);else delete el.dataset.v10a;};
     requestAnimationFrame(step);
   }
   function check(key,el,box){
-    if(!el)return;const v=numOf(el.textContent);if(v==null)return;
+    if(!el||el.dataset.v10a)return;const v=numOf(el.textContent);if(v==null)return;
     const old=LAST.get(key);LAST.set(key,v);if(old==null||old===v)return;
     box.classList.remove("v10up","v10dn");void box.offsetWidth;box.classList.add(v>old?"v10up":"v10dn");
     countTo(el,old,v);

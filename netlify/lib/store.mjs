@@ -6,6 +6,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { fetchWithTimeout } from "./common.mjs";
 
 const sha1 = (s) => createHash("sha1").update(s).digest("hex");
 const upstash = () => (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? { url: process.env.UPSTASH_REDIS_REST_URL.replace(/\/+$/, ""), token: process.env.UPSTASH_REDIS_REST_TOKEN } : null);
@@ -26,7 +27,7 @@ async function blobs() {
 }
 async function redis(cmd) {
   const u = upstash();
-  const r = await fetch(u.url, { method: "POST", headers: { authorization: "Bearer " + u.token, "content-type": "application/json" }, body: JSON.stringify(cmd) });
+  const r = await fetchWithTimeout(u.url, { method: "POST", headers: { authorization: "Bearer " + u.token, "content-type": "application/json" }, body: JSON.stringify(cmd) }, 8000);
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error("upstash: " + (j.error || r.status));
   return j.result;
@@ -56,6 +57,7 @@ export async function getJSON(key) {
   return r ? { data: r.data, etag: r.etag || null } : { data: null, etag: null };
 }
 
+const fileLocks = new Map();
 /** Write; when etag is given (null = must not exist) it is a conditional write. Returns false on conflict. */
 export async function setJSON(key, data, etag) {
   const b = backend();
@@ -65,13 +67,19 @@ export async function setJSON(key, data, etag) {
     const dir = process.env.TDL_STORE_DIR;
     await fs.mkdir(dir, { recursive: true });
     const f = fileFor(dir, key);
-    if (etag !== undefined) {
-      let cur = null;
-      try { cur = sha1(await fs.readFile(f, "utf8")); } catch {}
-      if ((etag || null) !== cur) return false;
-    }
-    await fs.writeFile(f, raw);
-    return true;
+    // one write per file at a time, so two requests with the same etag can't both succeed
+    const prev = fileLocks.get(f) || Promise.resolve();
+    const run = prev.catch(() => {}).then(async () => {
+      if (etag !== undefined) {
+        let cur = null;
+        try { cur = sha1(await fs.readFile(f, "utf8")); } catch {}
+        if ((etag || null) !== cur) return false;
+      }
+      await fs.writeFile(f, raw);
+      return true;
+    });
+    fileLocks.set(f, run);
+    try { return await run; } finally { if (fileLocks.get(f) === run) fileLocks.delete(f); }
   }
   if (b === "upstash") {
     if (etag === undefined) { await redis(["SET", "tdl:" + key, raw]); return true; }
@@ -104,6 +112,7 @@ export async function sharedLimit(key, max, windowMs) {
       const next = { s: cur.s, n: cur.n + 1 };
       if (await setJSON(k, next, etag)) return next.n > max ? { ok: false, retryAfterMs: Math.max(1000, windowMs - (now - next.s)) } : { ok: true };
     }
-    return { ok: true };
+    // four writes lost to other requests at the same moment: that is a burst, so hold this one back
+    return { ok: false, retryAfterMs: 2000 };
   } catch { return { ok: true }; }
 }

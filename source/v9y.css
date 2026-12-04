@@ -8,7 +8,7 @@
   transition:opacity .28s ease,transform .28s ease;opacity:1;transform:none}
 :is(#mainPlayer,#stPlayer,html) .player.v9y:not(.v7fs):not(.pip).isplaying:not(.act) > .bar:not(:has(:focus-visible)):not(:hover){opacity:0!important;transform:translateY(10px);pointer-events:none!important}
 /* before the first play only the big Play button shows (like YouTube's start screen) */
-:is(#mainPlayer,#stPlayer,html) .player.v9y.v9pre:not(.v7fs) > .bar{opacity:0!important;pointer-events:none!important}
+:is(#mainPlayer,#stPlayer,html) .player.v9y.v9pre:not(.v7fs) > .bar:not(:has(:focus-visible)){opacity:0!important;pointer-events:none!important}
 .player.v9y .bigplay{z-index:9}
 .player.v9y:not(.v7fs).isplaying:not(.act) .screen,.player.v9y:not(.v7fs).isplaying:not(.act) .screen *{cursor:none}
 /* the round play/pause in the middle follows the same rule */
@@ -24,9 +24,9 @@
 <style>
 /* ---- v9 Y2: spoken captions + drift over a still picture ---- */
 .player.v9y:not(.v7fs) .subs{position:relative!important}
-.player.v9y.v9kon .subs{color:transparent!important}
+.player.v9y.v9kon:not(.v7fs) .subs{color:transparent!important}
 .player.v9y .subs .v9kar{position:absolute;inset:0;padding:inherit;font:inherit;line-height:inherit;text-align:inherit;letter-spacing:inherit;pointer-events:none;color:rgba(29,35,43,.42)}
-.player.v9y:not(.v9kon) .subs .v9kar{display:none}
+.player.v9y:not(.v9kon) .subs .v9kar,.player.v9y.v7fs .subs .v9kar{display:none}
 .player.v9y .subs .v9kar i{font-style:normal;transition:color .18s ease}
 .player.v9y .subs .v9kar i.on{color:#1D232B}
 .player.v9y .screen{overflow:hidden}

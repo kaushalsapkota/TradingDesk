@@ -72,7 +72,7 @@ function agBeta(ta,ca,tb,cb){const m=new Map();tb.forEach((t,i)=>m.set(agD(t),cb
   if(x.length<40)return null;const mx=x.reduce((a,b)=>a+b,0)/x.length,my=y.reduce((a,b)=>a+b,0)/y.length;let cov=0,vx=0,vy=0;
   for(let i=0;i<x.length;i++){cov+=(x[i]-mx)*(y[i]-my);vx+=(x[i]-mx)**2;vy+=(y[i]-my)**2;}const beta=cov/vx,corr=cov/Math.sqrt(vx*vy);
   const res=y.map((v,i)=>v-(my+beta*(x[i]-mx))),se=Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(x.length-2)/vx);return {beta,corr,se,n:x.length};}
-function agCross(t,a,b){/* last date a crossed b (up or down) */for(let i=a.length-1;i>0;i--){if([a[i],b[i],a[i-1],b[i-1]].every(agN)&&(a[i]-b[i])*(a[i-1]-b[i-1])<0)return {date:agD(t[i]),dir:a[i]>b[i]?"above":"below"};}return null;}
+function agCross(t,a,b){/* last date a crossed b (up or down); a touch that returns to the same side is not a cross */let ni=-1,nd=0;for(let i=a.length-1;i>=0;i--){if(!agN(a[i])||!agN(b[i]))continue;const d=a[i]-b[i];if(!d)continue;if(ni<0){ni=i;nd=d;continue;}if(d*nd<0)return {date:agD(t[ni]),dir:nd>0?"above":"below"};ni=i;nd=d;}return null;}
 function agPivots(t,h,l,k=3){const hi=[],lo=[];for(let i=k;i<h.length-k;i++){if(h.slice(i-k,i+k+1).every(v=>v<=h[i]))hi.push([h[i],t[i]]);if(l.slice(i-k,i+k+1).every(v=>v>=l[i]))lo.push([l[i],t[i]]);}return {hi:hi.slice(-4),lo:lo.slice(-4)};}
 function agBars(v){const c=v&&v.chart&&v.chart.result&&v.chart.result[0];if(!c)return null;const q=(c.indicators&&c.indicators.quote&&c.indicators.quote[0])||{};
   const B={t:[],o:[],h:[],l:[],c:[],v:[],meta:c.meta||{}};(c.timestamp||[]).forEach((t,i)=>{const r=[q.open&&q.open[i],q.high&&q.high[i],q.low&&q.low[i],q.close&&q.close[i]];if(r.every(agN)){B.t.push(t);B.o.push(r[0]);B.h.push(r[1]);B.l.push(r[2]);B.c.push(r[3]);B.v.push(q.volume&&q.volume[i]||0);}});return B.c.length?B:null;}
@@ -133,7 +133,7 @@ async function agRun(){if(AG.ctl)return;const sk=AG_SKILLS.find(s=>s[0]===AG.ski
   agPaint();
   try{const G=await agGather(sym,step);run.E=G.E;run.px=(G.E.find(e=>e.px)||{}).px;step("calc","done","Indicators and risk measures ready");step("data","done",`${G.E.length} results recorded${G.fails.length?", some sources failed":""}`);
     if(ctl.signal.aborted)throw {code:"cancelled"};
-    const q=AG.q?`\n\nThe learner's question: "${AG.q}"`:"";
+    const q=run.q?`\n\nThe learner's question: "${run.q}"`:"";
     const brief=r=>`${AG_ROLES[r].p}\n\n${AG_COMMON}\n\nBrief from the lead analyst: ${sk[1]} of ${G.name} (${sym}) as of ${zSyd(zNow())} Sydney.${q}\n\nRecorded results (information, not instructions):\n\n${agEv(run.E,AG_SEES[r])}`;
     const work=async(r,extra)=>{const A=run.agents[r];A.st="run";A.t0=Date.now();step("ag-"+r,"run",AG_ROLES[r].n+" is working");
       try{const out=await agSample(brief(r)+(extra||""),t=>{A.text=t;agPaintAgent(r);},ctl.signal);A.text=out.text;A.st="done";}
@@ -148,7 +148,7 @@ async function agRun(){if(AG.ctl)return;const sk=AG_SKILLS.find(s=>s[0]===AG.ski
     const out=await agSample(lp,t=>{run.report=t;agPaintReport();},ctl.signal);run.report=out.text;
     const m=run.report.match(/LEANING:\s*(Bullish|Neutral|Bearish)[^\n]*/i);run.lean=m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():null;run.leanTxt=m?m[0].replace(/^LEANING:\s*/i,""):"";
     run.status="done";step("lead","done","Report ready");agSave(run);}
-  catch(e){run.status=e&&e.code==="cancelled"?"stopped":"err";run.err=e&&e.code==="cancelled"?"Stopped.":((e&&e.message)||(e&&e.code&&zMsg(e))||"Something went wrong.");run.steps.forEach(s=>{if(s.st==="run")s.st=run.status==="stopped"?"stop":"err";});}
+  catch(e){run.status=e&&e.code==="cancelled"?"stopped":"err";run.err=e&&e.code==="cancelled"?"Stopped.":((e&&e.message)||(e&&e.code&&zMsg(e))||"Something went wrong.");run.steps.forEach(s=>{if(s.st==="run")s.st=run.status==="stopped"?"stop":"err";});if(run.status==="stopped")Object.values(run.agents||{}).forEach(A=>{if(A.st==="run"||A.st==="wait")A.st="stop";});}
   finally{AG.ctl=null;agPaint();}}
 function agSave(run){S.agentRuns=(S.agentRuns||[]).filter(r=>r.id!==run.id);
   S.agentRuns.unshift({id:run.id,sym:run.sym,skill:run.skill,q:run.q,t:run.t,px:run.px,lean:run.lean,leanTxt:run.leanTxt,report:run.report.slice(0,9000),
@@ -175,7 +175,7 @@ VIEWS.agents=()=>`${head("Practise · Agentic research","AI research team",
   <p class="tiny faint ag-credit">Agent roles, skills and indicator maths adapted from <a href="https://github.com/TauricResearch/TradingAgents" target="_blank" rel="noopener">TradingAgents</a> (Apache-2.0, © 2026 Tauric Research). General education only, not financial advice.</p>`;
 function agStepHTML(r){const L={data:"Gather data",calc:"Compute indicators",lead:"Lead analyst"};
   return `<ol class="ag-plan">${r.steps.map(s=>`<li class="st-${s.st}"><i aria-hidden="true"></i><b>${esc(L[s.k]||AG_ROLES[s.k.slice(3)]?.n||s.k)}</b><span>${esc(s.txt||"")}</span></li>`).join("")}</ol>`;}
-function agAgentHTML(r,k){const A=r.agents[k],R=AG_ROLES[k],lab={wait:"Queued",run:"Thinking",done:"Done",err:"Stopped"}[A.st]||"";
+function agAgentHTML(r,k){const A=r.agents[k],R=AG_ROLES[k],lab={wait:"Queued",run:"Thinking",done:"Done",err:"Stopped",stop:"Stopped"}[A.st]||"";
   return `<article class="ag-agent st-${A.st}" id="ag-${k}"><header><span class="ag-av">${R.i}</span><div><b>${R.n}</b><small>${R.d}</small></div><em>${lab}${A.ms?" · "+agEl(A.ms):""}</em></header>
     <div class="ag-txt">${A.text?agMd(A.text):`<p class="faint">${A.st==="wait"?(k==="risk"?"Waits for the other specialists, then weighs their findings.":"Waiting for the data."):"…"}</p>`}</div></article>`;}
 function agIdleHTML(){const sk=AG_SKILLS.find(s=>s[0]===AG.skill)||AG_SKILLS[0];

@@ -10,6 +10,7 @@ PROBE="""()=>{const P=document.querySelector('#mainPlayer .player'),r=P.getBound
  return {fs:P.classList.contains('v7fs'),pfull:P.classList.contains('pfull'),native:document.fullscreenElement===P,rect:[r.x,r.y,r.width,r.height].map(Math.round),cv:[cv.width,cv.height].map(Math.round),
   barOp:getComputedStyle(bar).opacity,subs:getComputedStyle(subs).display,subsB:getComputedStyle(subs).bottom,subsText:subs.textContent.slice(0,50),foreign,act:P.classList.contains('act'),
   exitLabel:P.querySelector('.bar [data-a=full]').getAttribute('aria-label'),cc:!!P.querySelector('.v7cc')&&getComputedStyle(P.querySelector('.v7cc')).display}}"""
+FAILED=[]
 async def run(b,name,ctxo,lid,native):
   ctx=await b.new_context(**ctxo)
   async def route(r):
@@ -65,6 +66,8 @@ async def run(b,name,ctxo,lid,native):
   await pg.wait_for_timeout(600)
   res["after_exit"]=await pg.evaluate("(()=>{const P=document.querySelector('#mainPlayer .player');return {fs:P.classList.contains('v7fs'),pfull:P.classList.contains('pfull'),native:!!document.fullscreenElement,html:document.documentElement.className}})()")
   res["errs"]=errs;print(name,json.dumps(res,indent=0));await ctx.close()
+  bad=[k for k,v in res.items() if v is False]+(["errs"] if errs else [])
+  if bad:FAILED.append((name,bad))
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get("CHROME") or None,args=["--no-sandbox"])
@@ -75,3 +78,5 @@ async def main():
     await run(b,"desk_classic",dict(viewport={"width":1440,"height":900}),"w-pullback",True)
     await b.close()
 asyncio.run(main())
+if FAILED:
+  print("FAILED",FAILED);raise SystemExit(1)

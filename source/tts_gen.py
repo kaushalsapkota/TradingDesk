@@ -1,3 +1,4 @@
+import tempfile
 import os
 """Generate narration audio for every lesson, in course order.
 One .m4a per lesson (chapters joined with short gaps) + manifest with chapter start/duration.
@@ -17,7 +18,10 @@ only = sys.argv[1].split(",") if len(sys.argv) > 1 else None
 
 for L in scripts:
     lid = L["id"]
-    if lid in man or (only and lid not in only):
+    if only and lid not in only:
+        continue
+    # already recorded: skip unless asked by name or the mp3 went missing
+    if lid in man and os.path.exists(f"{D}/{lid}.mp3") and not only:
         continue
     t0 = time.time(); parts = []; ch = []; pos = 0.0; sr = 24000
     for text in L["ch"]:
@@ -25,7 +29,7 @@ for L in scripts:
         s, sr = k.create(text, voice=VOICE, speed=1.0, lang="en-us")
         s = np.concatenate([s, np.zeros(int(GAP * sr), dtype=s.dtype)])
         ch.append([round(pos, 3), round(len(s) / sr, 3)]); pos += len(s) / sr; parts.append(s)
-    wav = f"/tmp/{lid}.wav"; sf.write(wav, np.concatenate(parts), sr)
+    fd, wav = tempfile.mkstemp(suffix=".wav"); os.close(fd); sf.write(wav, np.concatenate(parts), sr)
     out = f"{D}/{lid}.mp3"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", out], check=True)
     os.remove(wav)

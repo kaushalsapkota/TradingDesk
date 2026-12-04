@@ -62,8 +62,10 @@ async def main():
         pages = await page.evaluate("PAGES")
         if ONLY: pages = ONLY
         res = {}
+        boot = list(errs)  # errors while the page first loaded are reported with the first page
         for pg in pages:
             errs.clear()
+            if boot: errs.extend("startup: " + str(x) for x in boot); boot = []
             await page.evaluate(f"location.hash='{pg}'")
             await page.wait_for_timeout(700)
             r = await page.evaluate(PROBE)

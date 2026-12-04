@@ -171,6 +171,12 @@ COPY.push(
   [/\bClaude's\b/g, "the Desk's"],
   [/(?<![\w./$"'`-])Claude\b(?![-.(])/g, "the Desk"],
   [/([.!?] |>)the Desk\b/g, "$1The Desk"],
+  // late rules: they match text after the rewrites above
+  ["Allow your Zapier connector (above) to load this panel.", "Press Try again to load this panel."],
+  ["Each refresh uses one Zapier task, so the Desk only fetches when a page opens and the data is older than this.", "The Desk fetches again when a page opens and the data is older than this."],
+  ["Fetching. Each fetch uses one Zapier task.", "Fetching."],
+  ["Your Zapier plan has used all its tasks for this billing period, so nothing new can load until it resets or the plan is raised. Saved data still shows.", "The data service is busy right now, so nothing new can load for a few minutes. Saved data still shows."],
+  [/, following your Settings interval, because inside (?:Claude|the Desk) each refresh uses one Zapier task\. The deployed web version of the Desk refreshes every 30 s\./g, ", following your Settings interval."],
 );
 const missed = [];
 for (const [find, rep] of COPY) {
@@ -179,6 +185,7 @@ for (const [find, rep] of COPY) {
   if (before === body) missed.push(String(find).slice(0, 70));
 }
 console.log(`copy rewrites: ${COPY.length - missed.length}/${COPY.length} applied` + (missed.length ? `; not found (fine if the page changed): ${missed.length}` : ""));
+if (missed.length) console.log("  missed: " + missed.join(" | "));
 
 // ---------------------------------------------------------------- 2. head
 const ogImage = (SITE || "") + "/icons/og-image.png";
@@ -242,6 +249,6 @@ const SHELL = ["/", "/index.html", "/runtime-shim.js", "/landing.js", "/gate.js"
 const h = createHash("sha256");
 for (const f of SHELL) { const p = path.join(PUB, f === "/" ? "index.html" : f.slice(1)); if (existsSync(p)) h.update(readFileSync(p)); }
 const ver = h.digest("hex").slice(0, 12);
-const sw = readFileSync(path.join(ROOT, "src", "sw.template.js"), "utf8").replace("__CACHE_VERSION__", ver).replace("__SHELL__", JSON.stringify(SHELL.filter((f) => f === "/" || existsSync(path.join(PUB, f.slice(1))))));
+const sw = readFileSync(path.join(ROOT, "src", "sw.template.js"), "utf8").replace("__CACHE_VERSION__", ver).replace("__SHELL__", JSON.stringify(SHELL.filter((f) => f === "/" || existsSync(path.join(PUB, f.slice(1)))).map((f) => "." + f)));
 writeFileSync(path.join(PUB, "sw.js"), sw);
 console.log("wrote public/sw.js (cache", ver + ")");

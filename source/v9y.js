@@ -20,7 +20,7 @@
     /* the start screen ends at the first play */
     const pre=setInterval(()=>{const a=P._v6;if(!document.body.contains(P)||(a&&(a.started||a.playing))){P.classList.remove("v9pre");clearInterval(pre);}},200);
     const bar=P.querySelector(":scope > .bar"),ch=bar&&bar.querySelector(".chaps");
-    if(ch)bar.after(ch);
+    if(ch){bar.after(ch);ch.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b||!P._v6)return;e.stopPropagation();P._v6.seekStep(+b.dataset.i);});}
     /* hide the controls straight away when the pointer leaves a playing video */
     P.addEventListener("mouseleave",()=>{if(P.classList.contains("isplaying"))P.classList.remove("act");});
     try{new ResizeObserver(()=>place(P)).observe(P);}catch(e){}
@@ -59,7 +59,11 @@
       P.__kw=[...ov.querySelectorAll("i")];P.__kel=0;P.__klit=0;}
     P.classList.add("v9kon");
     const words=P.__kw||[];if(!words.length)return;
-    if(a.playing)P.__kel=(P.__kel||0)+dt;
+    /* a seek or replay inside the same caption: line the lit words up with the clock again */
+    const jump=P.__kk!==a.k||(P.__kpe!=null&&Math.abs(a.el-P.__kpe-(a.playing?dt:0))>400);
+    if(jump){const sc0=P.__sc,full=sc0&&sc0.steps&&sc0.steps[a.k]&&wc(sc0.steps[a.k].cap)===words.length;P.__kel=full?Math.max(0,a.el):(P.__kk!==a.k?0:P.__kel);}
+    P.__kk=a.k;P.__kpe=a.el;
+    if(a.playing&&!jump)P.__kel=(P.__kel||0)+dt;
     /* the narrator's real pace for this chapter: its words over its recorded length */
     const sc=P.__sc,k=a.k,au=sc&&sc.__audio,ch=au&&au.ch&&au.ch[k],sp=a.speed||1;
     const cw=sc&&sc.steps&&sc.steps[k]?wc(sc.steps[k].cap):0;

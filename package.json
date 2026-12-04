@@ -13,10 +13,10 @@
     "dev": "node dev-server.mjs",
     "netlify:dev": "netlify dev",
     "test": "node test/unit.mjs && python3 test/e2e.py",
-    "test:unit": "node test/unit.mjs && node test/billing.mjs && node test/clerk.mjs && node test/alerts.mjs && node test/fetch-resilience.mjs && node test/fetch-dedupe.mjs && node test/cnbc.mjs",
+    "test:unit": "node test/syntax.mjs && node test/unit.mjs && node test/billing.mjs && node test/clerk.mjs && node test/alerts.mjs && node test/fetch-resilience.mjs && node test/fetch-dedupe.mjs && node test/cnbc.mjs && node test/ai-gate.mjs",
     "zip": "node tools/zip.mjs",
     "finalize": "npm run desk && node build.mjs source/desk.html && node test/unit.mjs && node test/billing.mjs && node tools/zip.mjs",
-    "finalize-fast": "node build.mjs /home/claude/desk/desk.html && node test/unit.mjs && node test/billing.mjs && node tools/zip.mjs",
+    "finalize-fast": "npm run desk && node build.mjs source/desk.html && node test/unit.mjs && node test/billing.mjs && node tools/zip.mjs",
     "desk": "cd source && sh rebuild.sh"
   },
   "dependencies": {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Package the project into dist/Kaushals-Trading-Desk-standalone.zip (no dependencies).
 // Leaves out node_modules, dist, test screenshots, local stores and secrets (.env).
-import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, lstatSync, statSync, mkdirSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,8 @@ const SKIP_FILES = new Set([".env", ".DS_Store", "package-lock.json.bak"]);
 function walk(dir, out = []) {
   for (const name of readdirSync(dir).sort()) {
     const p = path.join(dir, name);
-    const st = statSync(p);
+    const st = lstatSync(p);
+    if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) { if (!SKIP_DIRS.has(name)) walk(p, out); }
     else if (!SKIP_FILES.has(name) && !(name.startsWith(".env.") && name !== ".env.example")) out.push(p);
   }

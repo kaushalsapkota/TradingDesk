@@ -20,6 +20,7 @@ globalThis.fetch = async (url, opts = {}) => {
   throw new Error("unexpected fetch " + u);
 };
 
+process.env.HEALTH_CACHE_MS = "0";
 const health = (await import("../netlify/functions/health.mjs")).default;
 const report = (await import("../netlify/functions/report.mjs")).default;
 let n = 0;

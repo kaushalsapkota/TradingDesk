@@ -219,7 +219,7 @@ try{SY.cur=sessionStorage.getItem("sy_cur");}catch(e){}
 try{SY.view=localStorage.getItem("sy_view")||"course";}catch(e){}
 function syPrep(u){SY.cur=u.n;try{sessionStorage.setItem("sy_cur",u.n);}catch(e){}if(u.tab&&VIEWS[u.tab[0]])VIEWS[u.tab[0]].tab=u.tab[1];}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("a[data-un],button[data-e=next]");if(!t)return;
-  if(t.matches("button[data-e=next]")){const u=SY.endNext;if(u)syPrep(u);return;}
+  if(t.matches("button[data-e=next]")){const u=SY.endNext;if(u){syPrep(u);/* two units can share a page (11.1 and 11.2): same address, so draw the next one here */if(u.hash&&"#"+u.hash===location.hash)setTimeout(()=>{render();scrollTo(0,0);},0);}return;}
   const u=syByN(t.dataset.un);if(!u)return;syPrep(u);
   if(t.getAttribute("href")===location.hash){e.preventDefault();render();scrollTo(0,0);}},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-mod]");if(!a)return;SY.openMod=+a.dataset.mod;SY.open[+a.dataset.mod]=true;SY.view="course";try{localStorage.setItem("sy_view","course");}catch(e){}},true);
@@ -246,7 +246,7 @@ const syTermsHTML=(u,cls="")=>{const t=(u.tm||[]);if(!t.length)return "";
     return `<div><dt>${esc(a)}</dt><dd>${esc(b)}${x?` <a href="#${x.hash}" data-un="${x.n}">${x.i<u.i?"Covered in":"Full lesson:"} ${x.n} ${esc(x.title)}</a>`:""}</dd></div>`;}).join("")}</dl></details>`;};
 const syPreHTML=u=>{const un=syPreUnmet(u);if(!un.length)return "";
   return `<div class="sy-pre" role="note">${ix("warn",16)}<span><b>${SY_VERB[un[0].ty]}:</b> ${un.map(p=>`<a href="#${p.hash}" data-un="${p.n}">${p.n} ${esc(p.title)}</a>`).join(", ")}</span></div>`;};
-const syMeta=u=>[SY_TYL[u.ty],syMin(u)+" min",u.opt?(u.bc?"Optional deep dive":"Optional"):"",u.bc?"JeaFx Bootcamp "+u.bc:""].filter(Boolean).join(" · ");
+const syMeta=u=>[SY_TYL[u.ty],syMin(u)+" min",u.opt?(u.bc?"Optional deep dive":"Optional"):"",u.bc?"Price action track "+u.bc:""].filter(Boolean).join(" · ");
 const syNextBtn=(u,cls="btn gold")=>{const nx=syAfter(u);if(!nx)return `<a class="${cls}" href="#watch">${ix("list",16)}<span>Back to the course</span></a>`;
   return `<a class="${cls}" href="#${nx.hash}" data-un="${nx.n}" title="Next: ${nx.n} ${esc(nx.title)}">${ix("next",16)}<span>Next: ${nx.n} ${esc(nx.title)}</span></a>`;};
 
@@ -263,7 +263,7 @@ function syCourseHTML(){const nx=syNext(),core=syCore(),cd=core.filter(syDone).l
     <div class="sy-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Course progress"><i style="width:${pct}%"></i></div>
     <span class="small muted">${cd} of ${core.length} core units done · ${dd.filter(syDone).length} of ${dd.length} optional units</span></div>
     ${nx?`<a class="btn gold sy-go" href="#${nx.hash}" data-un="${nx.n}">${ix("play",16)}<span>${syProg(nx)>.04?"Continue":"Start"}: ${nx.n} ${esc(nx.title)}</span></a>`:`<span class="pill up">Every unit done</span>`}</section>
-   <p class="small muted sy-note">Work through the units in order. Each one builds on the ones before it. Optional units are extras: deep dives that follow JeaFx's Technical Bootcamp episodes, and other playbooks to read once your first one works. They don't count toward your progress. <a href="#bootcamp">His episode order</a> · <a href="#path">Learning path phases</a></p>
+   <p class="small muted sy-note">Work through the units in order. Each one builds on the ones before it. Optional units are extras: deep dives from the price action track, and other playbooks to read once your first one works. They don't count toward your progress. <a href="#bootcamp">Price action track</a> · <a href="#path">Learning path phases</a></p>
    <div class="sy-mods">${SY_MODS.map(M=>{const s=syModStats(M),ph=syPhase(M.ph),done=s.cd===s.core&&s.core>0,open=SY.open[M.m]!=null?SY.open[M.m]:M.m===curM;
      const phH=ph&&ph!==lastPh?`<div class="sy-ph"><span>Phase ${SY_PH.indexOf(ph)+1} · ${esc(ph.w)}</span><b>${esc(ph.t)}</b></div>`:"";lastPh=ph;
      return `${phH}<details class="sy-mod${done?" done":""}${M.m===curM?" cur":""}" id="sym-${M.m}" data-m="${M.m}"${open?" open":""}><summary>
@@ -301,7 +301,7 @@ function syUpNext(u){const M=u.m,nm=SY_MODS[SY_MODS.indexOf(M)+1];const rest=M.u
 {const _w=VIEWS.watch;VIEWS.watch=function(sub){let h=_w.apply(this,arguments);if(!sub)return h;try{
   const cur=LESSONS.find(l=>l.id===sub||l.id==="w-"+sub)||LESSONS[0],u=syByLesson(cur.id);if(!u)return h;const M=u.m,nx=syAfter(u);
   h=h.replace(/<div class="bc"><a href="#watch">Lessons<\/a>[\s\S]*?<\/div>/,`<div class="bc"><a href="#watch">Course</a>${ix("chev",12)}<a href="#watch" data-mod="${M.m}">Module ${M.m}: ${esc(M.t)}</a></div>`);
-  const eb=`<div class="sy-eb"><a href="#watch" data-mod="${M.m}">Module ${M.m} · ${esc(M.t)}</a><span>Unit ${u.n}</span>${u.opt?`<span class="sy-dd">Optional deep dive</span>`:""}${u.bc?`<span class="sy-bcn">JeaFx Bootcamp ${u.bc}</span>`:""}</div>`;
+  const eb=`<div class="sy-eb"><a href="#watch" data-mod="${M.m}">Module ${M.m} · ${esc(M.t)}</a><span>Unit ${u.n}</span>${u.opt?`<span class="sy-dd">Optional deep dive</span>`:""}${u.bc?`<span class="sy-bcn">Price action track ${u.bc}</span>`:""}</div>`;
   h=h.includes('<div class="w-head">')?h.replace('<div class="w-head">','<div class="w-head">'+eb):h.replace(/(<h1[^>]*>)/,eb+"$1");
   const goal=u.g?`<p class="sy-goal-w"><b>Goal:</b> ${esc(u.g)}</p>`:"";
   const pre=syPreHTML(u),terms=syTermsHTML(u,"w");
@@ -332,7 +332,7 @@ function syDecorate(){const app=$("#app");if(!app)return;app.querySelectorAll(".
   app.querySelectorAll(".detail .row.between").forEach(r=>{if(r.querySelector('a[href^="#p-"]'))r.hidden=true;});
   app.querySelectorAll("[data-udone]").forEach(b=>b.onclick=()=>{const k=u.key;S.done=S.done.includes(k)?S.done.filter(x=>x!==k):[...S.done,k];save();toast(S.done.includes(k)?`Unit ${u.n} marked done`:`Unit ${u.n} marked not done`);render();});
   app.querySelectorAll("[data-uask]").forEach(b=>b.onclick=()=>{VIEWS.coach.pending=u.ask;if(location.hash==="#coach")render();else location.hash="coach";});}
-/* JeaFx Bootcamp page: show where each episode sits in the course */
+/* Price action track page: show where each topic sits in the course */
 {const _b=VIEWS.bootcamp;if(_b)VIEWS.bootcamp=function(){let h=_b.apply(this,arguments);try{h=h.replace(/(<a href="#(w-[a-z0-9-]+)">)/g,(m,a,id)=>{const u=syByLesson(id);return u?`<span class="sy-bcu">Unit ${u.n}</span> `+a:a;});}catch(e){}return h;};}
 
 /* ---------- 10. Today: the hero is the next unit in syllabus order ---------- */

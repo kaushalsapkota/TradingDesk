@@ -1,7 +1,9 @@
 /* Trading Desk service worker: caches the app shell so the Desk opens fast and works offline
    (lessons, trainer, journal). API calls (/api/*) are never cached here. */
-const CACHE = "tdl-shell-62d47a6e4777";
-const SHELL = ["/","/index.html","/runtime-shim.js","/landing.js","/gate.js","/gate.css","/vendor/lightweight-charts.standalone.production.js","/manifest.webmanifest","/icons/icon.svg","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png","/legal/disclaimer.html","/legal/privacy.html","/legal/terms.html","/legal/legal.css"];
+const CACHE = "tdl-shell-ea4d1d36ecfc";
+const SHELL = ["./","./index.html","./runtime-shim.js","./landing.js","./gate.js","./gate.css","./vendor/lightweight-charts.standalone.production.js","./manifest.webmanifest","./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png","./legal/disclaimer.html","./legal/privacy.html","./legal/terms.html","./legal/legal.css"]; // relative to the worker, so the site works at a domain root or under a folder (GitHub Pages)
+const BASE = new URL("./", self.location).pathname; // "/" or "/TradingDesk/"
+const HOME = new URL("./index.html", self.location).href;
 const FONT_CACHE = "tdl-fonts-v1";
 const AUDIO_CACHE = "tdl-audio-v1";
 
@@ -18,8 +20,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    if (url.pathname.startsWith("/api/")) return; // always live
-    if (url.pathname.startsWith("/audio/")) {
+    if (url.pathname.startsWith(BASE + "api/") || url.pathname.startsWith("/api/")) return; // always live
+    if (url.pathname.startsWith(BASE + "audio/")) {
       // narration: served from the cache when offline-ready, refreshed in the background so re-recorded audio shows up
       e.respondWith(caches.open(AUDIO_CACHE).then((c) => c.match(req).then((hit) => {
         const net = fetch(req).then((r) => { if (r.ok && r.status === 200) c.put(req, r.clone()); return r; });
@@ -30,9 +32,9 @@ self.addEventListener("fetch", (e) => {
     }
     if (req.mode === "navigate") {
       // network first, so a new build shows up; cached page when offline
-      const shell = url.pathname === "/" || url.pathname === "/index.html";
-      e.respondWith(fetch(req).then((r) => { if (shell && r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put("/index.html", copy)); } return r; })
-        .catch(() => caches.match(req).then((own) => own || caches.match("/index.html"))));
+      const shell = url.pathname === BASE || url.pathname === BASE + "index.html";
+      e.respondWith(fetch(req).then((r) => { if (shell && r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(HOME, copy)); } return r; })
+        .catch(() => caches.match(req).then((own) => own || caches.match(HOME))));
       return;
     }
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));

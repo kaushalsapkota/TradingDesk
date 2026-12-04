@@ -127,14 +127,14 @@ function rxCardHTML(lesson){if(!RX_CFG[lesson])return "";const tf=(()=>{try{retu
    <div class="chips">${Object.entries(RX_TF).map(([k,v])=>`<button class="chip" data-rxtf="${k}" aria-pressed="${k===tf}">${v[0]}</button>`).join("")}</div></div>
    <div id="rxBody"><p class="small muted" style="margin:0">Loading…</p></div></div>`;}
 async function rxMount(lesson,force){const card=$("#rxCard");if(!card)return;const tf=card.dataset.tf,body=$("#rxBody"),L=LESSONS.find(l=>l.id===lesson)||{},cfg=RX_CFG[lesson];
-  const live=!!(await zMcp())&&!zBlocking();let s=RX.snaps[lesson+"|"+tf]||null;if(!s&&!force)s=await rxLoadSnap(lesson,tf);if(!document.body.contains(body))return;
+  const live=!!(await zMcp())&&!zBlocking();let s=RX.snaps[lesson+"|"+tf]||null;if(!s&&!force)s=await rxLoadSnap(lesson,tf);if(!document.body.contains(body)||card.dataset.tf!==tf)return;
   const rule=`<details class="acc"><summary>The rule that found this example</summary><div class="in small">${esc(cfg[2])} The Desk scans real candles from newest to oldest and shows the most recent match. Prices from Yahoo Finance via your Zapier connector; futures prices are the front-month contract.</div></details>`;
   const honest=`<p class="tiny muted" style="margin:0">One past example picked by a fixed rule so you can see the idea on a real chart. It is not a signal, and one example proves nothing either way: some of these fail, and that's normal.</p>`;
   const paint=(s,from)=>{if(!s){return;}if(s.none){body.innerHTML=`<div class="callout info small">The rule found no clean example in the ${RX_TF[tf][0].toLowerCase()} data for any of NQ, gold, ES or EUR/USD. Try the other timeframe.</div>${rule}`;return;}
     body.innerHTML=`<div class="rx-chart" id="rxChart"></div>${rxFacts(s)}<p class="tiny muted" style="margin:0">${from}</p>${rule}${honest}`;const ch=rxChart($("#rxChart"),s);if(ch)cleanup.push(()=>{try{ch.remove();}catch{}});};
   if((!s||force)&&live){body.innerHTML=`<p class="small muted" style="margin:0">Finding a real ${esc((L.t||"").toLowerCase())} example in ${RX_TF[tf][0].toLowerCase()} ${esc(RX_NAMES[cfg[0]])} candles from Yahoo Finance via Zapier…</p>`;
-    try{s=await rxBuild(lesson,tf);}catch(e){if(!document.body.contains(body))return;body.innerHTML=(zBlocking()?zCard(0):`<div class="callout bad small">${zMsg(e)} Nothing is drawn rather than inventing prices.</div><button class="btn sm" data-rxload="1">Try again</button>`)+rule;return;}}
-  if(!document.body.contains(body))return;
+    try{s=await rxBuild(lesson,tf);}catch(e){if(!document.body.contains(body)||card.dataset.tf!==tf)return;body.innerHTML=(zBlocking()?zCard(0):`<div class="callout bad small">${zMsg(e)} Nothing is drawn rather than inventing prices.</div><button class="btn sm" data-rxload="1">Try again</button>`)+rule;return;}}
+  if(!document.body.contains(body)||card.dataset.tf!==tf)return;
   if(s){paint(s,`Loaded ${zAgo(s.at)} · Yahoo Finance via Zapier · saved to your account, so your other devices show it too.${live?` <button class="btn sm ghost" data-rxload="1" style="margin-left:4px"><i class=ix-refresh></i> Reload</button>`:""}`);return;}
   body.innerHTML=zCard(0)+rule;}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-rxtf],[data-rxload]");if(!t)return;const card=$("#rxCard");if(!card)return;

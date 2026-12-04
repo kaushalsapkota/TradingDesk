@@ -5,7 +5,9 @@
 // Optional launch offer: OFFER_COUPON (a Stripe coupon id, e.g. 50% off the first month) is applied at checkout,
 // and OFFER_LABEL / OFFER_ENDS (YYYY-MM-DD) are shown on the plan screen.
 import { env, envInt, json, err, rateLimit, limited, readJson, verifyToken, bearer } from "../lib/common.mjs";
-import { getUser, updateUser, userKey, stripe, stripeKey, isPaid } from "../lib/users.mjs";
+import { getUser, updateUser, userKey, stripe, stripeKey, isPaid, refreshFromStripe } from "../lib/users.mjs";
+
+const ACTIONS = new Set(["checkout", "portal", "invoices"]);
 
 // the launch offer runs until OFFER_ENDS (inclusive, Sydney date) when OFFER_COUPON is set
 export function offerActive() {
@@ -32,6 +34,7 @@ export default async (req) => {
   if (!rl.ok) return limited(rl);
   let body;
   try { body = await readJson(req, 2000); } catch { return err(400, "bad_request", "Bad request"); }
+  if (!ACTIONS.has(body.action)) return err(400, "bad_request", "Unknown action");
   const { data: u } = await getUser(t.e);
   if (!u || u.id !== t.sub) return err(401, "not_signed_in", "Please sign in again.");
   const base = origin(req);
@@ -57,8 +60,11 @@ export default async (req) => {
       return json({ url: p.url });
     }
     if (body.action === "checkout") {
-      if (isPaid(u)) return err(409, "already_paid", "Your subscription is already active.");
-      const trial = envInt("TRIAL_DAYS", 0);
+      // ask Stripe, not only our copy: a webhook may still be on its way from a checkout a moment ago
+      const fresh = (await refreshFromStripe({ ...u, stripeCustomer: customer })) || u;
+      if (isPaid(fresh)) return err(409, "already_paid", "Your subscription is already active.");
+      // the free trial is for a first subscription only
+      const trial = fresh.sub || u.hadSub ? 0 : envInt("TRIAL_DAYS", 0);
       const s = await stripe("POST", "checkout/sessions", {
         mode: "subscription",
         customer,

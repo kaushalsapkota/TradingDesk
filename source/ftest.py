@@ -309,5 +309,6 @@ async def main():
     print("\n| Control | Result | Detail |\n|---|---|---|")
     for n, s, d in R: print(f"| {n} | {s} | {str(d)[:90].replace('|','/')} |")
     print(f"\n{len(R)-len(fails)}/{len(R)} PASS")
+    return bool(fails)
 
-asyncio.run(main())
+sys.exit(1 if asyncio.run(main()) else 0)

@@ -183,7 +183,7 @@ VIEWS.settings=sub=>{const list=!sub&&stPhone(),cur=sub||"account",S_=ST_SECS.fi
   return `<div class="sg-shell${list?" sg-list":" sg-one"}" role="dialog" aria-modal="true" aria-label="Settings">
    <header class="sg-top">${!list&&stPhone()?`<a class="sg-backl" href="#settings">${ix("back",18)} Settings</a>`:`<h1>Settings</h1>`}<button class="iconbtn sg-x" type="button" id="stX" aria-label="Close settings">${ix("x",18)}</button></header>
    <div class="sg-grid"><aside class="sg-side">${stNavHTML(list?"":cur)}</aside>
-    ${list?"":`<section class="sg-main" aria-labelledby="stTitle"><h2 id="stTitle" class="sg-title">${S_[1]}</h2><div class="sg-body" id="stBody">${ST_BODY[cur]()}</div></section>`}</div></div>`;};
+    ${list?"":`<section class="sg-main" aria-labelledby="stTitle"><h2 id="stTitle" class="sg-title" tabindex="-1">${S_[1]}</h2><div class="sg-body" id="stBody">${ST_BODY[cur]()}</div></section>`}</div></div>`;};
 VIEWS.profile=()=>VIEWS.settings("account");
 AFTER.settings=AFTER.profile=sub=>{try{tsBind();}catch(e){}stBind(sub||"account");document.documentElement.classList.add("sg-open");
   const sc=$("#sgScrim");if(sc)sc.onclick=stLeave;
@@ -207,7 +207,7 @@ function stBind(sec){const app=$("#sgLayer")||$("#app");if(!app)return;
     toast("Uploading your photo…");try{await TDL.setPhoto(f);toast("Photo updated");render();}catch(e){toast("Couldn't upload: "+((e&&e.message)||"try again"));}};
   if($("#stSess"))stLoadSessions();
   const sh=$(".sg-shell");if(sh)sh.onclick=async e=>{const r=e.target.closest("[data-revoke]");if(r){r.disabled=true;const s=(stLoadSessions.list||[]).find(x=>x.id===r.dataset.revoke);try{await s.revoke();toast("Signed out of that device");}catch(er){toast("Couldn't sign that device out");}stLoadSessions();return;}
-    if(e.target.closest("#stOutAll")){const L=(stLoadSessions.list||[]).filter(x=>!x.current);if(!L.length){toast("No other devices are signed in");return;}await Promise.allSettled(L.map(x=>x.revoke()));toast(`Signed out of ${L.length} other ${L.length===1?"device":"devices"}`);stLoadSessions();}};
+    if(e.target.closest("#stOutAll")){const L=(stLoadSessions.list||[]).filter(x=>!x.current);if(!L.length){toast("No other devices are signed in");return;}const R=await Promise.allSettled(L.map(x=>x.revoke()));const ok=R.filter(r=>r.status==="fulfilled").length;toast(ok===L.length?`Signed out of ${ok} other ${ok===1?"device":"devices"}`:`Signed out of ${ok} of ${L.length} devices. Try again for the rest.`);stLoadSessions();}};
   const lo=$("#stLocalOut");if(lo)lo.onclick=tsSignOutAsk;
   /* notifications */
   const pm=$("#stPerm");if(pm)pm.onclick=async()=>{try{await Notification.requestPermission();}catch{}render();};
@@ -232,13 +232,18 @@ let stRP=0;function stRepaint(){clearTimeout(stRP);stRP=setTimeout(()=>{try{stCh
 /* Settings opens as a window over the page you were on, like Claude's: the page stays behind, dimmed */
 let sgBase=false;
 {const _r=render;render=function(){const r=parseHash(),app=$("#app");
-  if(r.page!=="settings"||!app){sgBase=true;const o=document.getElementById("sgLayer");if(o)o.remove();document.documentElement.classList.remove("sg-open");return _r.apply(this,arguments);}
+  if(r.page!=="settings"||!app){sgBase=true;const o=document.getElementById("sgLayer");if(o)o.remove();sgInert(false);document.documentElement.classList.remove("sg-open");return _r.apply(this,arguments);}
   if(!sgBase){const want=location.href;let h="#home";try{h=sessionStorage.getItem("td_back")||"#home";}catch{}if(/^#(settings|profile)\b/.test(h))h="#home";
     history.replaceState(history.state,"",h);try{_r.apply(this,arguments);}finally{history.replaceState(history.state,"",want);}sgBase=true;}
   route=r;try{markNav();}catch(e){}
-  const old=document.getElementById("sgLayer");if(old)old.remove();
+  const old=document.getElementById("sgLayer"),first=!old;if(old)old.remove();
   app.insertAdjacentHTML("beforeend",`<div id="sgLayer"><div class="sg-scrim" id="sgScrim" aria-hidden="true"></div>${VIEWS.settings(r.sub)}</div>`);
-  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}};}
+  try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}
+  /* a real dialog: the page behind can't be reached with Tab or a screen reader while Settings is open */
+  sgInert(true);if(first){const t=document.getElementById("stTitle");if(t)try{t.focus({preventScroll:true});}catch(e){}}};}
+function sgInert(on){document.querySelectorAll(".topbar,.shell,#tabbar").forEach(e=>{
+  if(on){if(!e.hasAttribute("inert")){e.setAttribute("inert","");e.dataset.sgInert="1";}}
+  else if(e.dataset.sgInert){delete e.dataset.sgInert;if(!(typeof TSLK!=="undefined"&&TSLK.locked))e.removeAttribute("inert");}});}
 /* entering Settings doesn't scroll the page behind it */
 {let y=0;window.addEventListener("hashchange",()=>{if(route.page==="settings")requestAnimationFrame(()=>window.scrollTo(0,y));else y=window.scrollY;},true);
  document.addEventListener("scroll",()=>{if(route.page!=="settings")y=window.scrollY;},{passive:true});}
@@ -327,3 +332,5 @@ window.TD_QUIET=()=>{try{const wb=stWb();if(!(wb.quiet||[]).length)return false;
  const tidy=()=>{const t=document.getElementById("thmBtn");if(t)t.remove();const b=document.getElementById("acctBtn");if(b)b.remove();};
  tidy();{const _r=render;render=function(){const x=_r.apply(this,arguments);tidy();return x;};}
  new MutationObserver(()=>{if(document.getElementById("thmBtn")||document.getElementById("acctBtn"))tidy();}).observe(document.documentElement,{childList:true,subtree:true});}
+/* unlocking the PIN screen while Settings is open keeps the page behind Settings out of reach */
+if(typeof lkUnlock==="function"){const _u=lkUnlock;lkUnlock=function(){const r=_u.apply(this,arguments);try{if(route.page==="settings")sgInert(true);}catch(e){}return r;};}

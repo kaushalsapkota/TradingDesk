@@ -4,7 +4,7 @@
 // The subscription part of the record is written only by the Stripe webhook (and a direct
 // re-check against Stripe on sign-in), so a browser can never mark itself as paid.
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { env, envInt, signToken } from "./common.mjs";
+import { env, envInt, signToken, fetchWithTimeout } from "./common.mjs";
 import { getJSON, setJSON } from "./store.mjs";
 
 export const normEmail = (e) => String(e || "").trim().toLowerCase();
@@ -84,11 +84,11 @@ export async function stripe(method, path, params) {
   const key = stripeKey();
   if (!key) throw Object.assign(new Error("Stripe isn't set up (STRIPE_SECRET_KEY)."), { status: 500 });
   const url = "https://api.stripe.com/v1/" + path + (method === "GET" && params ? "?" + form(params).toString() : "");
-  const r = await fetch(url, {
+  const r = await fetchWithTimeout(url, {
     method,
     headers: { authorization: "Bearer " + key, "content-type": "application/x-www-form-urlencoded", "stripe-version": "2024-06-20" },
     body: method === "GET" ? undefined : form(params || {}).toString(),
-  });
+  }, 10000);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || "Stripe error " + r.status), { status: 502, stripe: j.error });
   return j;
