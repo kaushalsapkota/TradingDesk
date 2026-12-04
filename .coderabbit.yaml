@@ -1,0 +1,34 @@
+# CodeRabbit settings for Trading Desk
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - ".*"
+  # Generated or third-party files: reviewed through their sources instead
+  path_filters:
+    - "!public/index.html"
+    - "!source/desk.html"
+    - "!src/desk.html"
+    - "!source/orig.html"
+    - "!public/sw.js"
+    - "!public/vendor/**"
+    - "!public/audio/**"
+    - "!dist/**"
+    - "!netlify-site/**"
+    - "!node_modules/**"
+    - "!package-lock.json"
+    - "!**/*.mp3"
+    - "!**/*.png"
+    - "!**/*.zip"
+  path_instructions:
+    - path: "netlify/**"
+      instructions: "API handlers for accounts, Stripe billing, Clerk sign-in, sync and AI. Check auth on every route, secret handling, webhook signature checks, input validation, CORS and rate limits."
+    - path: "public/gate.js"
+      instructions: "Client sign-in, billing gate and free preview. No secrets may appear here; the gate must not be the only protection for paid data."
+    - path: "source/v*.js"
+      instructions: "Feature modules layered over the original page. Watch for XSS from live data or user input inserted with innerHTML, and for broken global overrides."
