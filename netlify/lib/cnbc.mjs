@@ -59,7 +59,7 @@ export async function cnbcForYahoo(target) {
   if (!/^query[12]\.finance\.yahoo\.com$/.test(u.hostname)) return null;
   const range = u.searchParams.get("range") || "1d";
   if (/\/v8\/finance\/spark$/.test(u.pathname)) {
-    const ys = (u.searchParams.get("symbols") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const ys = [...new Set((u.searchParams.get("symbols") || "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 50);
     const map = Object.fromEntries(ys.map((y) => [y, cnbcSymbol(y)]).filter(([, c]) => c));
     const quotes = await cnbcQuotes([...new Set(Object.values(map))]);
     const out = {};

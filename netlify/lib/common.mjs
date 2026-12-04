@@ -26,12 +26,12 @@ export function json(body, status = 200, headers = {}) {
 export const err = (status, code, message, extra = {}) => json({ error: { code, message, ...extra } }, status, extra.headers || {});
 
 export function clientIp(req, context) {
-  return (
-    (context && context.ip) ||
-    req.headers.get("x-nf-client-connection-ip") ||
-    (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
-    "unknown"
-  );
+  if (context && context.ip) return context.ip;
+  const h = (n) => (req.headers.get(n) || "").split(",")[0].trim();
+  // Vercel sets x-real-ip / x-vercel-forwarded-for itself and overwrites x-forwarded-for, but passes
+  // other client headers through, so the Netlify header is ignored there (a visitor could forge it).
+  if (process.env.VERCEL) return h("x-real-ip") || h("x-vercel-forwarded-for") || h("x-forwarded-for") || "unknown";
+  return h("x-nf-client-connection-ip") || h("x-forwarded-for") || "unknown";
 }
 
 // ---------- best-effort in-memory rate limiter (per function instance) ----------
@@ -134,7 +134,10 @@ export async function readJson(req, maxBytes) {
   if (len && len > maxBytes) throw Object.assign(new Error("too large"), { status: 413 });
   const text = await req.text();
   if (text.length > maxBytes) throw Object.assign(new Error("too large"), { status: 413 });
-  try { return JSON.parse(text || "{}"); } catch { throw Object.assign(new Error("bad json"), { status: 400 }); }
+  let v;
+  try { v = JSON.parse(text || "{}"); } catch { throw Object.assign(new Error("bad json"), { status: 400 }); }
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw Object.assign(new Error("body must be a JSON object"), { status: 400 });
+  return v;
 }
 
 export function fetchWithTimeout(url, opts = {}, ms = 15000) {

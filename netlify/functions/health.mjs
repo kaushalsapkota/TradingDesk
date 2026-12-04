@@ -3,7 +3,8 @@
 //   message to the owner when something is broken. Point an outside monitor (Zapier, UptimeRobot,
 //   cron-job.org) at it every 5 to 15 minutes: it then also catches the site being down or an SSL error,
 //   because the monitor itself sees the request fail.
-import { env, json, fetchWithTimeout, UA } from "../lib/common.mjs";
+import { env, json, err, fetchWithTimeout, UA, rateLimit, limited, clientIp } from "../lib/common.mjs";
+import { timingSafeEqual } from "node:crypto";
 import { storeAvailable, getJSON } from "../lib/store.mjs";
 import { clerkEnabled, frontendApi } from "../lib/clerk.mjs";
 import { alertOwner, alertsOn } from "../lib/alert.mjs";
@@ -49,15 +50,23 @@ export async function runChecks() {
   return Promise.all(checks);
 }
 
-export default async (req) => {
+let cached = null;
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
+export default async (req, context) => {
   const u = new URL(req.url);
-  const results = await runChecks();
-  const ok = results.every((c) => c.ok);
+  const rl = rateLimit("health|" + clientIp(req, context), 30, 10 * 60_000);
+  if (!rl.ok) return limited(rl);
   const secret = env("HEALTH_SECRET");
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "") || u.searchParams.get("key") || "";
+  const owner = !!secret && same(auth, secret);
+  // checks run at most every 30 s; the outside services are not hit on every request
+  if (owner || !cached || Date.now() - cached.at > +env("HEALTH_CACHE_MS", "30000")) cached = { at: Date.now(), p: runChecks() };
+  let results;
+  try { results = await cached.p; } catch { cached = null; return err(503, "busy", "Health check failed to run"); }
+  const ok = results.every((c) => c.ok);
   let alert = null;
   if (u.searchParams.get("alert") === "1" && !ok) {
-    if (!secret || auth !== secret) alert = { sent: false, reason: "HEALTH_SECRET required" };
+    if (!owner) alert = { sent: false, reason: "HEALTH_SECRET required" };
     else {
       const bad = results.filter((c) => !c.ok);
       alert = await alertOwner({
@@ -68,6 +77,6 @@ export default async (req) => {
       });
     }
   }
-  return json({ ok, checkedAt: new Date().toISOString(), alerts: alertsOn() ? "on" : "off", checks: results, ...(alert ? { alert } : {}) }, ok ? 200 : 503, { "cache-control": "no-store" });
+  return json({ ok, checkedAt: new Date().toISOString(), alerts: alertsOn() ? "on" : "off", checks: owner ? results : results.map((c) => ({ name: c.name, ok: c.ok })), ...(alert ? { alert } : {}) }, ok ? 200 : 503, { "cache-control": "no-store" });
 };
 export const config = { path: "/api/health" };

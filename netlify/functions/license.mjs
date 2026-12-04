@@ -1,16 +1,17 @@
 // POST /api/license {key} — check a licence key with Lemon Squeezy or Gumroad and
 // return a signed session token the browser keeps in localStorage.
 // LICENSE_PROVIDER = lemonsqueezy | gumroad | dev   (dev = keys listed in LICENSE_DEV_KEYS, for testing only)
-import { env, envInt, json, err, rateLimit, limited, clientIp, readJson, signToken, secret } from "../lib/common.mjs";
+import { env, envInt, json, err, rateLimit, limited, clientIp, readJson, signToken, secret, fetchWithTimeout } from "../lib/common.mjs";
 import { sharedLimit } from "../lib/store.mjs";
 import { createHash } from "node:crypto";
 
 async function lemonSqueezy(key) {
-  const res = await fetch("https://api.lemonsqueezy.com/v1/licenses/validate", {
+  const res = await fetchWithTimeout("https://api.lemonsqueezy.com/v1/licenses/validate", {
     method: "POST",
     headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ license_key: key }),
   });
+  if (res.status >= 500 || res.status === 429) throw new Error("licence service " + res.status);
   const d = await res.json().catch(() => ({}));
   if (!d || !d.valid) return { ok: false, reason: (d && d.error) || "This licence key isn't valid." };
   const meta = d.meta || {};
@@ -27,11 +28,12 @@ async function lemonSqueezy(key) {
 async function gumroad(key) {
   const product = env("LICENSE_PRODUCT_ID");
   if (!product) return { ok: false, reason: "The shop isn't set up yet (missing product id)." };
-  const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+  const res = await fetchWithTimeout("https://api.gumroad.com/v2/licenses/verify", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ product_id: product, license_key: key, increment_uses_count: "false" }),
   });
+  if (res.status >= 500 || res.status === 429) throw new Error("licence service " + res.status);
   const d = await res.json().catch(() => ({}));
   if (!d || !d.success) return { ok: false, reason: (d && d.message) || "This licence key isn't valid." };
   const p = d.purchase || {};

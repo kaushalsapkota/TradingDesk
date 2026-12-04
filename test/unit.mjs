@@ -137,4 +137,22 @@ ok("rate limits shared through the store");
   delete process.env.VERCEL; process.env.TDL_STORE_DIR = saved; globalThis.fetch = real;
   ok("store: upstash CAS, vercel sync 501 without storage, vercel wrapper");
 }
+{
+  // request bodies must be JSON objects
+  const rq = (b) => new Request("https://x.test/", { method: "POST", body: b });
+  for (const b of ["null", "[1]", "3", '"x"']) await assert.rejects(common.readJson(rq(b), 100), /object/);
+  assert.deepEqual(await common.readJson(rq('{"a":1}'), 100), { a: 1 });
+  // on Vercel a forged Netlify header is ignored
+  const h = new Request("https://x.test/", { headers: { "x-nf-client-connection-ip": "6.6.6.6", "x-real-ip": "1.2.3.4" } });
+  process.env.VERCEL = "1"; assert.equal(common.clientIp(h), "1.2.3.4"); delete process.env.VERCEL;
+  assert.equal(common.clientIp(h), "6.6.6.6");
+  // file store: two writes from the same version, only one wins
+  const store = await import("../netlify/lib/store.mjs");
+  const k = "cas/race" + Date.now();
+  await store.setJSON(k, { v: 0 });
+  const { etag } = await store.getJSON(k);
+  const both = await Promise.all([store.setJSON(k, { v: 1 }, etag), store.setJSON(k, { v: 2 }, etag)]);
+  assert.deepEqual(both.filter(Boolean).length, 1);
+  ok("readJson objects only, trusted IP on Vercel, file store CAS under concurrency");
+}
 console.log(`\nall ${n} unit checks passed`);
