@@ -581,7 +581,7 @@
         return;
       }
       if (t.closest("[data-sync-now]")) { say("Syncing…"); await TDL.sync.now(); const st = TDL.sync.state(); say(st.status === "error" ? st.error || "Sync failed." : "Up to date.", st.status === "error" ? "bad" : "ok"); return; }
-      if (t.closest("[data-sync-out]")) { await TDL.sync.signOut(); say("Sync is off on this device. Your progress stays here."); setTimeout(() => location.reload(), 700); return; }
+      if (t.closest("[data-sync-out]")) { const r = await TDL.sync.signOut(); if (r && r.superseded) { say("A new sync sign-in started, so sync stays on.", "bad"); return; } say("Sync is off on this device. Your progress stays here."); setTimeout(() => location.reload(), 700); return; }
       if (t.closest("[data-acct-portal]")) { say("Opening the billing portal…"); try { await TDL.account.portal(); } catch (er) { say(er.message || "Couldn't open billing.", "bad"); } return; }
       if (t.closest("[data-acct-profile]")) { close(); try { await TDL.account.profile(); } catch (er) {} return; }
       if (t.closest("[data-acct-out]")) { TDL.account.signOut(); return; }

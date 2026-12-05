@@ -21,9 +21,13 @@ function one(u) {
 }
 async function load(u) {
   // follow at most 3 redirects, and only to hosts on the allowlist
+  // one time budget per feed, redirects included, so the request answers inside Vercel's 20 s limit
   let res, next = u;
+  const until = Date.now() + 12000;
   for (let hop = 0; ; hop++) {
-    res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/rss+xml,application/atom+xml,application/xml,text/xml,*/*" }, redirect: "manual" }, 10000);
+    const left = until - Date.now();
+    if (left < 1000) throw new Error("timed out");
+    res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/rss+xml,application/atom+xml,application/xml,text/xml,*/*" }, redirect: "manual" }, Math.min(10000, left));
     if (res.status < 300 || res.status > 399) break;
     let to; try { to = new URL(res.headers.get("location") || "", next); } catch { to = null; }
     if (!to || hop >= 3 || to.protocol !== "https:" || !allowed().has(to.hostname.toLowerCase())) throw new Error("redirected to a host that isn't allowed");

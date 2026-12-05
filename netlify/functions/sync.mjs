@@ -14,6 +14,7 @@
 import { env, envInt, json, err, rateLimit, limited, requireAccess, clientIp, readJson, signToken, verifyToken, syncAccountId, memberSyncId, secret } from "../lib/common.mjs";
 import { getJSON, setJSON, storeAvailable, sharedLimit } from "../lib/store.mjs";
 import { verifyAcct } from "../lib/users.mjs";
+import { clerkEnabled } from "../lib/clerk.mjs";
 
 const MAX_BYTES = () => envInt("SYNC_MAX_BYTES", 2_000_000);
 const TOKEN_DAYS = () => envInt("SYNC_TOKEN_DAYS", 180);
@@ -63,11 +64,12 @@ export default async (req, context) => {
     const { data } = await getJSON(keyFor(account));
     // the sync token never outlives the account sign-in it came from
     const exp = Math.min(a.exp, Math.floor(Date.now() / 1000) + TOKEN_DAYS() * 86400);
-    return json({ token: signToken({ k: "sync", sub: account, exp }), account, created: !data, exp, count: data ? Object.keys(data.docs || {}).length : 0, member: true });
+    return json({ token: signToken({ k: "sync", sub: account, ...(a.v ? { v: a.v } : {}), exp }), account, created: !data, exp, count: data ? Object.keys(data.docs || {}).length : 0, member: true });
   }
 
   const tok = verifyToken(req.headers.get("x-sync-token"), "sync");
-  if (!tok) return err(401, "not_signed", "Sign in to sync again.");
+  // with Clerk on, a member space ("m…") only opens with a sync token that came from a Clerk sign-in
+  if (!tok || (String(tok.sub).startsWith("m") && clerkEnabled() && tok.v !== "clerk")) return err(401, "not_signed", "Sign in to sync again.");
   const rl = rateLimit("sync|" + tok.sub, 60, 60_000);
   if (!rl.ok) return limited(rl);
   const key = keyFor(tok.sub);
