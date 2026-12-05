@@ -112,6 +112,8 @@ export async function refreshFromStripe(u) {
   const subs = (list.data || []).sort((a, b) => (b.created || 0) - (a.created || 0));
   const best = subs.find((s) => ACTIVE.has(s.status)) || subs[0];
   if (!best) return u;
-  // if the webhook (or another refresh) stored a status after we asked Stripe, ours is the older answer: keep theirs
-  return updateUser(userKey(u.email), (cur) => (!cur || (cur.sub && (cur.sub.updated || 0) >= asked) ? null : { ...cur, sub: subFromStripe(best) }));
+  // Keep the stored status when it is newer than our read: another refresh that read Stripe after us
+  // (compare read times), or a webhook that stored its status after we asked (compare its stored time).
+  const newer = (s) => s && (s.read != null ? s.read > asked : (s.updated || 0) >= asked);
+  return updateUser(userKey(u.email), (cur) => (!cur || newer(cur.sub) ? null : { ...cur, sub: { ...subFromStripe(best), read: asked } }));
 }

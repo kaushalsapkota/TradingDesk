@@ -381,7 +381,7 @@ searchIndex=function(){if(SIDX)return SIDX;const o=[],seen=new Set();
 SIDX=null;
 {const _sr=searchRun;searchRun=function(q){const r=_sr(q);syQList=r;return r;};}
 /* prepare the unit for both a click and Enter in the search box */
-document.addEventListener("tdl:searchpick",e=>{const x=e.detail;if(x&&x.un){const u=syByN(x.un);if(u)syPrep(u);}});
+document.addEventListener("tdl:searchpick",e=>{const x=e.detail;if(x&&x.un){const u=syByN(x.un);if(u){const same=x.h===location.hash;syPrep(u);if(same)setTimeout(()=>{try{render();}catch(err){console.error(err);}},0);}}});
 
 /* ---------- 13. wire it up ---------- */
 {const _r=render;render=function(){try{sySync();}catch(e){}const r=_r.apply(this,arguments);try{syDecorate();}catch(e){console.error(e);}return r;};}
