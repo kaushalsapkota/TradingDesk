@@ -5,10 +5,10 @@
 //   {action:"password", old, password} with the acct token -> {ok}
 import { env, json, err, rateLimit, limited, clientIp, readJson, secret, verifyToken, bearer } from "../lib/common.mjs";
 import { storeAvailable, sharedLimit } from "../lib/store.mjs";
-import { normEmail, validEmail, userKey, hashPassword, checkPassword, getUser, updateUser, issueTokens, publicUser, refreshFromStripe } from "../lib/users.mjs";
+import { normEmail, validEmail, userKey, hashPassword, checkPassword, getUser, updateUser, issueTokens, publicUser, refreshFromStripe, verifyAcct } from "../lib/users.mjs";
 import { clerkEnabled, verifyClerkToken, clerkUser, siteOrigins } from "../lib/clerk.mjs";
 
-const reply = (u) => json({ user: publicUser(u), ...issueTokens(u) });
+const reply = (u) => json({ user: publicUser(u), ...issueTokens(u, clerkEnabled() ? "clerk" : undefined) });
 
 export default async (req, context) => {
   if (req.method !== "POST") return err(405, "bad_request", "POST only");
@@ -86,7 +86,7 @@ export default async (req, context) => {
   }
 
   // everything else needs the account token
-  const t = verifyToken(bearer(req), "acct");
+  const t = verifyAcct(bearer(req));
   if (!t) return err(401, "not_signed_in", "Please sign in again.");
   const rl = rateLimit("acct-me|" + t.sub, 60, 10 * 60_000);
   if (!rl.ok) return limited(rl);

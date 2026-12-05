@@ -4,7 +4,8 @@
 // The subscription part of the record is written only by the Stripe webhook (and a direct
 // re-check against Stripe on sign-in), so a browser can never mark itself as paid.
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { env, envInt, signToken, fetchWithTimeout } from "./common.mjs";
+import { env, envInt, signToken, verifyToken, fetchWithTimeout } from "./common.mjs";
+import { clerkEnabled } from "./clerk.mjs";
 import { getJSON, setJSON } from "./store.mjs";
 
 export const normEmail = (e) => String(e || "").trim().toLowerCase();
@@ -46,11 +47,18 @@ export function isPaid(u) {
   return false;
 }
 
+/** Check an account token. With Clerk switched on, only tokens issued after a Clerk sign-in count, so tokens
+ *  from the old built-in sign-in (whose email was never verified) stop working the moment Clerk is turned on. */
+export function verifyAcct(tok) {
+  const t = verifyToken(tok, "acct");
+  if (!t || (clerkEnabled() && t.v !== "clerk")) return null;
+  return t;
+}
 /** Account session token (who you are) and, when paid, the licence token the data/AI/sync endpoints check. */
-export function issueTokens(u) {
+export function issueTokens(u, via) {
   const now = Math.floor(Date.now() / 1000);
   const days = envInt("ACCOUNT_TOKEN_DAYS", 30);
-  const out = { acct: signToken({ k: "acct", sub: u.id, e: u.email, exp: now + days * 86400 }), acctExp: now + days * 86400 };
+  const out = { acct: signToken({ k: "acct", sub: u.id, e: u.email, ...(via ? { v: via } : {}), exp: now + days * 86400 }), acctExp: now + days * 86400 };
   if (isPaid(u)) {
     // short-lived so cancellations take effect quickly; the browser renews it with the account token
     const exp = Math.min(now + envInt("LICENSE_TOKEN_DAYS", 3) * 86400, (u.sub.periodEnd || now) + 3 * 86400);

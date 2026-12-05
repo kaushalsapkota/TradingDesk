@@ -13,6 +13,7 @@
 //   POST {action:"wipe"}                        -> {ok:true}     (delete everything in this sync space)
 import { env, envInt, json, err, rateLimit, limited, requireAccess, clientIp, readJson, signToken, verifyToken, syncAccountId, memberSyncId, secret } from "../lib/common.mjs";
 import { getJSON, setJSON, storeAvailable, sharedLimit } from "../lib/store.mjs";
+import { verifyAcct } from "../lib/users.mjs";
 
 const MAX_BYTES = () => envInt("SYNC_MAX_BYTES", 2_000_000);
 const TOKEN_DAYS = () => envInt("SYNC_TOKEN_DAYS", 180);
@@ -56,7 +57,7 @@ export default async (req, context) => {
   if (body.action === "account") {
     const rl = rateLimit("syncacct|" + ip, 30, 10 * 60_000);
     if (!rl.ok) return limited(rl);
-    const a = verifyToken(String(body.acct || ""), "acct");
+    const a = verifyAcct(String(body.acct || ""));
     if (!a || !a.sub) return err(401, "not_signed", "Sign in again to sync.");
     const account = memberSyncId(a.sub);
     const { data } = await getJSON(keyFor(account));

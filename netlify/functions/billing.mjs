@@ -5,7 +5,7 @@
 // Optional launch offer: OFFER_COUPON (a Stripe coupon id, e.g. 50% off the first month) is applied at checkout,
 // and OFFER_LABEL / OFFER_ENDS (YYYY-MM-DD) are shown on the plan screen.
 import { env, envInt, json, err, rateLimit, limited, readJson, verifyToken, bearer } from "../lib/common.mjs";
-import { getUser, updateUser, userKey, stripe, stripeKey, isPaid, refreshFromStripe } from "../lib/users.mjs";
+import { getUser, updateUser, userKey, stripe, stripeKey, isPaid, refreshFromStripe, verifyAcct } from "../lib/users.mjs";
 
 const ACTIONS = new Set(["checkout", "portal", "invoices"]);
 
@@ -28,7 +28,7 @@ function origin(req) {
 export default async (req) => {
   if (req.method !== "POST") return err(405, "bad_request", "POST only");
   if (!stripeKey() || !env("STRIPE_PRICE_ID")) return err(500, "misconfigured", "Payments aren't set up yet (STRIPE_SECRET_KEY and STRIPE_PRICE_ID).");
-  const t = verifyToken(bearer(req), "acct");
+  const t = verifyAcct(bearer(req));
   if (!t) return err(401, "not_signed_in", "Please sign in first.");
   const rl = rateLimit("bill|" + t.sub, 20, 10 * 60_000);
   if (!rl.ok) return limited(rl);

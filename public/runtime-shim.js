@@ -593,10 +593,13 @@
   }
   Object.assign(TDL.sync, {
     async signOut() {
-      syncGen++;
+      const gen = ++syncGen;
       const s = TDL.syncInfo();
       await ready;
-      if (s) { await syncNow().catch(() => {}); moveUserDocs(s.account, anonId()); if (s.member) LS.set("tdl_sync_optout", "1"); }
+      if (s) await syncNow().catch(() => {});
+      // a newer sign-in took over while the last sync ran: its session and queued work aren't ours to clear
+      if (gen !== syncGen) return;
+      if (s) { moveUserDocs(s.account, anonId()); if (s.member) LS.set("tdl_sync_optout", "1"); }
       LS.del("tdl_sync");
       dirty.clear(); saveDirty();
       setSyncState("off");
