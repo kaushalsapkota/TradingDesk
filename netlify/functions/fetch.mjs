@@ -49,10 +49,15 @@ export default async (req, context) => {
     : null);
   // Yahoo refusing or failing: answer the same request from CNBC's public feed (same shape, dataSource "CNBC")
   const isYahoo = /^query[12]\.finance\.yahoo\.com$/.test(host);
+  // the whole request, fallback included, must answer inside Vercel's 20 s limit
+  const deadline = Date.now() + 17000;
   const fallback = async () => {
     if (!isYahoo || env("CNBC_FALLBACK") === "false") return null;
+    const left = deadline - Date.now();
+    if (left < 1000) return null;
     try {
-      const data = await cnbcForYahoo(key);
+      let timer;
+      const data = await Promise.race([cnbcForYahoo(key), new Promise((r) => { timer = setTimeout(() => r(null), left); })]).finally(() => clearTimeout(timer));
       if (!data) return null;
       const body = JSON.stringify({ results: [data] });
       cache.set(key, { at: Date.now(), body });
@@ -86,12 +91,15 @@ export default async (req, context) => {
     const tries = [key];
     if (/^query[12]\.finance\.yahoo\.com$/.test(host)) { const alt = new URL(key); alt.hostname = host.startsWith("query1") ? "query2.finance.yahoo.com" : "query1.finance.yahoo.com"; tries.push(alt.toString()); }
     let res, text;
+    // all attempts share one budget, leaving time for the CNBC fallback / stale copy within the 20 s function limit
+    const until = Math.min(Date.now() + 11000, deadline - 3000);
     for (const u of tries) {
+      if (until - Date.now() < 1500) break;
       try {
         // follow redirects by hand, and only to allowed https hosts, so a redirect can't send this server elsewhere
         let next = u;
         for (let hop = 0; ; hop++) {
-          res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "manual" }, 15000);
+          res = await fetchWithTimeout(next, { headers: { "user-agent": UA, accept: "application/json,text/plain,*/*", ...(HOST_HEADERS[host] || {}) }, redirect: "manual" }, Math.max(1000, Math.min(8000, until - Date.now())));
           if (res.status < 300 || res.status > 399) break;
           const loc = res.headers.get("location");
           let to; try { to = new URL(loc || "", next); } catch { to = null; }
