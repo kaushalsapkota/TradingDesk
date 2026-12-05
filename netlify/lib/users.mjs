@@ -107,9 +107,11 @@ export function subFromStripe(s) {
 /** Re-check the newest subscription of a customer directly with Stripe (used on sign-in and after checkout). */
 export async function refreshFromStripe(u) {
   if (!stripeKey() || !u || !u.stripeCustomer) return u;
+  const asked = Math.floor(Date.now() / 1000);
   const list = await stripe("GET", "subscriptions", { customer: u.stripeCustomer, status: "all", limit: 5 });
   const subs = (list.data || []).sort((a, b) => (b.created || 0) - (a.created || 0));
   const best = subs.find((s) => ACTIVE.has(s.status)) || subs[0];
   if (!best) return u;
-  return updateUser(userKey(u.email), (cur) => (cur ? { ...cur, sub: subFromStripe(best) } : null));
+  // if the webhook (or another refresh) stored a status after we asked Stripe, ours is the older answer: keep theirs
+  return updateUser(userKey(u.email), (cur) => (!cur || (cur.sub && (cur.sub.updated || 0) >= asked) ? null : { ...cur, sub: subFromStripe(best) }));
 }
