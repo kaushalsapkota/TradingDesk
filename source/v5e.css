@@ -1,0 +1,12 @@
+
+.ref-bar{display:grid;gap:10px}
+.ref-bar input{max-width:420px}
+.ref-bar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ref-bar .chip{flex:none}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.ref{display:grid;gap:5px;align-content:start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink);min-width:0}
+.ref:hover{border-color:var(--gold)}
+.ref b{font-size:.92rem;line-height:1.35}
+.ref-k{font:600 .62rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.ref-n{font-size:.84rem;color:var(--muted);line-height:1.45}
+.ref-o{font:500 .72rem var(--f-mono);color:var(--faint);overflow-wrap:anywhere}

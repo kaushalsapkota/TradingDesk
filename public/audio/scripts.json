@@ -1,0 +1,1353 @@
+[
+{
+"id": "w-buyers",
+"t": "Buyers, sellers and the auction",
+"ch": [
+"Buyers, sellers and the auction. How bids and offers move price, and how that becomes a candle.",
+"Every trade needs a buyer and a seller. Buyers wait with bids below the price, sellers wait with offers above it. This is a simplified illustration, not real order data.",
+"When buyers are in a hurry, they pay the offer. Each level of sellers gets used up, and the price has to climb to find more.",
+"At higher prices, sellers become eager. They hit the bids and price falls back, leaving an upper wick on the candle.",
+"The finished candle summarises the fight: buyers won overall (close above open), but the wick shows sellers defended the top.",
+"A worked example. The period opens at 1.0850. Buyers pay the offers up to about 1.0853, the high. Sellers push it back, leaving the upper wick, and it closes near 1.0852: a green candle.",
+"Buyers wait below price with bids; sellers wait above with offers. When buyers pay the offer, each level is used up and price has to climb. The candle sums up the fight: the body shows who won, the wick shows where the other side pushed back."
+]
+},
+{
+"id": "w-forex",
+"t": "How forex works",
+"ch": [
+"How forex works. Pairs, pips, lots, and why the market runs 24 hours.",
+"Forex prices always come in pairs. EUR/USD at 1.0850 means one euro costs 1.0850 US dollars.",
+"If more people want euros, the euro gets stronger and the price rises: now one euro costs 1.0950 dollars.",
+"Buying EUR/USD means buying euros and paying with dollars. Selling means the opposite. You can profit in either direction.",
+"A pip is the fourth decimal, 0.0001. On one standard lot of 100,000 euros, each pip is worth about US$10. A micro lot is US$0.10.",
+"A worked example. You buy 0.1 lot of EUR/USD at 1.0850. Price rises to 1.0875, which is 25 pips. At about one US dollar a pip, that's plus 25 dollars. A 25 pip fall would lose the same.",
+"Forex trades around the clock from Sydney, through Tokyo and London, to New York, from Monday morning in Sydney to Saturday morning.",
+"EUR/USD at 1.0850 means one euro costs 1.0850 US dollars. A pip is 0.0001. One standard lot is worth about US$10 a pip, a mini lot US$1, a micro lot US$0.10. Buy the pair if you expect the first currency to strengthen; sell it if you expect it to weaken."
+]
+},
+{
+"id": "w-bullbear",
+"t": "Bull and bear markets",
+"ch": [
+"Bull and bear markets. What a long rise and a 20% fall look like, and how to trade each.",
+"A bull market is a long rise: higher highs and higher lows (each peak and each dip above the last), with dips that get bought. Optimism grows as prices climb.",
+"Near the top, rallies get weaker and the last high fails. Nobody rings a bell; the turn is only obvious afterwards.",
+"How do you spot the turn? The last rally fails below the previous high. Then price breaks the last higher low. After that, rallies get sold instead of dips getting bought.",
+"A bear market is a fall of roughly 20% or more from the peak, with lower highs and lower lows. Rallies get sold.",
+"In a bull market look for longs on pullbacks; in a bear market look for shorts on rallies, or stand aside. Fighting the main trend is where most beginners lose.",
+"A bull market makes higher highs and higher lows, and dips get bought. A bear market is roughly 20% or more off the peak, with lower highs and lower lows. Trade with the main trend: longs on pullbacks in a bull market, shorts on rallies (or stand aside) in a bear market."
+]
+},
+{
+"id": "w-candle",
+"t": "How a candle is born",
+"ch": [
+"How a candle is born. Watch one candle form tick by tick and see where open, high, low and close come from.",
+"Each candle is one slice of time. These are 1-hour candles, so each one is 60 minutes of trading.",
+"Watch a new hour begin. The price ticks around: first down, then up, then settles. The candle grows as it happens.",
+"Open: the first trade of the hour, at 101.00.",
+"High and low: the furthest price went up (102.60) and down (100.30). These make the thin lines called wicks.",
+"Close: the last trade, at 102.30. Close above open makes it a green (bullish) candle. Buyers won this hour.",
+"The thick part between open and close is the body. Big body = conviction. Long wicks = rejection. That's how you read the fight inside every candle.",
+"Open and close make the body; the high and low are the tips of the wicks. Close above open is a green candle; close below open is red. A big body shows conviction; a long wick shows rejection."
+]
+},
+{
+"id": "w-st-anatomy",
+"t": "Candle anatomy, the clean way",
+"ch": [
+"Candle anatomy, the clean way. Body, open, close, high, low and wicks, then the shapes that matter: long bodies, doji, shooting star, engulfing and the morning star.",
+"Every candle is a summary of one period, with four prices in one shape. Here's a single green candle, drawn clean.",
+"The thick part is the body. On a green candle, price opened at the bottom and closed at the top. Buyers won this period.",
+"The thin lines are the wicks. The top tip is the high, and the bottom tip is the low. Wicks show where price went, but couldn't stay.",
+"A long green body with small wicks means buyers were in control the whole time. A long red body means sellers were.",
+"A doji opens and closes at almost the same price. That's indecision. A shooting star has a small body and a long upper wick. Buyers pushed up, then sellers slammed it back down.",
+"In a bullish engulfing, the green body covers the whole red body before it. Swallowed whole. The bearish engulfing is the mirror image.",
+"After a fall, a long red candle, then a small pause candle, then a strong green candle that closes above the middle of candle one. Sellers are running out of steam.",
+"Don't just memorise names. Ask three questions. Who pushed? Who got rejected? And who won the close? That's the story behind the wicks.",
+"The body runs from open to close; the wicks reach the high and the low. A doji is indecision; a long upper wick after a rise is rejection. Read every candle with three questions: who pushed, who got rejected, who won the close?"
+]
+},
+{
+"id": "w-bc-cm",
+"t": "Candle momentum",
+"ch": [
+"Candle momentum. Reading control from body size, wicks and closes.",
+"Big bodies, small wicks, closing near the high: high momentum. One side is clearly in control.",
+"Bodies shrink and wicks grow. The candles overlap. Momentum is fading: buyers are still there but no longer pushing.",
+"Look at candles 3, 4 and 5. Buyers push up, but the wicks show they're pushed back before each close. Rejection is building.",
+"Then large bearish bodies appear. The size and close of each candle tells you who is winning right now. Read every candle as body size, wick size and where it closed.",
+"Score every candle on three things: body size, wick size, and where it closed. Candles 6 and 7 close near their lows, so sellers are in control now.",
+"Big bodies and small wicks closing near the high mean strong momentum. Shrinking bodies and growing wicks mean momentum is fading. Score each candle: body size, wick size, and where it closed in its range."
+]
+},
+{
+"id": "w-stop",
+"t": "The stop-loss that saves you",
+"ch": [
+"The stop-loss that saves you. A planned minus 1 R loss versus hoping and losing minus 4 R.",
+"An uptrend pulls back. You plan a long trade here.",
+"Before entering, you decide where you're wrong: stop at 102.3, below the pullback low. Target at 106.5, twice the risk.",
+"Price falls instead. This happens on many good trades; no setup wins every time.",
+"The stop closes you out for a small, planned loss of 1 R. R is the amount you planned to risk; sized correctly, 1 R is 1% of the account.",
+"Without a stop, the same trade keeps falling. Hoping it comes back turns minus 1 R into minus 4 R or worse. One unprotected loss can erase weeks of wins.",
+"Decide where you're wrong before you enter, and put the stop there. A stop turns a bad trade into a small, planned loss of 1 R. Without a stop, one loss can grow to 4 R or more and erase weeks of wins."
+]
+},
+{
+"id": "w-risk",
+"t": "Risk in one picture",
+"ch": [
+"Risk in one picture. Entry, stop and target as a position box, and what 1% really means.",
+"A setup appears. Before anything else, decide where you're wrong: the stop goes below the recent swing low.",
+"Risk per share = entry minus stop = 2.10. With a US$10,000 account risking 1% (US$100), you buy US$100 \u00f7 2.10 \u2248 47 shares.",
+"Red box = what you can lose (1 R = US$100). Green box = what you aim to make (2 R = US$200). The trade is defined before you click buy.",
+"Win or lose, the result is planned. Ten losses in a row would cost about 10%, which is survivable. That is what keeps traders in the game.",
+"Do it in this order before every trade: stop first, then size, then target. If the stop is too wide for 1%, the position gets smaller, or you skip the trade.",
+"Stop first: it goes where the idea is wrong, below the swing low. Position size = money at risk \u00f7 stop distance. 1 R is what you can lose; aim for targets of 2 R or more."
+]
+},
+{
+"id": "w-riskmath",
+"t": "Why 1% risk per trade",
+"ch": [
+"Why 1% risk per trade. Ten losses in a row at 1% versus 10%, and the climb back.",
+"Even a good strategy has losing streaks. Here are two traders who both lose 10 trades in a row, starting with US$100,000.",
+"Risking 1% per trade leaves US$90,438. Risking 10% leaves US$34,868: two-thirds of the account gone.",
+"The recovery maths. Lose 10 percent and you need 11 percent to get back. Lose 25 and you need 33. Lose half and you need to double what's left.",
+"To recover, the 1% trader needs +10.6%. The 10% trader needs +187%, nearly three times their money. Big risk makes recovery almost impossible.",
+"That's why professionals and prop firms keep risk around 0.5% to 1% per trade. Small risk keeps you in the game long enough for your edge to show.",
+"At 1% risk, ten losses in a row cost about 10%; at 10% risk they cost about 65%. Losses need bigger gains to recover: minus 50% needs +100%. Small risk per trade is what lets you survive losing streaks."
+]
+},
+{
+"id": "w-leverage",
+"t": "Leverage: the amplifier",
+"ch": [
+"Leverage: the amplifier. US$1,000 controlling US$30,000, and what a 1% move does to it.",
+"You deposit US$1,000. That's the money you can actually lose.",
+"With 30:1 leverage (the Australian retail limit for major forex), that US$1,000 can control a US$30,000 position.",
+"If price moves 1% in your favour, the position gains US$300. That's +30% on your US$1,000.",
+"But if it moves 1% against you, you lose US$300, 30% of your account, from a move that happens most days.",
+"A 3.3% move against you wipes out the whole US$1,000. Leverage doesn't change the market; it changes how fast you win or lose. Use a stop and small size.",
+"Use leverage safely. Size from your stop, not from the leverage available. Risk 1 percent per trade, whatever the leverage. Leverage only decides how much margin is locked.",
+"Leverage lets a small deposit control a much bigger position. At 30:1, a 1% move is 30% of your money, either way. Size from your stop and risk 1%, not from the leverage on offer."
+]
+},
+{
+"id": "w-margin",
+"t": "Margin and the margin call",
+"ch": [
+"Margin and the margin call. Margin level, margin calls at 100% and stop-outs at 50%.",
+"When you open a leveraged trade, the broker locks part of your money as margin, a good-faith deposit. Here: US$2,000 of a US$10,000 account.",
+"Margin level = equity (your balance plus any open profit or loss) \u00f7 used margin. US$10,000 \u00f7 US$2,000 = 500%. Plenty of room.",
+"The trade loses US$6,000. Equity falls to US$4,000, so the margin level drops to 200%.",
+"At 100% your equity only covers the deposit. You'll get a margin call: you can't open new trades, and you're close to being closed out.",
+"At 50% the broker closes your positions automatically, at the worst moment. A stop-loss you choose is always better than a stop-out the broker chooses.",
+"Margin is a deposit the broker locks while a trade is open. Margin level = equity \u00f7 used margin. 100% brings a margin call, 50% a stop-out. Your own stop-loss should close the trade long before the broker does."
+]
+},
+{
+"id": "w-phases",
+"t": "Up, range, down: the three phases",
+"ch": [
+"Up, range, down: the three phases. See a market trend, stall in a range, then reverse, and what to do in each.",
+"Phase 1: uptrend. Higher highs and higher lows. The only question here is where to buy.",
+"Phase 2: consolidation. Price chops between a ceiling and a floor. No new highs, no new lows. Most traders lose money here, so the default is no trade.",
+"Price breaks below the floor of the range and closes there. Structure has changed: the phase is shifting.",
+"Phase 3: downtrend. Lower highs and lower lows. Now the only question is where to sell. Name the phase first, every time.",
+"One chart, three plans. Uptrend: buy pullbacks to higher lows. Range: wait, or trade only the edges. Downtrend: sell rallies to lower highs.",
+"Name the phase first: uptrend, range or downtrend. In a range, the default is no trade. Uptrends: buy higher lows. Downtrends: sell lower highs."
+]
+},
+{
+"id": "w-impulse",
+"t": "Impulse vs correction",
+"ch": [
+"Impulse vs correction. Watch impulses make new highs, corrections make higher lows, and a break of structure confirm the trend.",
+"An impulse: a strong move in the trend direction.",
+"A correction follows: a weaker move against the trend. Now that price has pulled back, the high is confirmed.",
+"The next impulse breaks the confirmed high: a break of structure. The trend is intact, and the correction's low becomes the higher low to protect.",
+"Another correction. Trend traders wait for this to finish, ideally at a level, then enter with the next impulse.",
+"Impulse, correction, BoS, repeat. As long as higher lows hold, the uptrend is valid. A close below the last higher low would be the first warning (change of character).",
+"Impulses move with the trend; corrections move against it, slower. A high is confirmed once price pulls back from it. Breaking a confirmed high is a break of structure; the correction low becomes the higher low to protect."
+]
+},
+{
+"id": "w-structure",
+"t": "Structure in motion: HH, HL, BOS and CHoCH",
+"ch": [
+"Structure in motion: HH, HL, BOS and CHoCH. Higher highs, higher lows, and the moment the trend breaks.",
+"Price rallies to a swing high, then pulls back to a swing low.",
+"The next high is higher (HH) and the next low is higher (HL). That's an uptrend.",
+"Another HH and HL. Each break above the last high is a break of structure (BOS): the trend continues. Buyers look for entries at the higher lows.",
+"A new high, but notice the push is smaller than before. Momentum is fading.",
+"Price breaks below the last higher low. That's a change of character (CHoCH): the first warning the uptrend may be over. Stop buying.",
+"The bounce fails below the previous high: a lower high (LH). This is where sellers like to enter.",
+"A lower low follows. The trend has flipped to down. Structure told you before any indicator did.",
+"Uptrend: higher highs and higher lows. Downtrend: lower highs and lower lows. A break of structure (BOS) continues the trend. A change of character (CHoCH), breaking the last higher low, is the first warning of a turn."
+]
+},
+{
+"id": "w-bc-mcm",
+"t": "Multi-candle momentum",
+"ch": [
+"Multi-candle momentum. Comparing whole legs: fast impulses vs slow corrections.",
+"Multi-candle momentum looks at the whole leg: four candles moving 4 points quickly is a strong impulse.",
+"Measure it. The impulse covers about four points in four candles: fast, one-sided, big bodies.",
+"The pullback takes seven candles to retrace less than half. Slow, overlapping legs against the trend show weak opposition.",
+"Now compare. The correction takes seven slow, overlapping candles to give back less than half. Weak sellers, strong trend.",
+"Fast legs with the trend, slow legs against it: the trend is healthy. When the counter-trend legs start becoming the fast ones, the trend is in danger.",
+"Judge the whole leg, not one candle. Fast legs with the trend and slow legs against it mean a healthy trend. When the counter-trend legs become the fast ones, the trend is in danger."
+]
+},
+{
+"id": "w-bc-tf",
+"t": "What timeframes should you trade?",
+"ch": [
+"What timeframes should you trade. Higher timeframe for direction, lower for entries.",
+"Start on the higher timeframe (daily or 4 hour): it sets direction and the key zones. Here it's an uptrend pulling back into an area of value.",
+"Only then drop to the lower timeframe (15m to 5m) inside that area to time the entry, for example a small break of structure upward.",
+"Inside the area of value, a strong candle closes above the small pullback high. Enter at 105.00, stop under the pullback low at 103.15, target 2 R.",
+"Higher timeframe gives direction, lower timeframe gives the entry and a tight stop. Pick one pair of timeframes and stick to it: switching timeframes mid-trade is a common way to talk yourself out of good trades.",
+"Common pairs are daily with 1 hour, 4 hour with 15 minute, and 1 hour with 5 minute. About four to six times apart.",
+"The higher timeframe gives direction and the key zones. The lower timeframe times the entry inside that zone, with a tight stop. Pick one pair of timeframes and stick to it."
+]
+},
+{
+"id": "w-sr",
+"t": "Resistance turns into support",
+"ch": [
+"Resistance turns into support. Price fails at resistance twice, breaks it, then the old ceiling holds as a new floor: role reversal.",
+"Price rises to about 104 and gets rejected.",
+"It tries again and fails at the same place. Sellers are waiting there. That's resistance.",
+"Finally buyers win and price closes clearly above it. A breakout.",
+"Price comes back to the old ceiling, and this time it holds as a floor. Role reversal: old resistance becomes new support.",
+"The move continues. Traders who waited for the retest got a cheaper entry with a tight stop just below the zone.",
+"Resistance is where sellers stopped price more than once. After a clean breakout, old resistance often holds as new support. Waiting for the retest gives a better entry and a tighter stop."
+]
+},
+{
+"id": "w-bc-sd",
+"t": "Supply and demand zones",
+"ch": [
+"Supply and demand zones. Bases, departures, zones and first retests.",
+"Price pauses in a tight base. Orders build up here while buyers and sellers agree on value.",
+"Price leaves the base fast, with big bodies and little overlap. Buyers overwhelmed sellers. That base is now a demand zone.",
+"The move breaks structure upward. A zone that caused a break of structure is far more meaningful than one that didn't.",
+"Price returns to the zone for the first time. First retests react best; every later touch uses up the orders that were left.",
+"Buyers defend the zone. A trade idea: enter on a reaction inside the zone, stop below the zone, target the recent high or 2 R.",
+"A demand zone is a tight base that price left fast. Zones that broke structure matter most. First returns react best: enter on a reaction, stop below the zone."
+]
+},
+{
+"id": "w-bc-fail",
+"t": "When supply and demand zones fail",
+"ch": [
+"When supply and demand zones fail. The warning signs of a weak zone.",
+"A demand zone forms and price leaves it. Looks textbook.",
+"Warning sign: the rally fails to break structure. The zone never proved it could shift control.",
+"Price returns and only bounces weakly. Strong zones react sharply; weak ones barely hold.",
+"Price closes through the zone. A failed demand zone often flips to supply. Exit at your stop, don't hope. Zones fail most often when they didn't break structure, have been tested before, or point against the higher-timeframe trend.",
+"Before trusting a zone, ask three things. Did it break structure? Is this the first test? Does it agree with the higher timeframe trend? Two no's means skip it.",
+"Zones that never broke structure are weak. A weak bounce on the return is a warning. Exit at your stop when a zone fails; it often flips to the other side."
+]
+},
+{
+"id": "w-fakeout",
+"t": "Anatomy of a fakeout",
+"ch": [
+"Anatomy of a fakeout. Why waiting for the close saves you money.",
+"Resistance around 104. Breakout traders have buy orders above it.",
+"Price spikes above the level, so the breakout looks real, but watch the close.",
+"It closes back below resistance, leaving a long upper wick. Buyers who jumped in are now trapped.",
+"Aggressive traders sell the close back under resistance at 103.40. The stop goes above the fakeout wick, 105.60. The target is 2 R, 99.00.",
+"Their stop-losses become sell orders and fuel the drop. Rule: wait for a candle to close beyond a level before trusting a breakout.",
+"A spike above a level is not a breakout until a candle closes there. A close back below leaves trapped buyers, and their stops fuel the drop. Wait for the close before trusting any breakout."
+]
+},
+{
+"id": "w-pullback",
+"t": "The trend pullback trade",
+"ch": [
+"The trend pullback trade. A complete trade from setup to target using the beginner playbook.",
+"The blue line is the 20-candle moving average, the average close of the last 20 candles; amber is the 50. Blue above amber and price above both: an uptrend.",
+"Don't chase. Wait for price to pull back to the 20 average. This is where trend traders get a better price.",
+"A bullish engulfing candle forms right at the average. That's the trigger.",
+"Enter at the close (106.90). Stop below the 5-candle low (104.30). Target is 2\u00d7 the risk (112.10).",
+"Price resumes the trend and reaches the target: plus 2 R. You risked 1 unit to make 2. With a 40% win rate, this still makes money over time.",
+"Check the trend first: price above the 20 and 50 averages, 20 above 50. Wait for a pullback to the 20 average and a trigger candle. Stop below the 5-candle low, target 2 R; 40% winners still make money."
+]
+},
+{
+"id": "w-retest",
+"t": "Break and retest, step by step",
+"ch": [
+"Break and retest, step by step. Mark the level, wait for the breakout, wait for the retest, then enter with a tight stop.",
+"Mark resistance before price gets there. Two rejections at about 104.",
+"A strong close above. Most beginners buy right here and get shaken out on the pullback. We wait.",
+"Price returns to the broken level, now acting as support. This is the retest.",
+"A bullish candle closes at the level. That's the entry trigger.",
+"Entry 105.40, stop under the retest low 103.45, target 109.30 (2 R).",
+"The breakout continues to the target. If price had closed back below 104 instead, the breakout would have failed and you'd exit for a small loss.",
+"Mark resistance before price gets there. Don't buy the breakout candle; wait for the retest to hold. Stop under the retest low, target 2 R; a close back below the level ends the idea."
+]
+},
+{
+"id": "w-sweep",
+"t": "The stop hunt",
+"ch": [
+"The stop hunt. Equal lows, a sweep, and the real move that follows.",
+"Two lows at nearly the same price: equal lows. Every beginner puts their stop just below them.",
+"Big players need lots of sell orders to fill a large buy. Where are they? In those stops.",
+"A sharp wick drives through the lows, triggering the stops, then closes back above. That's a liquidity sweep.",
+"The next candle closes strongly higher. Sellers who were stopped out have fuelled the buyers.",
+"Entry after confirmation, stop just beyond the sweep wick (98.50), target the opposite side.",
+"The real move begins. Lesson: don't place your stop exactly where everyone else does, and be patient for the sweep.",
+"Equal lows are where stops pile up. A sweep wicks through them and closes back above. Enter after confirmation, stop beyond the sweep wick, target the other side."
+]
+},
+{
+"id": "w-bc-eq",
+"t": "Equal highs and equal lows",
+"ch": [
+"Equal highs and equal lows. Why equal highs and lows attract price.",
+"Price makes equal highs three times. It looks like strong resistance, so traders put their stops just above it and breakout buyers place orders there.",
+"One candle spikes above the equal highs, triggers all those stops and breakout orders, then closes back below. That's a liquidity sweep.",
+"Short after the sweep candle closes back below the highs, at 103.90. The stop sits above the sweep wick, 105.10. Target 2 R, 101.50.",
+"With that liquidity taken, price falls hard. Equal highs and equal lows are targets, not barriers. Never put your stop exactly at an obvious equal high or low.",
+"Equal highs and lows are liquidity, not walls. A sweep spikes through and closes back inside. Never park your stop exactly at an obvious equal high or low."
+]
+},
+{
+"id": "w-bc-tl",
+"t": "Trend liquidity",
+"ch": [
+"Trend liquidity. How tidy trendlines build stop liquidity.",
+"A clean rising trendline with three touches. Many traders buy each touch and place stops just below the line, building a pool of trend liquidity.",
+"Price drops through the line, triggering those stops. Traders who bought the line are forced out, and their selling fuels the drop.",
+"Once that liquidity is taken, price can reverse sharply higher. A perfect-looking trendline is often where the liquidity sits, not where the safe entry is.",
+"So don't place your stop just under an obvious trendline. Wait for the break, then for price to close back above the line before looking for longs.",
+"A neat trendline with many touches is a pool of stops. When it breaks, those stops fuel the move through it. Expect the sweep; don't trust the line itself as the entry."
+]
+},
+{
+"id": "w-bc-bos",
+"t": "BoS or liquidity sweep?",
+"ch": [
+"BoS or liquidity sweep. Wick through vs body close through.",
+"A swing high forms. A move above it could be a break of structure (BoS), or just a liquidity sweep.",
+"This candle pokes above the high with a wick but closes back below. That's a sweep: it took the stops above the high but didn't hold.",
+"Later a candle closes above with a full body. That's a genuine break of structure. Rule of thumb: a wick through is a sweep; a body close through is a break.",
+"The rule in one line. A wick through the level is a sweep: stops taken, no acceptance. A full body close through it is a genuine break.",
+"A wick through a high is a sweep. A body close through a high is a break of structure. Wait for the close before calling a break."
+]
+},
+{
+"id": "w-bc-ind",
+"t": "Inducements",
+"ch": [
+"Inducements. Bait levels that build liquidity before the real move.",
+"An uptrend pulls back. The first small swing low that forms looks like a nice place to buy.",
+"Early buyers jump in at that first minor low. Their stops sit just under it. That minor low is the inducement: bait that builds liquidity.",
+"Price dips below the inducement, stopping out the early buyers, and reaches the real demand area beneath.",
+"Now the trend resumes. The lesson: wait for the obvious first level to be swept before trusting the zone underneath.",
+"The rule: when a pullback leaves an obvious minor low above your zone, expect it to be swept first. Enter after the sweep, not before.",
+"The first obvious minor low in a pullback is often bait: the inducement. Price sweeps it to reach the real zone underneath. Wait for the inducement to be taken before trusting the zone."
+]
+},
+{
+"id": "w-ob",
+"t": "Order block in action",
+"ch": [
+"Order block in action. The last red candle before a breakout, and the return to it.",
+"An uptrend with a recent high around 103.3.",
+"One last red candle forms. Nothing special yet.",
+"Then a strong impulse breaks the previous high. Because this move broke structure, that last red candle becomes a bullish order block.",
+"Price returns to the order block for the first time. The idea is that unfilled buy orders are still waiting here.",
+"A bullish reaction candle at the block: the entry trigger. The stop goes below the order block.",
+"The trend continues. Order blocks that broke structure and haven't been revisited tend to be the cleanest.",
+"The last opposite candle before a structure-breaking impulse is the order block. Price often returns to it once. Enter on a reaction at the block, stop below it."
+]
+},
+{
+"id": "w-fvg",
+"t": "Fair value gap fill",
+"ch": [
+"Fair value gap fill. A fast candle leaves a gap; price comes back to fill it before continuing.",
+"Candle 1 forms normally.",
+"Candle 2 is a huge, fast move up.",
+"Candle 3 forms. Its low is still above candle 1's high. The space between them is a fair value gap: prices the market skipped.",
+"Price drifts back down into the gap. Markets often return to fill these inefficiencies.",
+"Buyers react inside the gap. That's the entry, with the stop below the gap.",
+"The trend resumes. Gaps in the direction of the higher-timeframe trend work best.",
+"A fair value gap is the space between candle 1's high and candle 3's low. Price often returns to fill it. Enter on a reaction inside the gap, stop below it, with the higher timeframe trend."
+]
+},
+{
+"id": "w-bc-eff",
+"t": "Efficient ranges",
+"ch": [
+"Efficient ranges. One-way moves vs accepted ranges, and rebalancing.",
+"A fast one-way move: price traded mostly in one direction, so there's little two-sided trading in it. Markets often come back to rebalance moves like this.",
+"Here price rotates up and down inside a range, with buyers and sellers both active. This range is efficient: price has been accepted here.",
+"Price drops back through the earlier one-way move to fill it in, then finds buyers. Fast, inefficient legs act like magnets; efficient ranges act like floors and ceilings.",
+"With the inefficiency filled, the trend continues. Practical use: don't chase a fast move; expect price to revisit it, and plan entries there.",
+"Fast one-way legs are inefficient and act like magnets. Ranges where both sides traded are accepted value. Don't chase fast moves; plan entries for the revisit."
+]
+},
+{
+"id": "w-bc-pd",
+"t": "Premium and discount",
+"ch": [
+"Premium and discount. Buying cheap and selling expensive within a range.",
+"Take the latest swing: low to high. That range is your map.",
+"Above 50% is premium (expensive), below 50% is discount (cheap). In an uptrend, buy in discount; in a downtrend, sell in premium.",
+"Price pulls back below 50% into discount and holds. Buy at 103.50, stop under the pullback low at 102.40, target 2 R.",
+"Price pulls back into discount, reacts, and the trend continues. This stops you buying at the top of a move. It pairs well with Fibonacci: 50% and 61.8% sit in discount.",
+"Measure the latest swing from low to high; 50% splits premium from discount. In an uptrend, buy in discount; in a downtrend, sell in premium. 50% and 61.8% Fibonacci both sit in discount."
+]
+},
+{
+"id": "w-bc-ad",
+"t": "Accumulation and distribution",
+"ch": [
+"Accumulation and distribution. Ranges, springs and signs of strength.",
+"After a downtrend, price stops falling and moves sideways. Larger buyers quietly accumulate while sellers lose steam.",
+"A final drop below the range (a spring) shakes out the last sellers and grabs stops, then closes back inside.",
+"A strong rally to the top of the range: a sign of strength.",
+"A higher low on the pullback, then breakout and markup. Distribution is the mirror image at the top: a range, an upthrust above it, then markdown.",
+"Accumulation is a sideways range after a downtrend. A spring below the range grabs stops, then closes back inside. A sign of strength, a higher low and a breakout start the markup; distribution is the mirror."
+]
+},
+{
+"id": "w-st-c2",
+"t": "Candle 2 closure: continuation vs reversal",
+"ch": [
+"Candle 2 closure: continuation vs reversal. Where candle 2 closes against candle 1 tells you continuation or possible reversal.",
+"Start with candle one, fully formed. Its range runs from the candle 1 high, 108.40, to the candle 1 low, 100.00. Candle two is judged against this range.",
+"Candle two opens at 100.60 and trades tick by tick. A dip under the candle 1 low decides nothing yet. Only the close counts.",
+"Case A. Candle two closed at 96.90, outside the candle 1 low. That's continuation: candle three and candle four keep falling.",
+"Case B, same candle one. Candle two drops through the candle 1 low to 98.60, but sellers can't hold it. It closes back inside, at 101.20.",
+"On the daily chart, an old swing low sits at 98.60. That's a higher timeframe level, marked before the session. The next level up is 111.60. Today, price fell into 98.60.",
+"Back on the 1 hour. The candle two wick stopped exactly at that daily level. A failed breakdown at a higher timeframe level makes this a possible reversal.",
+"Candle three must carry the reversal. The line to beat is the candle 2 high, 101.60. It closes at 104.50, well above. That's the confirmation.",
+"After a strong candle three, candle four often continues. It dips first, then closes at 108.20, at the candle 1 high.",
+"Candle three ran from 100.80 to 104.80, so its 0.5 is 102.80. Below it is the pullback zone. Candle four dipped into it. Candle two's 0.5, 100.10, is the deeper option.",
+"Entry: a limit at 102.80. Stop below the candle 2 wick, 98.40, so one R is 4.40. Target one, the candle 1 high, is about plus 1.3 R. Target two, the daily level, is plus 2 R.",
+"Same candles one and two, but candle three closes back below the candle 2 low. The reversal has failed. An early entry is stopped at 98.40. No confirmation, no trade.",
+"The bearish version is a mirror. Candle two wicks above the candle 1 high into a level at 112.40, then closes inside. Candle three closes below the candle 2 low, candle four follows. Enter at its 0.5, stop above the wick.",
+"Side by side. Bullish: wick below candle 1 into support, close inside, candle three closes higher. Bearish: the same, flipped, at resistance.",
+"Acting before candle two closes. Ignoring location. Entering before candle three confirms. And a stop inside the candle 2 wick.",
+"Only candle 2's close, against the candle 1 range, decides. Close outside: continuation. Close back inside at a higher timeframe level: possible reversal. Candle 3 must close beyond the candle 2 high or low. A close back past the candle 2 extreme kills it. Enter at the 0.5, stop beyond the candle 2 wick, target the far side of candle 1 or the next level."
+]
+},
+{
+"id": "w-bc-sess",
+"t": "Day trading the London and New York sessions",
+"ch": [
+"Day trading the London and New York sessions. Asia range, London sweep, New York trend.",
+"Overnight (the Asian session) price often drifts in a tight range, building liquidity above and below it.",
+"At the London open, price runs below the Asia low, taking those stops, then snaps back. A false move at the open is very common.",
+"New York brings the real volume, and the day's trend develops. For N Q and ES, the highest-volume time is the US cash open at 9:30 am New York time (1:30 am Sydney in our summer, 11:30 pm in winter). Trade the sessions with the most volume.",
+"In Sydney time in November: London opens around 7 pm, and the New York cash open is 1:30 am. Plan your trading around the session with the most volume.",
+"Asia often builds a tight range and liquidity on both sides. London often sweeps one side of that range first. New York brings the volume; for N Q and ES, focus on the 9:30 am New York open."
+]
+},
+{
+"id": "w-st-topdown",
+"t": "Top-down in three timeframes: daily, 1 hour, 5 minute",
+"ch": [
+"Top-down in three timeframes: daily, 1 hour, 5 minute. Daily bias from a P D L sweep, a 1 hour range, then a 5 minute order block entry with stop and target.",
+"Three charts, one plan. The daily gives the bias, the 1 hour builds the range, and the 5 minute times the entry.",
+"On the daily chart, take the previous day's candle. Mark its high, the P D H, and its low, the P D L. These are your key levels.",
+"Today, price dips below the P D L and grabs the stops underneath, then closes back inside. Sellers failed, so the bias is long.",
+"Zoom into the 1 hour. Price drifts down into the P D L, sweeps it, and gets rejected hard. That's the daily wick, seen up close.",
+"After the rejection, price builds a small range. Mark the range high and the range low. The 5 minute plays out inside this box.",
+"On the 5 minute, keep the 1 hour range low on screen. Price drifts down and takes out the range low, collecting the stops below it.",
+"Then a strong push up. The last down candle before that push is the order block. Price often comes back to it.",
+"Enter as price returns to the block. The stop goes under the sweep low. The target is the 1 hour range high, T 1, and price works into it.",
+"Daily: mark P D H and P D L, then wait for a sweep that closes back inside. 1 hour: the rejection builds a range. 5 minute: range low taken, order block, entry, stop under the low, target the range high.",
+"Daily: mark P D H and P D L, and wait for a sweep that closes back inside. 1 hour: the rejection builds a range; mark its high and low. 5 minute: range low taken, order block, entry; stop under the low, target the range high."
+]
+},
+{
+"id": "w-st-nq",
+"t": "NQ top-down: 4H to 1M execution",
+"ch": [
+"N Q top-down: 4 hour to 1 minute execution. An illustrated example with made-up prices: 4 hour draw, 1 hour liquidity, 5 minute sweep and displacement, 1 minute entries measured in R.",
+"This is an illustrated example with made-up prices. It shows a process, not a trade signal. Four charts, from the 4 hour down to the 1 minute.",
+"On the 4 hour, price expands up in one big candle, then pauses in a small consolidation. The previous high above is external liquidity, so that's the next draw.",
+"On the 1 hour, after a large expansion, price coils just under the previous day's high. Lows keep stacking at the same price. That's liquidity building below.",
+"On the 5 minute, mark the PM session low. Price sweeps it, bounces, then runs to a deeper low. The stops below get taken.",
+"Now mark the 6 p.m. open. Price displaces hard, straight up through it. That shift is the signal to look for longs.",
+"The target is the previous day's high, where the 1 hour liquidity sits. Price works its way up toward it.",
+"On the 1 minute, a small first entry goes in on the retest of the open. More is added only after price confirms by breaking the last high. One stop protects the plan.",
+"Measure everything in R. The stop is minus 1 R. Take partials at plus 2 R and plus 2.5 R, with a runner aimed at plus 4 R, near the P D H.",
+"4 hour gives the draw. 1 hour shows the liquidity. 5 minute gives the sweep and displacement. 1 minute gives precise risk. Made-up prices, so practise this on replay before risking money.",
+"4 hour: price moves from internal to external liquidity. 5 minute: a sweep, then displacement through the 6 p.m. open. 1 minute: scale in on confirmation, one stop, targets in R."
+]
+},
+{
+"id": "w-rsi",
+"t": "RSI: measuring momentum",
+"ch": [
+"RSI: measuring momentum. Overbought, oversold, and why 70 isn't a sell signal.",
+"RSI compares the size of recent up-moves with recent down-moves over 14 bars, on a scale from 0 to 100. It shows momentum, not direction.",
+"Above 70 the move is stretched to the upside. That can mean a pullback is near, but in strong trends RSI can stay above 70 for a long time.",
+"Below 30 the move is stretched to the downside. Bounces are common, but again, it is not a buy signal by itself.",
+"RSI works best as a filter: in an uptrend, a dip toward 40 or 30 at support is more useful than shorting every reading above 70.",
+"A simple RSI routine. Find the trend on price first. In an uptrend, look for RSI dips toward 40 or 30 at support. Ignore overbought readings while the trend is strong.",
+"RSI compares recent up moves with down moves on a 0 to 100 scale. Above 70 or below 30 means stretched, not a signal on its own. Use RSI as a filter with structure and levels."
+]
+},
+{
+"id": "w-macd",
+"t": "MACD: trend and momentum",
+"ch": [
+"MACD: trend and momentum. MACD line, signal line, histogram and crossovers.",
+"MACD is the gap between a fast (12) and a slow (26) average of price. Above zero, the short-term trend is up; below zero, down.",
+"The signal line is a 9-bar average of MACD. When MACD crosses above it, momentum is turning up; below it, turning down.",
+"The histogram is MACD minus signal. Shrinking bars mean momentum is fading, often before price turns.",
+"MACD is built from averages, so it always lags. In ranges it whipsaws; it's most useful for confirming a trend you can already see in structure.",
+"How MACD is built. The MACD line is the 12 average minus the 26 average. The signal line is a 9 average of that. The histogram is the gap between them.",
+"MACD is the gap between a fast and a slow average. The histogram shows momentum speeding up or slowing down. Take crosses only in the direction of the trend."
+]
+},
+{
+"id": "w-news",
+"t": "Trading around economic news",
+"ch": [
+"Trading around economic news. Spreads, spikes and whipsaws when CPI or jobs data lands.",
+"US inflation (CPI) is due at 8:30 am New York time. Before big releases, price goes quiet and spreads (the gap between the buy and sell price) are tight. Times are on the economic calendar.",
+"Inflation comes in above forecast. Price jumps in seconds, the spread widens several times over, and orders fill far from where traders expected.",
+"Then the first move reverses. Stops on both sides get hit as the market digests the details. This is where most beginners lose on news.",
+"After 15 to 30 minutes, a direction usually settles. Practical rules: know the calendar, stay flat or cut size into high-impact releases, and trade the move after it calms down.",
+"A news day checklist. Check the calendar every morning. Don't open new trades just before high impact news. Expect wider spreads, and trade the reaction once things settle.",
+"High-impact news brings wider spreads, fast spikes and slippage. Check the calendar every day and know the times in Sydney time. Be flat before the release, and trade the reaction after it settles."
+]
+},
+{
+"id": "w-psych",
+"t": "The emotional cycle of a trade",
+"ch": [
+"The emotional cycle of a trade. Euphoria, denial, panic, and the rules that protect you.",
+"A winning run feels like proof you've figured it out. Euphoria is when traders size up and drop their rules, exactly when risk is highest.",
+"The turn comes. Anxiety turns into denial: moving the stop, adding to a loser, telling yourself it'll come back.",
+"Losses grow until panic forces you out, often near the bottom. That's capitulation: selling because you can't take the pain.",
+"The fix is boring: a written plan, a fixed risk per trade, a daily loss limit, and a journal. Your rules decide; your feelings just get noticed.",
+"Rules that protect you. Fixed risk per trade, written before you enter. A daily loss limit. Never move a stop further away. And journal every trade, including how you felt.",
+"Euphoria after wins and denial after losses are where rules get broken. Risk is highest when you feel most confident. Written rules (fixed risk, a daily loss limit, never widening stops) protect you from yourself."
+]
+},
+{
+"id": "w-u-vwap",
+"t": "VWAP: the day's fair price",
+"ch": [
+"In this video: what VWAP is, how it's worked out from price and volume, and how day traders use it on N Q and ES.",
+"VWAP means volume-weighted average price. Volume is how much traded in each candle. The purple line is the average price everyone has paid today, and busier candles count for more.",
+"Each candle's typical price is its high, low and close averaged. Multiply it by the volume, add them up, then divide by the total volume: 1,028 divided by 10 gives 102.8. The busy candle at 104 pulls it above the plain average of 102.",
+"VWAP starts again at the start of every session, so it's a one-day tool. On daily and weekly charts it tells you very little, so leave it off there.",
+"When price holds above a rising VWAP, buyers have been paying up all day. Below a falling VWAP, sellers are in control. So favour longs above it and shorts below it.",
+"Here N Q opens at 21,000 and rallies. Then it pulls back to VWAP and holds. A bullish engulfing candle closes at 21,082. Enter there, with the stop under the pullback low and the target at the morning high, 21,120.",
+"On a strong trend day, price may never come back to VWAP. If you only buy touches of the line, you miss the whole move. And VWAP isn't a magic line. It's a location, so you still need your trigger candle.",
+"VWAP is today's volume-weighted average price, and it resets every session. Favour longs above a rising VWAP and shorts below a falling one. A pullback to it is a location, not a signal. And on strong trend days, price may never come back to it."
+]
+},
+{
+"id": "w-u-sessions",
+"t": "Trading sessions and market hours",
+"ch": [
+"In this video: why markets run in sessions, what time each one opens in Sydney, and the busiest hours for N Q and gold.",
+"Forex and gold trade around the clock on weekdays. In our summer that's from about 9 am Monday to 9 am Saturday, Sydney time. Crypto never closes. On the weekend, forex, gold and futures are shut.",
+"The trading day moves around the world in three sessions. Asia, led by Tokyo, runs from 11 am to 8 pm. London opens at 7 pm, and New York at midnight, Sydney time.",
+"From midnight to 4 am, London and New York are both open. That overlap is the busiest window of the day, when the biggest moves in forex and gold usually happen.",
+"N Q, ES and gold futures trade on CME Globex. Globex opens at 10 am Sydney time and runs almost all day, until 9 am. The US stock market opens at 1:30 am and closes at 8 am Sydney time. Most N Q and ES volume arrives around that US open.",
+"Clocks change twice a year. In our summer, London opens at 7 pm and US stocks at 1:30 am. In our winter, London and New York move two hours earlier, so the US open is 11:30 pm. The Markets page always shows today's exact times.",
+"Pick one window you can trade with a clear head, and stick to it. The US open suits N Q. The London open at 7 pm suits gold and forex. And if late nights don't work for you, swing trade on daily charts instead.",
+"Forex and gold trade from Monday morning to Saturday morning, Sydney time. The London and New York overlap, midnight to 4 am, is the busiest window. US stocks open at 1:30 am, or 11:30 pm in winter. Pick one window you can trade rested."
+]
+},
+{
+"id": "w-u-futures",
+"t": "Futures basics: NQ, ES and gold",
+"ch": [
+"In this video: what a futures contract is, how ticks and points work, and what each point is worth on N Q, ES, gold and their micro versions.",
+"A futures contract is a deal on the future price of something, like the Nasdaq 100 or gold. It trades on an exchange, CME Group. You can buy or sell, and you make or lose money as the price moves, always in US dollars.",
+"Prices move in small steps called ticks. On N Q, one tick is a quarter of a point, worth US$5. Four ticks make one point, so each point is worth US$20.",
+"Three contracts matter most for funded traders. N Q, the Nasdaq 100, is US$20 a point. ES, the S&P 500, is US$50 a point. And GC, gold, is US$100 for every one-dollar move in the gold price.",
+"Each one has a micro version, one tenth the size. MNQ is US$2 a point, MES is US$5, and MGC is US$10 per dollar. Learn on micros first.",
+"Turn every stop into dollars before you trade. A 25-point stop on one N Q risks US$500. On one MNQ it's just US$50. So with US$200 to risk, you could trade four MNQ.",
+"Big contracts move big money. A stop ten dollars away on one gold contract is a US$1,000 loss. On one micro gold, it's US$100. And N Q often moves over 100 points a day, which is more than US$2,000 on one contract.",
+"CME futures trade almost all week. In our summer that's from 10 am Monday to 9 am Saturday, Sydney time, with a one-hour break each morning, from 9 to 10.",
+"A tick is the smallest price step. Know the dollars per point for every contract you trade. Micros are one tenth the size, so start there. And always turn your stop into dollars before you pick a size."
+]
+},
+{
+"id": "w-u-atr",
+"t": "ATR: sizing for how much the market moves",
+"ch": [
+"In this video: what ATR measures, how a true range is worked out, and how to size a trade with it so your dollar risk stays the same.",
+"ATR stands for average true range. It measures how much price moves, not which way. When candles are small, ATR is low. When they get big, ATR rises.",
+"For each candle, the true range is the biggest of three distances. High minus low is 2. High minus the previous close is 3. Low minus the previous close is 1. The biggest is 3, so the true range is 3. It counts gaps too.",
+"ATR averages the true range, usually over the last 14 candles. Here are 14 true ranges on a 5 minute N Q chart. They add up to 252 points, and 252 divided by 14 is 18. So ATR(14) is 18 points.",
+"A common rule is to set the stop a multiple of ATR away. With ATR at 18 points and a multiplier of 1.5, the stop goes 27 points from entry. That keeps it outside the normal noise.",
+"Now size the trade. 27 points times US$2 a point is US$54 per MNQ contract. US$200 divided by 54 is 3.7, so round down to 3 contracts. That's US$162 of risk.",
+"On a calmer day, ATR is only 8. The stop is 12 points, which is US$24 per contract, so you can trade 8 MNQ for US$192 of risk. The dollar risk barely changes. Only the number of contracts does.",
+"Three mistakes to avoid. A high ATR doesn't mean price will go up. It has no direction. Don't use the same point stop every day. And don't size up just because the candles look exciting.",
+"ATR measures how far price moves, not which way. The true range is the biggest of three distances, so it counts gaps. Set the stop a multiple of ATR away. Then size so the dollar risk stays the same, and round down."
+]
+},
+{
+"id": "w-u-ruin",
+"t": "Drawdown maths and risk of ruin",
+"ch": [
+"In this video: why losses and gains aren't equal, why losing streaks are normal, and how your risk per trade decides whether you survive one.",
+"Losses and gains aren't equal. After losing 10%, you need 11% to get back. After 20%, you need 25%. And after losing half, you need to double what's left: a 100% gain.",
+"Here's why. Start with US$10,000. Lose half and you have US$5,000. A 50% gain only gets you to US$7,500. You need another US$5,000, which is 100% of what's left.",
+"Even good strategies have losing streaks. Here are 20 trades at a 40% win rate, with six losses in a row in the middle. Over enough trades, ten in a row will happen too.",
+"Now take ten losses in a row. Risking 1% a trade, you're down about 10%. Risking 5%, you're down about 40%, and you'd need a 67% gain to recover. Same strategy, same edge. Only the size changed.",
+"On a funded account, the line is much closer than zero. A US$50,000 account might allow only a US$2,000 drawdown. Risking US$400 a trade, five losses in a row ends it. Risking US$200, you get ten.",
+"Size so that ten losses in a row still leaves you trading. On funded accounts, count how many losses until you breach. And after a 5% drawdown, halve your size until you recover.",
+"Losses need bigger gains to recover. Losing streaks are normal, so plan for ten in a row. Your risk per trade decides whether you survive one. And on a funded account, count the losses until you breach."
+]
+},
+{
+"id": "w-u-patterns",
+"t": "Classic chart patterns and confirmation",
+"ch": [
+"In this video: the classic chart patterns, why the candle close is what confirms them, and why trading the shape early is close to a coin toss.",
+"A head and shoulders top is a high, a higher high, then a lower high. The neckline runs under the two dips between them.",
+"It only counts once price closes below the neckline. A wick through it isn't enough. Until that close, the uptrend is still intact.",
+"A double top is two highs at about the same price. Here N Q tops near 21,500 twice, with a low of 21,200 between them. It only becomes a short idea after a candle closes below 21,200.",
+"A flag is a short, tight pause after a strong move. Price drifts sideways or slightly against the move, then usually breaks out in the same direction.",
+"In a triangle, the swings get smaller and squeeze together. Don't guess which way it breaks. Trade the close outside it.",
+"Thomas Bulkowski studied thousands of stock charts. In bull markets, only about a third of tops ever confirmed. So trading the shape before the close is close to a coin toss.",
+"After the break, price often comes back to retest the neckline from below. That's often a better entry. The stop goes above the right shoulder, the last swing inside the pattern.",
+"Chart patterns are just structure with names. They're confirmed by a candle close beyond the neckline, not a wick. Many never confirm, so don't trade the shape early. Put the stop beyond the last swing inside the pattern."
+]
+},
+{
+"id": "w-u-diverge",
+"t": "RSI divergence",
+"ch": [
+"In this video: what divergence is, the bearish, bullish and hidden kinds, and how to turn it into a setup instead of a guess.",
+"Divergence is when price and RSI disagree. Here gold makes a higher high, but RSI makes a lower high, 71 against 80. The second push up has less force behind it. That's bearish divergence.",
+"The mirror is bullish divergence. Price makes a lower low, but RSI makes a higher low, 29 against 20. Sellers are running out of steam.",
+"Divergence can last a long time in a strong trend. Here RSI makes lower highs again and again, and price keeps climbing. It tells you momentum is fading, not that price will turn now.",
+"Gold closes at a new high of 2,700, with RSI at 71, below the earlier 80. Don't short yet. Mark the last higher low, at 2,682. When a candle closes below it, the divergence plus the structure break becomes a short idea.",
+"Hidden divergence points the other way. In an uptrend, price makes a higher low while RSI makes a lower low. That's read as the trend likely carrying on.",
+"Divergence is price and RSI disagreeing. Compare highs with highs and lows with lows. It's a warning that momentum is fading, not a signal. Divergence plus a structure break is what turns it into a setup."
+]
+},
+{
+"id": "w-u-orders",
+"t": "Order types, brackets and slippage",
+"ch": [
+"In this video: the three main order types, what slippage is, and how a bracket order puts a stop on every trade.",
+"A market order seeks a fill now, at the best prices available. The price isn't guaranteed, and a large order can fill in parts. A limit order fills only at your price or better. The price is guaranteed, the fill isn't. A stop order waits until your price trades, then becomes a market order.",
+"Slippage is the gap between the price you expected and the price you got. You're long micro gold with a stop at 2,640. Hot inflation data comes out and gold drops through your level in one second. The stop fills at 2,638.50. That's 1.5 points, or US$15 per contract, worse than planned.",
+"Slippage is worst around big news like CPI, jobs data and Fed decisions, in thin hours, and after gaps when the market reopens. A limit order can't slip past your price, but in a fast move it may never fill.",
+"A bracket is an entry with a stop and a target attached. You buy at 21,050. The stop at 21,030 and the target at 21,090 go in at the same moment. They're linked: when one fills, the other is cancelled. That's called one-cancels-other, or OCO.",
+"Always enter with a bracket, so the stop exists the moment you're in. Allow a few ticks of slippage in your risk maths, more around news. And never move a stop further away because price is getting close.",
+"Market orders seek a fill now, limit orders fill at your price or better. A stop becomes a market order, so it can slip. Slippage is worst at news and gaps. Enter with a bracket every time."
+]
+},
+{
+"id": "w-u-roll",
+"t": "Futures expiry and the quarterly roll",
+"ch": [
+"In this video: why futures have an end date, what the roll is and when to do it, and what it means for your charts and your prop account.",
+"A futures contract has an end date. N Q and ES expire in March, June, September and December, on the third Friday of the month. They settle in cash, so if you don't close or roll, the position closes at a price you didn't choose.",
+"Each contract has a month letter. H is March, M is June, U is September and Z is December. So NQZ is the December Nasdaq contract.",
+"About a week before expiry, traders move to the next contract. That's the roll. Volume in the old contract falls away while the new one takes over. Once the new contract trades more, switch your chart and your orders to it.",
+"The two contracts trade at slightly different prices. So a continuous chart that stitches them together can show a sudden jump on roll day. It isn't a real move. After the roll, redraw your levels on the new contract.",
+"Gold has its own cycle, with active months in February, April, June, August, October and December. Most traders roll before first notice day near the end of the previous month. And many prop firms make you leave an expiring contract before a set day. Read your firm's rule.",
+"N Q and ES expire on the third Friday of March, June, September and December. Roll about a week before, following the volume. Continuous charts show fake gaps, so redraw your levels. Gold has its own cycle, and your prop firm has its own rule."
+]
+},
+{
+"id": "w-u-manage",
+"t": "Trade management: breakeven, partials and trailing",
+"ch": [
+"In this video: the four choices you have once you're in a trade, how breakeven, partials and trailing work, and why you decide the rules before you enter.",
+"Once you're in a trade, there are only four choices. Leave it alone, move the stop, take part of it off, or close it. Each one changes your results, so decide in advance.",
+"A breakeven stop means moving the stop up to your entry once price moves your way. You avoid some losses. But more trades get stopped out for zero just before they work. Only move it after a new swing forms, not after a set number of ticks.",
+"A partial means taking some profit early. At +20 points, that's 1 R, you take half off. The rest runs. It smooths your results, but your average winner gets smaller.",
+"A trailing stop follows price up. Trail it under each new swing low, so normal pullbacks have room. Here the runner exits at +34 points when price breaks the last swing low. Trailing one tick behind price mostly catches noise.",
+"Now add it up. Half came off at plus 1 R. The runner made 34 points, which is plus 1.7 R. Half of 1 plus half of 1.7 is plus 1.35 R for the whole trade. Compare that with holding to the 2 R target over 50 trades before you pick a rule.",
+"Decide how you'll manage the trade before you enter. Breakeven stops cut some losses but also some winners. Partials smooth your results but shrink your average win. Trail behind swings, and never move a stop further away."
+]
+},
+{
+"id": "w-u-vprofile",
+"t": "Volume profile: POC and value area",
+"ch": [
+"In this video: what a volume profile shows, the point of control and the value area, and how day traders use yesterday's levels.",
+"A normal volume bar shows when trading happened. A volume profile turns it sideways and shows at which prices it happened. The longer the bar, the more traded at that price.",
+"The single price with the most volume is the point of control, or POC. Here it's 2,643. It's where buyers and sellers agreed the most.",
+"The value area is the band holding about 70% of the volume. Its top is the value area high, 2,647, and its bottom is the value area low, 2,640.",
+"Thick parts of the profile are high-volume nodes. Price tends to slow down there. Thin parts are low-volume nodes. Price often moves through them quickly, to the next thick area.",
+"Mark yesterday's POC, value area high and low before the open. Today gold opens at 2,660, above value. It dips to 2,656 and holds. Buyers are defending above yesterday's value, so a long above the reaction candle, with the stop back inside value, makes sense.",
+"A volume profile shows how much traded at each price. The POC is the busiest price, and the value area holds about 70% of the volume. Price slows in thick areas and speeds through thin ones. Mark yesterday's levels before the open, and wait for a reaction."
+]
+},
+{
+"id": "w-u-intermarket",
+"t": "What moves gold and the Nasdaq",
+"ch": [
+"In this video: how gold and the US dollar are linked, why interest rates matter for gold and the Nasdaq, and how to use all this as context, not as a signal.",
+"Gold is priced in US dollars. When the dollar strengthens, gold often weakens, and the other way round. The World Gold Council found this mostly negative link over decades, but not every day.",
+"Gold pays no interest. When real yields, the interest rate after inflation, go up, holding gold costs you more, because you could earn that interest instead. So higher real yields often weigh on gold, though this hasn't always held.",
+"Gold can rise even when the dollar is strong. Fear and conflict, central banks buying gold, and worries about inflation can all push it up.",
+"Big tech companies are valued on profits far in the future. So when interest rates rise, the Nasdaq is often hit harder than other indices. And when the VIX, the fear gauge, jumps, stocks usually fall.",
+"Here's how to use it. Gold breaks resistance while the dollar falls and yields slip. The backdrop supports the breakout. The same breakout on a day the dollar is surging has less going for it. So use the backdrop to pick which setups to trust.",
+"Gold and the US dollar often move in opposite directions. Higher real yields often weigh on gold, because it pays no interest. Rising rates often hit the Nasdaq hardest. These are tendencies, so use them as context, not entries."
+]
+},
+{
+"id": "w-u-cot",
+"t": "The Commitments of Traders report",
+"ch": [
+"In this video: what the Commitments of Traders report shows, when it comes out, and how to read it without turning it into a trade signal.",
+"Every week the CFTC, the US futures regulator, publishes who holds futures positions. Commercials are businesses hedging, like gold miners. Large speculators include funds betting on price. Small traders are everyone else.",
+"The data is collected on Tuesday. It's published on Friday at 3:30 pm New York time, which is early Saturday morning in Sydney. So it's already three days old when you see it.",
+"Traders chart each group's net position: longs minus shorts. Here large speculators keep adding to their gold longs, week after week. It reaches its highest level in three years.",
+"An extreme reading can mean a crowded trade. If almost every fund is already long, there are fewer buyers left. That doesn't mean sell. It means be pickier with new longs, and quicker to respect a break in structure.",
+"Check it once a week for gold and Nasdaq futures. Compare with the last one to three years, not the absolute number. And let price structure decide your timing. It's weeks of context, not a day trading trigger.",
+"The CFTC publishes the report every week. The data is from Tuesday and comes out on Friday, New York time. Watch the net positions for extremes. It's slow background, so let price structure decide your timing."
+]
+},
+{
+"id": "w-u-backtest",
+"t": "Backtesting without fooling yourself",
+"ch": [
+"In this video: what backtesting is, how to work out expectancy from your results, and the three traps that make a bad strategy look good.",
+"Backtesting means applying fixed rules to past charts and recording every trade. Write the rules down before you scroll. Record every valid setup, including the ugly ones. And aim for at least 100 trades before trusting the numbers.",
+"Expectancy is what one trade is worth on average. 41% of trades win 2.1 R: that's 0.86 R. 59% lose 1 R: that's 0.59 R. 0.86 minus 0.59 is about plus 0.27 R per trade. Positive means an edge, before costs.",
+"Overfitting means tuning the rules until they fit the past perfectly. The results on the old data look amazing. Then on new data they fall apart, because the rules learned noise, not an edge.",
+"Look-ahead bias is using information you couldn't have had at the time. Like deciding on a candle before it closed. When you backtest, cover the chart to the right and step forward one candle at a time, like the trainer does.",
+"Split your data. Build and tune on one part. Then test once, unchanged, on data you haven't looked at. Include costs: commission and a few ticks of slippage on every stop. If it's still positive, paper trade it.",
+"Write the rules before you test, and record every setup. Work out expectancy from your win rate and average win. Beware overfitting and look-ahead bias. Test once on unseen data, then paper trade it."
+]
+},
+{
+"id": "w-u-mindset",
+"t": "Mindset: three nos and three habits",
+"ch": [
+"In this video: three things you never do, three habits you always keep, and why switching strategies after a few losses feels right but isn't.",
+"Gambling is any trade without a written plan. No stop. Size picked by feel. Trading because you're bored, or doubling up after a loss. If you can't say where you're wrong before you enter, it's a bet.",
+"Paid signal groups train you to depend on someone else. They hide their losing trades. They're a common scam route on social media. And when they stop, you're back to zero, because you learned nothing you can repeat.",
+"Every strategy has losing streaks. With a 50% win rate, five losses in a row happen regularly over 100 trades. If you switch after every bad run, you'll always judge strategies by their worst stretch. Commit to one playbook for 50 to 100 trades before judging it.",
+"Now the habits. Journal every trade: the setup, the result in R and whether you followed the plan. Collect data, and look at your numbers after 30, 50 and 100 trades. And review every mistake once a week.",
+"Once a week, go through every losing and every rule-breaking trade. Ask: did I follow my plan? Which mistake cost the most R? Then change at most one rule, and test it for the next 30 trades.",
+"Never gamble: every trade has a written plan and a stop. No signals, and no strategy hopping. Journal every trade and collect your numbers. Review every week, and change at most one rule."
+]
+},
+{
+"id": "w-u-styles",
+"t": "Trading styles: scalping to swing",
+"ch": [
+"In this video: the four trading styles, what changes between them, and how to pick the one that fits your week.",
+"The main difference is how long you hold. Scalpers hold for seconds to minutes. Day traders hold for minutes to hours, and are flat by the close. Swing traders hold for days to weeks. Position traders hold for months.",
+"Longer holds need wider stops. A scalp on N Q might use 5 to 15 points. A day trade, 15 to 60. A swing trade, 150 to 600. So swing traders size down: a 300-point stop on one MNQ is US$600, and on one N Q it's US$6,000.",
+"Day trading is the main style at futures prop firms, because positions usually must close before the session ends. There's no overnight gap risk. But it needs screen time during the New York session, which is late at night in Sydney.",
+"Swing trading uses daily and 4 hour charts, so it fits around work and study. But weekend gaps can jump past your stop, so size for that. And many intraday prop firms don't allow holding overnight, so swing on your own account, or a firm that allows it.",
+"Pick the style that fits your time and your account. If you can trade one focused New York session, day trade it. If you can't, swing trade on daily charts. Then master one setup inside that style.",
+"Styles differ mainly by holding time. Longer holds need wider stops, so size down. Day trading suits prop firms, because you're flat by the close. Swing trading suits busy weeks, if you plan for gaps."
+]
+},
+{
+"id": "w-u-logic",
+"t": "Narrative: putting it all together",
+"ch": [
+"In this video: the five pieces of logic behind a trade, how to join them into one sentence, and why no sentence means no trade.",
+"Structure: which way is the trend? Zones: where did big orders enter before? Efficiency: is there a gap price may come back to fill? Momentum: are moves getting stronger or weaker? Liquidity: where are the stops sitting?",
+"Here's N Q. It's in an uptrend, with higher highs and higher lows. Two equal lows sit below, with stops under them. Below those is a demand zone, and price just swept the equal lows and dipped into it.",
+"Now join it into one sentence. Uptrend, price correcting into a demand zone after sweeping the equal lows. I'll buy when the 5 minute structure turns up.",
+"If you can't write it in one sentence, there's no trade. A chart where the pieces disagree, like a downtrend with no zone and no sweep, is one to skip.",
+"After the trade, check each part of the sentence. Which part was right? Which part was wrong? Write it in your journal. Over time you learn which pieces matter most on your market.",
+"Use five pieces of logic. Join them into one sentence before you look for an entry. No sentence means no trade. Afterwards, check which part was right."
+]
+},
+{
+"id": "w-u-funded",
+"t": "How funded accounts work",
+"ch": [
+"In this video: the four steps of a funded account, the real pass rates, and how prop firms actually make their money.",
+"First you buy a challenge, for a fee of roughly US$50 to US$1,100. Then you pass the rules: hit a profit target without breaking the loss limits. Then you're funded and trade a bigger account. And you get paid a split of the profits.",
+"A typical challenge on a US$50,000 account: make US$3,000, without losing more than US$1,000 in a day, or US$2,000 in total. Break one rule, even once, and the account is gone, even if you were up.",
+"Once funded, you keep most of the profit. Say you make US$4,000. With a 90% split, US$3,600 is yours. At most retail firms the funded account is still simulated. The firm copies or hedges the trades it likes.",
+"The real numbers are sobering. FunderPro says 7.35% of challenge buyers reach funded. FTMO's chief executive says about 8 to 10% pass. Topstep said 16.8% of its futures Combines passed in 2025.",
+"Most retail firms earn mainly from challenge fees, because most buyers fail. That's legal, but it means the business does well when you don't. So only consider it after three months or more of profitable, rule-following paper trading.",
+"You buy a challenge, pass the rules, get funded and get paid a split. One breach ends the account. Most buyers don't pass. Firms earn mainly from fees, so paper trade for three months or more first."
+]
+},
+{
+"id": "w-u-lost",
+"t": "How accounts are lost: the rules",
+"ch": [
+"In this video: the daily loss limit, the max loss and consistency rules, and the news, holding and strategy rules that end accounts.",
+"The daily loss limit is the most common way to lose. It usually counts open losses too, not just closed trades. Here the day is down US$700, and one news spike takes the open loss past the US$1,000 limit. The account is gone, even if the trade would have come back.",
+"The max loss is the total drawdown limit. A static one is fixed below your starting balance. A trailing one follows your highest balance up, so profits raise the floor. Trailing drawdowns fail far more accounts. We cover them next.",
+"Many firms have a consistency rule. Your best day can't be more than a set share of your total profit, often 30 to 50%. Here the best day is US$1,200 out of US$2,000. That's 60%. With a 30% limit, you'd need US$4,000 of total profit before a payout.",
+"Many funded accounts ban opening or closing trades within a few minutes of high-impact news. Some must be flat before the weekend. And methods like martingale, high-frequency tricks or copying trades between people are banned.",
+"Set your own daily stop at half the firm's limit. Stay flat around high-impact news. And read the firm's rules page before you buy, and again before every payout.",
+"The daily limit usually counts open losses, so one spike can end it. Trailing max loss is the hardest kind. Consistency rules can block a payout. And news bans and banned methods are in the small print."
+]
+},
+{
+"id": "w-u-dd",
+"t": "Futures drawdown types and the buffer",
+"ch": [
+"In this video: static drawdown, the two kinds of trailing drawdown, and the buffer that keeps one bad day from ending the account.",
+"With a static drawdown, the floor never moves. A US$50,000 account with a US$2,000 drawdown fails at US$48,000, always. Your balance can go up and down above it. This is the easiest kind to survive.",
+"With end-of-day trailing, the floor moves up only at the daily close. Day 1 closes at US$50,600, so the floor rises to US$48,600. Day 3 closes at US$50,900, so the floor rises to US$48,900. It never moves back down.",
+"Intraday trailing follows your highest balance live, including open profit. A trade goes US$1,200 into profit. The floor moves up US$1,200, to US$49,200. Then the trade comes back to breakeven. You made nothing, but your buffer shrank from US$2,000 to US$800.",
+"At many firms, the trailing stops once the floor reaches your starting balance. On a US$50,000 account, once you've made US$2,000, the floor locks at US$50,000. From then on it behaves like a static drawdown.",
+"Your buffer is the distance between your balance and the floor. At the start it's only your drawdown, US$2,000. A common rule: never risk more than 20 to 25% of your current buffer on one trade. With a US$2,000 buffer, that's US$400 to US$500 at most.",
+"A static floor never moves. An end-of-day floor moves up at each daily close. An intraday floor follows open profit live, so a round trip shrinks your buffer. Risk no more than a quarter of your buffer on one trade."
+]
+},
+{
+"id": "w-u-proplab",
+"t": "Prop firm lab: simulate a challenge",
+"ch": [
+"In this video: which of your numbers go into the simulator, how it runs thousands of challenges, and how to read what comes out.",
+"The simulator needs your real numbers from your journal. A 45% win rate. An average win of 2 R. And US$200 of risk per trade, on a US$50,000 account with a US$2,000 drawdown and a US$3,000 target.",
+"First, work out the expectancy. 45% of trades win 2 R: that's 0.9 R. 55% lose 1 R: that's 0.55 R. 0.9 minus 0.55 is plus 0.35 R per trade. Positive, so it's worth simulating.",
+"The lab plays out thousands of challenges with your odds, each in a random order. Some runs climb to the US$53,000 target. Others hit a losing streak and breach the floor. Same strategy, same odds. Only the order of wins and losses changes.",
+"The lab reports how often you pass, how often you fail on drawdown, on the daily limit, or by running out of days. It also tells you how many losses in a row end the challenge. Here, ten losses of US$200 reach the US$2,000 limit.",
+"If the pass rate is low, lower your risk per trade first. Then improve your edge in the journal, not in the simulator. It's a model of your inputs, not a prediction, and real results are usually a little worse.",
+"Use your real journal numbers. Check the expectancy first. Thousands of runs show how luck changes the result. Lowering risk is the first lever, and remember it's a model, not a promise."
+]
+},
+{
+"id": "w-u-tax",
+"t": "Tax in Australia",
+"ch": [
+"General information, not tax advice. In this video: how prop firm payouts are taxed, the difference between an investor and a trader, and the records to keep from day one.",
+"For an Australian resident, prop firm payouts are assessable income, including money from overseas firms. They're taxed at your marginal rate, the same as wages. Payouts arrive in US dollars, so record each one converted on the day you receive it.",
+"Australia taxes income in steps. The 2026\u201327 resident rates are 0, 15, 30, 37 and 45%, plus a 2% Medicare levy for most people. Only the income inside each step is taxed at that step's rate.",
+"Most hobby share traders are investors, taxed under capital gains rules. A trader runs a business, so profits are income, and costs and losses may be deductible. The ATO looks at your intent, how often and how much you trade, your records and the time you spend.",
+"Keep records from day one. Every trade: date, market, size, price and fees. Prop firm invoices and payout confirmations. Keep them for five years. The tax year runs from 1 July to 30 June.",
+"Not declaring payouts or overseas gains is not legal. Neither is trading in a family member's name to use their lower rate, or claiming fake deductions. The ATO gets data from brokers, exchanges and banks. Once you trade regularly, use a registered tax agent.",
+"Prop payouts are income, taxed at your marginal rate. Whether you're an investor or a trader changes the rules. Keep every record for five years. This is general information, so confirm your situation with a registered tax agent."
+]
+},
+{
+"id": "w-u-p-m1",
+"t": "Check yourself: how markets work",
+"ch": [
+"This is a practice unit. You'll do it on the Coach page, in three steps.",
+"Tap Start with the coach above. It asks five questions, one at a time.",
+"Answer each one without looking anything up. Guessing is fine. It shows you what to review.",
+"For any answer you missed, go back to that unit and rewatch its video.",
+"You're done when you've answered all five and reviewed anything you missed. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m2",
+"t": "Practice: read 20 candles in the trainer",
+"ch": [
+"This is a practice unit. You'll do it on the Trainer page, in three steps.",
+"Open the Trainer and start a new simulated chart.",
+"Tap Next candle. Before the next one, say what you see: engulfing, pin bar, inside bar, doji or nothing.",
+"Note each pattern and where it formed: at a level, or in the middle of nowhere.",
+"You're done when you've stepped through 20 candles and named each core pattern you saw. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m3",
+"t": "Practice: size 5 trades by hand",
+"ch": [
+"This is a practice unit. You'll do it on the Risk page, in three steps.",
+"Choose five made-up trades with different stop distances, for example on MNQ and MGC.",
+"Put each one into the calculator: money at risk divided by the stop times the dollars per point.",
+"Now work out each size by hand. Your answer should match the calculator.",
+"You're done when all five hand answers match the calculator. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m4",
+"t": "Practice: name the trend on 3 charts",
+"ch": [
+"This is a practice unit. You'll do it on the Trainer page, in three steps.",
+"Open a new trainer chart. You'll do this three times.",
+"Mark the last three or four swing highs and swing lows.",
+"Higher highs and higher lows: UP. Lower highs and lower lows: DOWN. Anything else: RANGE.",
+"You're done when all three charts have a phase and marked swings. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m5",
+"t": "Practice: mark 3 levels on 3 charts",
+"ch": [
+"This is a practice unit. You'll do it on the Trainer page, in three steps.",
+"On each chart, zoom out so you can see the main turning points.",
+"Mark a support and a resistance where price turned at least twice.",
+"Draw one zone that covers the wicks and bodies of a turn.",
+"You're done when each of three charts has a support, a resistance and a zone. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m6",
+"t": "Practice: 50 trainer trades with one playbook",
+"ch": [
+"This is a practice unit. You'll do it on the Trainer page, in three steps.",
+"Before each session, reread the trend pullback rules: trend, pullback, trigger, stop, target.",
+"Take a trade only when every rule is met. Skipping is part of the practice.",
+"Write each result in R. After 50 trades, add them up.",
+"You're done after 50 trades. Aim for a positive total R. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m7",
+"t": "Practice: price action flashcards",
+"ch": [
+"This is a practice unit. You'll do it on the Flashcards page, in three steps.",
+"Read the question and answer it before you flip the card.",
+"Cards you got wrong go back into the deck.",
+"Keep going until you get every card right in one pass.",
+"You're done when you get through the whole deck without a miss. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m8",
+"t": "Practice: plan one NQ session top-down",
+"ch": [
+"This is a practice unit. You'll do it on the Live markets page, in three steps.",
+"Before the New York open, mark the 4 hour draw: the high or low price is likely heading for.",
+"On the 1 hour, mark the levels and any stacked highs or lows.",
+"Write what the 5 minute must show before you'd enter, and where the stop goes.",
+"You're done when you've written the plan before the open and checked it after the session. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m9",
+"t": "Practice: check the week's high-impact news",
+"ch": [
+"This is a practice unit. You'll do it on the News page, in three steps.",
+"Every Monday, open the News page and filter to high-impact US releases.",
+"List each one with its day and its time in Sydney, like CPI at 11:30 pm.",
+"Plan to have no open trades from a few minutes before each release until it settles.",
+"You're done after listing the high-impact news for two weeks in a row. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m10a",
+"t": "Practice: set up your journal",
+"ch": [
+"This is a practice unit. You'll do it on the Journal page, in three steps.",
+"Open the Journal and add a trade from the trainer or paper trading.",
+"Write the setup name, the result in R, and whether you followed your plan.",
+"Add a chart screenshot and one line on how you felt.",
+"You're done when every trainer and paper trade this week is in the journal. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m10b",
+"t": "Practice: weekly review with the coach",
+"ch": [
+"This is a practice unit. You'll do it on the Coach page, in three steps.",
+"Once a week, tap Start with the coach. It asks the seven review questions one at a time.",
+"Go through every losing trade and every rule-breaking trade from the week.",
+"Pick at most one rule to change, and test it for the next 30 trades.",
+"You're done when you've finished a review this week and written down any rule change. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m10c",
+"t": "Practice: 30 paper trades with one strategy",
+"ch": [
+"This is a practice unit. You'll do it on the Journal page, in three steps.",
+"Use only the playbook you chose. Same rules every trade.",
+"Take each valid setup on live charts with paper money.",
+"Log each one, and review every week.",
+"You're done at 30 or more journaled paper trades over at least a month. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-m11",
+"t": "The live-readiness gate",
+"ch": [
+"This is a practice unit. You'll do it on the Learning path page, in three steps.",
+"Open the Learning path and scroll to the readiness checklist.",
+"Tick each check only if your journal proves it.",
+"If any check is unticked, keep paper trading. Then risk 0.5% per trade when you start.",
+"You're done when every readiness check is honestly ticked. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "w-u-p-lib",
+"t": "The pattern library (all 24)",
+"ch": [
+"This is a practice unit. You'll do it on the Candlesticks page, in three steps.",
+"Scroll the library once and read each pattern's name and picture.",
+"Use the Core filter. Those are the ones to master first.",
+"Open one extra pattern a day and read its lesson and rules.",
+"You're done when you've skimmed all 24 and can name the core four on a chart. Then tap Mark done, or the unit completes when this video ends."
+]
+},
+{
+"id": "hammer",
+"t": "hammer",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"The session opens and sellers immediately push price to a new low, continuing the downtrend.",
+"Everyone who sold near the low is now losing money, and buyers have proven they will defend this area. Short sellers start to cover, adding fuel to a bounce.",
+"Confirmation: The next candle closes above the hammer's high.",
+"Entry: Buy stop just above the hammer&#39;s high, or on the close of the confirming candle. Stop: Below the hammer&#39;s low (add a small buffer, e.g. 0.1\u20130.2\u00d7 ATR). Target: Nearest resistance or 2 R, whichever comes first.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "inverted-hammer",
+"t": "inverted-hammer",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"After the decline, buyers try to push price higher during the session.",
+"The first sign that buyers are testing the water. Sellers are still around, so this needs proof.",
+"Confirmation: A strong green candle closing above the inverted hammer's body and preferably its high.",
+"Entry: After confirmation, on a break of the confirmation candle&#39;s high. Stop: Below the inverted hammer&#39;s low. Target: Next resistance, minimum 2 R.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "bullish-engulfing",
+"t": "bullish-engulfing",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"A small red candle: sellers are still in charge, but the move is getting smaller.",
+"Next session: price opens near the low, then buyers take over completely. The green body swallows the entire red body.",
+"Anyone who sold during the red candle is now underwater. The size of the green body shows real buying, not just a pause in selling.",
+"Confirmation: Many traders treat the engulfing close itself as confirmation. Conservative traders wait for the next candle to hold above the midpoint.",
+"Entry: At the close of the engulfing candle, or on a small pullback into its upper half. Stop: Below the engulfing candle&#39;s low. Target: Previous swing high or 2\u20133 R.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "piercing-line",
+"t": "piercing-line",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"A strong red candle continues the decline.",
+"The next candle opens even lower, but buyers rally it to close above the middle of the red candle.",
+"The gap down trapped late sellers. Recovering more than half the prior candle shows buyers have absorbed the selling.",
+"Confirmation: The next candle holds above the piercing candle's midpoint.",
+"Entry: On confirmation. Stop: Below the second candle&#39;s low. Target: The top of the first red candle, then the next resistance.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "morning-star",
+"t": "morning-star",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"A big red candle: sellers look fully in control.",
+"A small candle follows. Selling has dried up and the market hesitates.",
+"A strong green candle closes deep into the first red candle. The tide has turned.",
+"Panic, then exhaustion, then a new group of buyers. It's a three-act story of a sell-off ending.",
+"Confirmation: Candle 3 is the confirmation. Extra strength if candle 4 continues higher.",
+"Entry: At the close of candle 3 or a small pullback after. Stop: Below the low of candle 2. Target: The start of candle 1, then the next resistance.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "bullish-harami",
+"t": "bullish-harami",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"A large red candle extends the decline.",
+"The next candle is small and fits completely inside the red body. Selling has paused.",
+"After a big push down there's no follow-through. Sellers are no longer pressing.",
+"Confirmation: A break above the big red candle's midpoint or high.",
+"Entry: On a break above the harami&#39;s high. Stop: Below the red candle&#39;s low. Target: Next resistance.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "tweezer-bottom",
+"t": "tweezer-bottom",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"Price drops and finds a low.",
+"The next candle tests that exact low again and is rejected, closing higher.",
+"A double test of the same price shows a buyer is waiting there with size.",
+"Confirmation: Close above the higher of the two candles.",
+"Entry: Above the second candle&#39;s high. Stop: Below the shared low. Target: Next resistance.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "three-white-soldiers",
+"t": "three-white-soldiers",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"A strong green candle appears after the decline.",
+"Another strong green opens inside the first and closes higher.",
+"A third does the same. Buyers are firmly in control.",
+"Steady, consistent buying over three sessions. This isn't a short squeeze; it's accumulation.",
+"Confirmation: The pattern confirms itself. Better entries come on the next pullback.",
+"Entry: On a pullback to the middle of the third soldier or a retest of broken resistance. Stop: Below the first or second soldier&#39;s low. Target: Measured move: the height of the pattern added above.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "dragonfly-doji",
+"t": "dragonfly-doji",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"Price opens, and sellers drive it sharply lower during the session.",
+"A total rejection of lower prices, though without the buyers taking control beyond the open.",
+"Confirmation: Next candle closes above the doji's high.",
+"Entry: Above the doji&#39;s high. Stop: Below the wick. Target: Next resistance, minimum 2 R.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "bullish-marubozu",
+"t": "bullish-marubozu",
+"ch": [
+"First, the context: sellers have been in control, with lower highs and lower lows. A bullish pattern needs something to reverse.",
+"The candle opens at its low and buyers never let it go lower, driving it up all session to close at the high. No wicks at all.",
+"No hesitation at all. Often triggered by news, earnings or a breakout through resistance.",
+"Confirmation: Follow-through on the next candle, or a shallow pullback that holds the midpoint.",
+"Entry: On a pullback into the upper half of the marubozu. Stop: Below the marubozu&#39;s midpoint (aggressive) or low. Target: Next resistance, or trail the stop.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "shooting-star",
+"t": "shooting-star",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"The session opens and buyers push price to a new high, continuing the uptrend.",
+"Everyone who bought near the high is now losing. Sellers have shown they defend this zone.",
+"Confirmation: Next candle closes below the star's low.",
+"Entry: Sell stop below the star&#39;s low. Stop: Above the wick&#39;s high plus a small buffer. Target: Nearest support or 2 R.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "hanging-man",
+"t": "hanging-man",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"After the rally, sellers push price well down during the session.",
+"The rally attracted sellers. Buyers recovered, but the selling appeared for the first time.",
+"Confirmation: A red candle closing below the hanging man's body.",
+"Entry: After confirmation. Stop: Above its high. Target: Nearest support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "bearish-engulfing",
+"t": "bearish-engulfing",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"A small green candle: buyers still in charge, but momentum is fading.",
+"Next session: price opens near the high and sellers take over. The red body swallows the green body completely.",
+"Buyers from the green candle are trapped. The size of the red body shows real selling.",
+"Confirmation: The close itself, or the next candle staying below the midpoint.",
+"Entry: At the close or on a pullback into its lower half. Stop: Above the engulfing candle&#39;s high. Target: Previous swing low or 2\u20133 R.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "dark-cloud-cover",
+"t": "dark-cloud-cover",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"A strong green candle continues the rise.",
+"The next opens higher, but sellers drive it down to close below the middle of the green candle.",
+"The gap up trapped late buyers. Giving back more than half the gains shows sellers absorbed demand.",
+"Confirmation: Next candle stays below the midpoint.",
+"Entry: On confirmation. Stop: Above the second candle&#39;s high. Target: Next support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "evening-star",
+"t": "evening-star",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"A big green candle: buyers look in control.",
+"A small candle follows. The market hesitates.",
+"A strong red candle closes deep into the first. The rally is over for now.",
+"Euphoria, exhaustion, then sellers take over.",
+"Confirmation: Candle 3 is the confirmation.",
+"Entry: At the close of candle 3. Stop: Above the middle candle&#39;s high. Target: The base of candle 1, then support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "bearish-harami",
+"t": "bearish-harami",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"A big green candle extends the rally.",
+"The next is small and fits inside the green body. Buying has paused.",
+"No follow-through after a big push up.",
+"Confirmation: Break below the green candle's midpoint or low.",
+"Entry: On a break below the harami&#39;s low. Stop: Above the green candle&#39;s high. Target: Next support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "tweezer-top",
+"t": "tweezer-top",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"Price rallies to a high.",
+"The next candle tests the same high and is rejected, closing much lower.",
+"A seller with size is waiting at that price.",
+"Confirmation: Close below the lower of the two candles.",
+"Entry: Below the second candle&#39;s low. Stop: Above the shared high. Target: Next support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "three-black-crows",
+"t": "three-black-crows",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"A strong red candle after the rally.",
+"Another strong red, opening inside the first and closing lower.",
+"A third does the same. Sellers are in control.",
+"Steady, persistent selling: distribution.",
+"Confirmation: Self-confirming. Better entries on the next bounce.",
+"Entry: On a bounce into the third crow or a retest of broken support. Stop: Above the first or second crow&#39;s high. Target: Measured move down.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "gravestone-doji",
+"t": "gravestone-doji",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"Buyers push price sharply higher during the session.",
+"Buyers tried and failed completely.",
+"Confirmation: Next candle closes below the doji's low.",
+"Entry: Below the doji&#39;s low. Stop: Above the wick. Target: Next support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "bearish-marubozu",
+"t": "bearish-marubozu",
+"ch": [
+"First, the context: buyers have been in control, with higher highs and higher lows. A bearish pattern needs something to reverse.",
+"The candle opens at its high and sellers never let up, closing right at the low. No wicks.",
+"Often news-driven or a breakdown through support.",
+"Confirmation: Follow-through on the next candle.",
+"Entry: On a bounce into the lower half. Stop: Above the midpoint or high. Target: Next support.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "doji",
+"t": "doji",
+"ch": [
+"First, the context. Where the pattern appears matters more than its shape.",
+"Buyers push up, sellers push down, and the candle closes almost exactly where it opened. Perfect balance.",
+"Nobody is in control. After a long trend, that balance is itself a warning.",
+"Confirmation: Trade the break of the doji's high or low.",
+"Entry: Above the high (long) or below the low (short), in the direction of the higher-timeframe trend. Stop: The opposite side of the doji. Target: Next level.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "spinning-top",
+"t": "spinning-top",
+"ch": [
+"First, the context. Where the pattern appears matters more than its shape.",
+"Price swings both ways and closes with only a small body in the middle. Neither side won.",
+"A tug-of-war with no winner.",
+"Confirmation: The next candle's direction.",
+"Entry: Break of its high or low. Stop: Opposite side. Target: Next level.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "inside-bar",
+"t": "inside-bar",
+"ch": [
+"First, the context. Where the pattern appears matters more than its shape.",
+"A big 'mother bar' sets the range.",
+"The next candle stays completely inside that range. The market is coiling.",
+"Volatility contracts as both sides wait. Energy builds for a breakout.",
+"Confirmation: A break of the mother bar's high (long) or low (short).",
+"Entry: Stop order just beyond the mother bar, in the trend direction. Stop: The other side of the mother bar (or the inside bar for a tight stop). Target: 2 R or the next level.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "rising-three",
+"t": "rising-three",
+"ch": [
+"First, the context. Where the pattern appears matters more than its shape.",
+"A strong green candle launches a move.",
+"A small pullback candle.",
+"Another: still inside the first candle's range.",
+"A third small pullback. Buyers are resting, not leaving.",
+"A strong green candle breaks out above the first. The trend resumes.",
+"Profit-taking that never threatens the trend: sellers couldn't even get below the first candle's low.",
+"Confirmation: The final candle.",
+"Entry: At the close of the final candle. Stop: Below the pullback low. Target: Measured move: the first candle&#39;s height added on.",
+"Here price reaches the 2 R target. In real markets many valid patterns still fail, which is why the stop is set before you enter."
+]
+},
+{
+"id": "pa-sd",
+"t": "pa-sd",
+"ch": [
+"Price drifts down and builds a small base.",
+"Then explodes higher with big candles. Big orders were filled at the base, and not all of them.",
+"Price returns to the base for the first time. Fresh zones react best.",
+"A bullish candle at the zone: entry, with the stop just below the zone.",
+"The remaining orders push price up again."
+]
+},
+{
+"id": "pa-trend",
+"t": "pa-trend",
+"ch": [
+"Connect two swing lows to draw a rising trendline.",
+"Price comes back to the line a third time. That touch confirms it.",
+"A bullish candle bounces off the line: a lower-risk entry in the trend.",
+"Trendlines are diagonal support. When one finally breaks with a close, the trend is weakening."
+]
+},
+{
+"id": "pa-fib",
+"t": "pa-fib",
+"ch": [
+"An impulse move up from about 100.",
+"The pullback. Traders measure it with Fibonacci levels of the impulse.",
+"Price stalls around the 50% level and prints a bullish candle. That's the entry zone.",
+"The next impulse begins. Fibonacci works best when it lines up with support or an average (confluence)."
+]
+},
+{
+"id": "pa-range",
+"t": "pa-range",
+"ch": [
+"Price bounces between about 100.5 and 105: a range. No trend.",
+"Range traders buy near the floor and sell near the ceiling, with stops just outside.",
+"A strong close above the range ends it. Switch from range thinking to breakout-and-retest thinking."
+]
+},
+{
+"id": "pa-momentum",
+"t": "pa-momentum",
+"ch": [
+"Strong push up, shallow pullback: healthy momentum.",
+"Another strong push.",
+"The next push is smaller.",
+"Even smaller, with wicks on top. Momentum is exhausted.",
+"Price rolls over. Shrinking pushes warned you to tighten stops, not to buy more."
+]
+}
+]

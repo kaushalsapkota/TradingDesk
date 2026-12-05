@@ -1,0 +1,99 @@
+<style>
+/* =====================================================================
+   v6 P : white chart card for every lesson video and chart, light overlays on it,
+   and nothing blurred or heavily shadowed over an animating chart
+   ===================================================================== */
+/* ---- the video: a white chart card in both app themes ---- */
+.player{background:var(--panel)!important;box-shadow:none!important}
+.player:not(.vvst) .screen{background:#FFFFFF!important}
+.player canvas{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.player .screen{-webkit-user-select:none;user-select:none}
+/* subtitles: dark text on a light translucent band */
+.player .subs{background:rgba(255,255,255,.93)!important;color:#1D232B!important;text-shadow:none!important;border:1px solid rgba(29,35,43,.10);border-radius:8px!important;font-weight:600!important}
+.player .subs b{color:#8A6420}
+/* title card and end card: light */
+.player .tcard,.player.vvst .tcard{background:linear-gradient(180deg,#FFFFFF,rgba(255,255,255,.97) 60%,rgba(255,255,255,.92))!important}
+.player .tcard b{color:#1D232B!important}
+.player .tcard i{color:#5E6672!important}
+.player .tcard span{color:#8A6420!important}
+.player .endcard{background:rgba(255,255,255,.95)!important}
+.player .endcard b{color:#1D232B!important}
+.player .endcard p{color:#5E6672!important}
+.player .endcard button{background:#FFFFFF!important;border:1px solid #D5DBE4!important;color:#1D232B!important}
+.player .endcard button.go{background:#C99A3E!important;border-color:#C99A3E!important;color:#1A1306!important}
+.player .bigplay{box-shadow:0 0 0 7px rgba(184,134,47,.18)!important}
+.player .chip span{background:rgba(184,134,47,.14)!important;color:#7A5A1E!important}
+.player .chip span.il{background:#EEF1F6!important;color:#5E6672!important}
+.player .live{background:#FFF6E3!important;color:#7A5A1E!important;border:1px solid #EAD9B4}
+@media (orientation:portrait){.player.pfull .screen::before{background:rgba(255,255,255,.92)!important;color:#5E6672!important;border:1px solid #E1E5EC}}
+.player.pfull{background:#FFFFFF!important}
+/* the control bar laid over the bottom of the chart (wider screens, not Studio, not full screen) */
+@media(min-width:701px){
+  .player:not(.vvst):not(.pfull) .bar{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.95) 42%)!important}
+  .player:not(.vvst):not(.pfull) .bar .time{color:#5E6672!important}
+  .player:not(.vvst):not(.pfull) .bar .chap{color:#1D232B!important}
+  .player:not(.vvst):not(.pfull) .bar .pbtn:not(.main){background:#FFFFFF!important;border-color:#D5DBE4!important;color:#1D232B!important;box-shadow:none!important}
+  .player:not(.vvst):not(.pfull) .bar .pbtn[aria-pressed="true"]{border-color:#B8862F!important;color:#8A6420!important}
+  .player:not(.vvst):not(.pfull) .tl .rail{background:#DDE2EA}
+  .player:not(.vvst):not(.pfull) .tl .tick{background:#FFFFFF}
+  .player:not(.vvst):not(.pfull) .vpseg{background:#F4F6F9!important;border-color:#D5DBE4!important;color:#1D232B!important}
+}
+.player .tl .knob{box-shadow:none!important;border:2px solid #FFFFFF}
+/* mini player: a hairline instead of a big blurred shadow */
+.player.pip{box-shadow:0 0 0 1px rgba(29,35,43,.16),0 6px 16px -8px rgba(0,0,0,.35)!important}
+.player.pip .pipx,.player.pip .pipback{background:rgba(29,35,43,.78)!important}
+
+/* ---- centre play/pause after a tap, double-tap seek flash, notes, diagnostics ---- */
+.player .pv-mid{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;z-index:6;
+  background:rgba(201,154,62,.94);color:#1A1306;opacity:0;pointer-events:none;transition:opacity .18s}
+.player .pv-mid.on{opacity:1;pointer-events:auto}
+.player .pv-mid svg{pointer-events:none}
+.player.pip .pv-mid{display:none}
+.player .pv-seek{position:absolute;top:50%;transform:translateY(-50%);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.95);border:1px solid #D5DBE4;color:#1D232B;font:600 .75rem var(--f-body);opacity:0;pointer-events:none;z-index:6;transition:opacity .2s}
+.player .pv-seek.l{left:8%}.player .pv-seek.r{right:8%}.player .pv-seek.on{opacity:1}
+.player .pv-note{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:92%;padding:6px 12px;border-radius:999px;background:#FFF8E6;border:1px solid #E8D3A0;color:#5A4410;font:600 .74rem var(--f-body);z-index:7;text-align:center;pointer-events:none}
+.player .pv-note[hidden]{display:none}
+.player .pv-diag{position:absolute;left:8px;top:8px;margin:0;max-width:calc(100% - 16px);padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.96);border:1px solid #D5DBE4;color:#1D232B;
+  font:500 .66rem/1.45 var(--f-mono);white-space:pre-wrap;z-index:9;cursor:pointer;overflow:hidden}
+.player .pv-diag[hidden]{display:none}
+.player .time{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+
+/* ---- view modes (bull vs bear, before/after, replay), thumbnails: white chart card ---- */
+.st-box{background:#FFFFFF!important}
+.st-tag.up{background:rgba(30,158,120,.12)!important;color:#137A5C!important}
+.st-tag.down{background:rgba(224,81,95,.12)!important;color:#B83A48!important}
+.st-tag.gold{background:rgba(184,134,47,.14)!important;color:#7A5A1E!important}
+.ba .handle{border-left-color:#B8862F!important}
+.vid .th,.vc-th:not(.fig),.hero-th,.un-th{background:#FFFFFF!important}
+.vc-th::after{box-shadow:inset 0 0 0 1px rgba(29,35,43,.08)!important}
+/* real chart example previews */
+.rx-card .mini:has(svg){background:#FFFFFF!important;border:1px solid #E6EAF0;--up:#1E9E78;--down:#E0515F;--ink:#1D232B}
+/* trainer chart */
+.trainer-cv{background:#FFFFFF}
+/* lightweight charts (Live markets, Real chart examples) sit on a white card */
+.rx-chart,.lm-cv{background:#FFFFFF!important}
+
+/* ---- no backdrop blur while a page shows an animating chart (it re-composites every frame on phones) ---- */
+html.pvp .topbar,html.pvp body::before,html.pvp .tb-res,html.pvp .side,html.pvp .toast,html.pvp .chipbar,html.pvp .nowbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.pvp .topbar,html.pvp body::before,html.pvp .chipbar{background:var(--panel)!important}
+html.pvp .tb-res,html.pvp .toast{background:var(--panel)!important}
+@media(max-width:960px){html.pvp .side{background:var(--panel)!important}}
+html.pvp .nowbar{background:var(--panel)!important}
+</style>
+<style>
+/* the closed phone menu sits just off the left edge; its drop shadow used to bleed a grey band over the chart */
+@media(max-width:960px){.side:not(.open){box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+</style>
+<style>
+/* Studio lessons print their own title in the white card; a second title card on top only doubled it */
+.player.vvst .tcard{display:none!important}
+
+/* captions sit in their own strip under the chart, never on top of candles */
+.player:not(.vvst) .screen{display:flex;flex-direction:column}
+.player:not(.vvst) .screen canvas{flex:none}
+.player:not(.vvst) .subs,.player:not(.vvst):not(.isplaying) .subs,.player:not(.vvst).act .subs{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;max-width:none!important;width:auto;margin:0!important;border:0!important;border-top:1px solid #E6E9EF!important;border-radius:0!important;background:#FFFFFF!important;padding:9px 16px 10px!important;min-height:3.3em;display:flex;align-items:center;justify-content:center;text-align:center;font:500 clamp(.84rem,1.5vw,1rem)/1.45 var(--f-body)!important;color:#1D232B!important}
+.player.pfull:not(.vvst) .screen canvas{flex:1;min-height:0}
+@media(min-width:701px){.player:not(.vvst) .bar{position:static!important;opacity:1!important;pointer-events:auto!important;background:var(--panel)!important;padding-top:10px!important;border-top:1px solid var(--line)!important}
+ .player:not(.vvst) .bar .time{color:var(--muted)!important}.player:not(.vvst) .bar .chap{color:var(--ink)!important}
+ .player:not(.vvst) .bar .pbtn{background:var(--raised)!important;border-color:var(--line2)!important;color:var(--ink)!important}.player:not(.vvst) .bar .pbtn.main{background:var(--gold)!important;color:var(--gold-ink)!important}}
+</style>
