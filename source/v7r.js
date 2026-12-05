@@ -272,7 +272,7 @@ const vrAxis=(p,labels,h0,span,y=.86,at)=>[...labels.map(([h,t])=>({k:"vrtext",p
    ob:[...["Mon","Tue","Wed","Thu","Fri","Sat"].map((t,d)=>({k:"vrtext",p:"a",x:.04+.92*d/6,y:.16,w:.92/6,h:.07,t,size:.85,c:"mute",fam:"m",align:"center"})),
     ...[0,1,2,3,4].map(d=>({k:"vrbox",p:"a",x:.04+.92*(d*24+10)/144,y:.32,w:.92*23/144,h:.2,c:"vio",solid:true,at:"wk"})),
     ...[1,2,3,4].map(d=>({k:"vrdot",p:"a",x:.04+.92*(d*24+9.5)/144,y:.6,r:4,c:"coral",at:"br"})),
-    {k:"vrbox",p:"a",x:.2,y:.7,w:.6,h:.14,t:"Daily break: 9–10am Sydney",c:"coral",at:"br",ts:.85}]},
+    {k:"vrbox",p:"a",x:.2,y:.7,w:.6,h:.14,t:"Summer break: 9–10am Sydney",c:"coral",at:"br",ts:.85}]},
   vrEnd([["A tick is the smallest step","On NQ, 0.25 points = US$5"],["Know your dollars per point","NQ US$20 · ES US$50 · GC US$100 per US$1"],["Micros are one tenth","MNQ US$2 · MES US$5 · MGC US$10"],["Turn your stop into dollars first","Then pick how many contracts"]],
    "{t0}A tick is the smallest price step. {t1}Know the dollars per point for every contract you trade. {t2}Micros are one tenth the size, so start there. {t3}And always turn your stop into dollars before you pick a size.")
  ],quiz:[{q:"What is one point on NQ worth?",a:["US$2","US$20","US$50"],c:1,why:"One NQ tick is 0.25 points and worth US$5, so a full point is US$20. MNQ is US$2."},
@@ -465,7 +465,7 @@ vrMake({id:"w-u-orders",n:"8.4",t:"Order types, brackets and slippage",d:"Market
   vrT("Order types and <em>brackets</em>",[["Market, limit and stop orders","What each one guarantees"],["Slippage","Why a stop can fill worse than planned"],["Brackets","A stop and a target on every trade"]],
    "In this video: {t0}the three main order types, {t1}what slippage is, {t2}and how a bracket order puts a stop on every trade."),
   {lb:"Three order types",ti:"Three order <em>types</em>",pn:[{id:"a",label:"What each one guarantees"}],
-   cap:"{mk}A market order fills now, at the best price available. The fill is guaranteed, the price isn't. {lm}A limit order fills only at your price or better. The price is guaranteed, the fill isn't. {st}A stop order waits until your price trades, then becomes a market order.",
+   cap:"{mk}A market order seeks a fill now, at the best prices available. The price isn't guaranteed, and a large order can fill in parts. {lm}A limit order fills only at your price or better. The price is guaranteed, the fill isn't. {st}A stop order waits until your price trades, then becomes a market order.",
    ob:vrB3(["mk","lm","st"],[["Market","Fills now","Price not guaranteed","up"],["Limit","Your price or better","May never fill","blue"],["Stop","Triggers at your price","Then fills at market","coral"]])},
   {lb:"Slippage",ti:"What is <em>slippage</em>?",pn:[{id:"a",slots:8,lo:2634,hi:2652,label:"Gold (MGC) · CPI release · made-up prices"}],
    cap:"Slippage is the gap between the price you expected and the price you got. {st}You're long micro gold with a stop at 2,640. {cpi}Hot inflation data comes out and gold drops through your level in one second. {fill}The stop fills at 2,638.50. That's 1.5 points, or US$15 per contract, worse than planned.",
@@ -486,7 +486,7 @@ vrMake({id:"w-u-orders",n:"8.4",t:"Order types, brackets and slippage",d:"Market
    cap:"{r1}Always enter with a bracket, so the stop exists the moment you're in. {r2}Allow a few ticks of slippage in your risk maths, more around news. {r3}And never move a stop further away because price is getting close.",
    ob:vrB3(["r1","r2","r3"],[["Rule 1","Bracket every trade","Stop in from the start","up"],["Rule 2","Allow for slippage","A few ticks, more at news","gold"],["Rule 3","Never widen a stop","Accept the planned loss","coral"]])},
   vrEnd([["Market: fills fast, price not guaranteed","Limit: price guaranteed, fill not"],["A stop becomes a market order","So it can slip (a stop-limit may not fill)"],["Slippage is worst at news and gaps","Allow for it in your risk"],["Use a bracket on every trade","OCO: one exit cancels the other"]],
-   "{t0}Market orders fill now, limit orders fill at your price or better. {t1}A stop becomes a market order, so it can slip. {t2}Slippage is worst at news and gaps. {t3}Enter with a bracket every time.")
+   "{t0}Market orders seek a fill now, limit orders fill at your price or better. {t1}A stop becomes a market order, so it can slip. {t2}Slippage is worst at news and gaps. {t3}Enter with a bracket every time.")
  ],quiz:[{q:"Which order can fill worse than your price?",a:["A limit order","A stop order","Neither"],c:1,why:"Once triggered, a plain stop becomes a market order and fills at the next available prices, so it can slip. A stop-limit becomes a limit order instead, which may not fill at all."},
   {q:"Your MGC stop is at 2,640 and fills at 2,638.50. MGC is US$10 per dollar. What's the slippage?",a:["US$1.50","US$15","US$150"],c:1,why:"1.5 × US$10 = US$15 per contract."},
   {q:"What does OCO mean in a bracket?",a:["One cancels the other","Open, close, open","Only close once"],c:0,why:"When the stop or target fills, the other order is cancelled automatically."}]});

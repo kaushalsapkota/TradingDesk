@@ -236,11 +236,13 @@ let sgBase=false;
   if(!sgBase){const want=location.href;let h="#home";try{h=sessionStorage.getItem("td_back")||"#home";}catch{}if(/^#(settings|profile)\b/.test(h))h="#home";
     history.replaceState(history.state,"",h);try{_r.apply(this,arguments);}finally{history.replaceState(history.state,"",want);}sgBase=true;}
   route=r;try{markNav();}catch(e){}
-  const old=document.getElementById("sgLayer"),first=!old;if(old)old.remove();
+  const old=document.getElementById("sgLayer"),first=!old,ae=document.activeElement,wasIn=!!(old&&ae&&old.contains(ae)),wasHref=wasIn&&ae.getAttribute?ae.getAttribute("href"):null;if(old)old.remove();
   app.insertAdjacentHTML("beforeend",`<div id="sgLayer"><div class="sg-scrim" id="sgScrim" aria-hidden="true"></div>${VIEWS.settings(r.sub)}</div>`);
   try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}
   /* a real dialog: the page behind can't be reached with Tab or a screen reader while Settings is open */
-  sgInert(true);if(first){const t=document.getElementById("stTitle");if(t)try{t.focus({preventScroll:true});}catch(e){}}};}
+  sgInert(true);
+  /* focus never falls back to the page: on first open the title, on a section change the same menu link (or the title) */
+  if(first||wasIn){const L2=document.getElementById("sgLayer");let t=null;if(wasHref&&L2)t=[...L2.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===wasHref)||null;t=t||document.getElementById("stTitle");if(t)try{t.focus({preventScroll:true});}catch(e){}}};}
 function sgInert(on){document.querySelectorAll(".topbar,.shell,#tabbar").forEach(e=>{
   if(on){if(!e.hasAttribute("inert")){e.setAttribute("inert","");e.dataset.sgInert="1";}}
   else if(e.dataset.sgInert){delete e.dataset.sgInert;if(!(typeof TSLK!=="undefined"&&TSLK.locked))e.removeAttribute("inert");}});}

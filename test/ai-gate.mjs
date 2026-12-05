@@ -43,5 +43,5 @@ assert.equal((await ask(token())).status, 403); ok("signed in without the plan: 
 assert.equal((await ask(token({ pla: "u:free" }))).status, 403); ok("another plan: 403");
 assert.equal(upstreamCalls, 0); ok("no paid AI call was made for any of them");
 const r = await ask(token({ pla: "u:member" }));
-assert.ok(![401, 403].includes(r.status), "member got " + r.status); ok("member passes the gate");
+assert.equal(r.status, 200, "member got " + r.status); assert.equal(upstreamCalls, 1); ok("member gets an answer, with exactly one AI call");
 console.log(n + " passed");

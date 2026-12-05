@@ -21,9 +21,9 @@
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)VIS_AT=Date.now();});
   function guard(){document.querySelectorAll(".player").forEach(el=>{const api=el._v6,sc=el.__sc;
     if(!api||!sc||!sc.__audio||api.dead){if(el.__vw||el.__vs){el.__vw=el.__vs=0;badge(el,null);}return;}
-    const key=vwKey(sc),ready=!!XA.buf[key],gaveUp=(XA.tries[key]||0)>=4||el.__vgu===key,voiceOn=typeof VOICE==="undefined"||VOICE.on!==false;
+    const key=vwKey(sc),ready=!!XA.buf[key],exhausted=(XA.tries[key]||0)>=4,gaveUp=exhausted||el.__vgu===key,voiceOn=typeof VOICE==="undefined"||VOICE.on!==false;
     /* 1. waiting for the recording to download */
-    if(el.__vw){if(ready||gaveUp||Date.now()-el.__vw>3000||!voiceOn){if(!ready&&voiceOn){el.__vgu=key;try{if(gaveUp&&!el.__vgt){el.__vgt=1;toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}}catch(e){}}
+    if(el.__vw){if(ready||gaveUp||Date.now()-el.__vw>3000||!voiceOn){if(!ready&&voiceOn){el.__vgu=key;try{if(exhausted&&!el.__vgt){el.__vgt=1;toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}}catch(e){}}
         el.__vw=0;badge(el,null);if(!api.ended)api.resume();}return;}
     /* 2. paused in the background because the device cut the sound: carry on when sound is back */
     if(el.__vs){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn){el.__vs=0;badge(el,null);if(!api.ended)api.resume();}
@@ -33,7 +33,8 @@
         if(Date.now()-VIS_AT>900){el.__vs=0;if(!api.ended)api.resume();el.__vp=1;badge(el,"pill");}}return;}
     /* 3. sound is off while you watch: keep the video going and offer a small "Tap for sound" pill (like YouTube's unmute) */
     if(el.__vp){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn||!api.playing){el.__vp=0;badge(el,null);}}
-    if(gaveUp&&voiceOn&&!el.__vgt&&api.playing){el.__vgt=1;el.__vgu=key;try{toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}catch(e){}}
+    /* the "couldn't load" note only after four real failed downloads, never after a slow wait or once it has loaded */
+    if(exhausted&&!ready&&voiceOn&&!el.__vgt&&api.playing){el.__vgt=1;el.__vgu=key;try{toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}catch(e){}}
     if(!api.playing||api.ended||!voiceOn)return;
     if(!ready&&!gaveUp){if(!el.__vw0||el.__vw0.k!==key)el.__vw0={k:key,t:Date.now()};
       /* a short wait at most (the download starts as soon as the player appears); after that the voice joins in when it arrives */

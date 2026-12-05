@@ -140,10 +140,13 @@ export async function readJson(req, maxBytes) {
   return v;
 }
 
+// The deadline covers reading the body too, not just the headers: a server that sends headers and then
+// stalls is cut off at the same time limit. The timer doesn't keep the process alive.
 export function fetchWithTimeout(url, opts = {}, ms = 15000) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
-  return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
+  if (t && t.unref) t.unref();
+  return fetch(url, { ...opts, signal: ctl.signal }).catch((e) => { clearTimeout(t); throw e; });
 }
 
 export async function readCapped(res, maxBytes) {

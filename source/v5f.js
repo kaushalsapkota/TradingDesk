@@ -31,7 +31,9 @@ const ix=(k,s)=>ixSvg(IXP[k]||"",s);
 
 /* ---------- 2. lesson progress (synced) ---------- */
 S.prog=S.prog||{};
-{const _ms=mergeState;mergeState=function(r){const mine={...(S.prog||{})},last=S.last;_ms(r);const th=(r&&r.prog)||{},m={...th};Object.entries(mine).forEach(([k,v])=>{m[k]=Math.max(v||0,m[k]||0);});S.prog=m;if(last)S.last=last;};}
+{const _ms=mergeState;mergeState=function(r){const mine={...(S.prog||{})},myAt={...(S.progAt||{})},last=S.last;_ms(r);const th=(r&&r.prog)||{},thAt=(r&&r.progAt)||{},m={...th},at={...thAt};Object.entries(mine).forEach(([k,v])=>{const a=myAt[k]||0,b=thAt[k]||0;
+  /* an explicit mark (watched / not watched) wins over older progress; otherwise the furthest point wins */
+  if(a>b){m[k]=v;at[k]=a;}else if(b>a){m[k]=th[k]!=null?th[k]:v;}else m[k]=Math.max(v||0,m[k]||0);});S.prog=m;S.progAt=at;if(last)S.last=last;};}
 const lProg=id=>{const p=(S.prog||{})[id];if(p==null)return S.seen.includes(id)?1:0;return p;};
 const lDone=id=>lProg(id)>=.9;
 {const _mp=mountPlayer;mountPlayer=function(id,key,opt={}){const isL=LESSONS.some(l=>l.id===key);if(!isL)return _mp(id,key,opt);
@@ -80,7 +82,7 @@ function searchInit(){const inp=$("#qSearch"),res=$("#qRes"),tb=$(".topbar");let
   const paint=()=>{list=searchRun(inp.value);if(!inp.value.trim()){close();return;}res.hidden=false;inp.setAttribute("aria-expanded","true");
     res.innerHTML=list.length?list.map((x,i)=>`<a href="${x.h}" role="option" class="${i===sel?"sel":""}" data-i="${i}"><span class="sr-ic">${ix(x.ic==="play"?"play":x.ic==="book"?"book":x.ic==="page"?"chev":"trend",16)}</span><span class="sr-t">${esc(x.t)}</span><span class="sr-k">${esc(x.k)}</span></a>`).join("")
       :`<p class="sr-none">Nothing found for “${esc(inp.value)}”. Try a word like <b>retest</b>, <b>risk</b> or <b>VWAP</b>.</p>`;};
-  const go2=i=>{const x=list[i];if(!x)return;location.hash=x.h.slice(1);inp.value="";close();tb.classList.remove("searching");inp.blur();};
+  const go2=i=>{const x=list[i];if(!x)return;try{document.dispatchEvent(new CustomEvent("tdl:searchpick",{detail:x}));}catch{}location.hash=x.h.slice(1);inp.value="";close();tb.classList.remove("searching");inp.blur();};
   inp.addEventListener("input",()=>{sel=-1;paint();});inp.addEventListener("focus",()=>{if(inp.value)paint();});
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){sel=Math.min(list.length-1,sel+1);paint();e.preventDefault();}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);paint();e.preventDefault();}
     else if(e.key==="Enter"){go2(sel<0?0:sel);e.preventDefault();}else if(e.key==="Escape"){inp.value="";close();inp.blur();tb.classList.remove("searching");}});
@@ -198,7 +200,7 @@ function wMarkPaint(b,id){const d=lDone(id);b.setAttribute("aria-pressed",d);b.i
      <div class="un-m"><b>${esc(l.t)}</b><span>${esc(l.tag)}</span>${lDone(l.id)?`<span class="un-ok">${ix("check",12)}Watched</span>`:""}</div></a>`).join("")}</div>
    <a class="btn ghost un-all" href="#watch">${ix("list",16)}All lessons</a></aside></div>`;};
  const _wa=AFTER.watch;AFTER.watch=sub=>{if(!sub)return catalogueAfter();const r=_wa(sub);const cur=LESSONS.find(l=>l.id===sub||l.id==="w-"+sub)||LESSONS[0];
-  const b=$("[data-wmark]");if(b){wMarkPaint(b,cur.id);b.onclick=e=>{e.stopPropagation();S.prog=S.prog||{};S.prog[cur.id]=lDone(cur.id)?.5:1;save();wMarkPaint(b,cur.id);toast(lDone(cur.id)?"Marked as watched":"Marked as not watched");};}
+  const b=$("[data-wmark]");if(b){wMarkPaint(b,cur.id);b.onclick=e=>{e.stopPropagation();S.prog=S.prog||{};S.prog[cur.id]=lDone(cur.id)?.5:1;(S.progAt=S.progAt||{})[cur.id]=Date.now();save();wMarkPaint(b,cur.id);toast(lDone(cur.id)?"Marked as watched":"Marked as not watched");};}
   const T=$("#wTabs");if(T)T.onclick=e=>{const t=e.target.closest("[data-wt]");if(!t)return;const k=t.dataset.wt;try{localStorage.setItem("td_wtab",k);}catch{}
     $$("#wTabs [data-wt]").forEach(x=>x.setAttribute("aria-selected",x===t));$$(".wpanel").forEach(p=>p.hidden=p.dataset.wp!==k);if(k==="rx")window.dispatchEvent(new Event("resize"));};
   return r;};}

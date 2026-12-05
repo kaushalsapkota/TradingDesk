@@ -109,7 +109,10 @@ function stReplay(st,note){const sc=stFit(STV.sc),cs=sc.candles,n=cs.length;
   let i=0,playing=false;
   const draw=()=>{const r=stRead(cs,i),j=stStepOf(sc,i);drawChart($("#stA"),sc,i,null,stOvUp(sc,j));$("#stR").value=i;$("#stTag").textContent=`Candle ${i+1} of ${n}`;
     $("#stK").innerHTML=kpi("Direction",r.dir,r.dir==="Bullish"?"up":r.dir==="Bearish"?"down":"")+kpi("Body",Math.round(r.bp*100)+"% of range")+kpi("Upper wick",Math.round(r.uw*100)+"%")+kpi("Lower wick",Math.round(r.lw*100)+"%")+kpi("Vs last candle",r.rel);
-    $("#stSay").innerHTML=r.text;$("#stCh").innerHTML=stCapOf(sc,i);};
+    $("#stSay").innerHTML=r.text;
+    /* a chapter's note shows only once the replay has reached its end, so it never gives away the next candles */
+    let dn=-1;sc.steps.forEach((s,q)=>{if(s.to<=i)dn=q;});
+    $("#stCh").innerHTML=dn<0?`<span class="tiny mono muted">Chapter notes</span><p class="small" style="margin:4px 0 0">Each chapter's summary appears here once the replay reaches the end of that chapter.</p>`:stCapOf(sc,sc.steps[dn].to);};
   const go=d=>{i=Math.max(0,Math.min(n-1,i+d));draw();};
   const tog=()=>{playing=!playing;st.querySelector('[data-st="play"]').innerHTML=playing?"<i class=ix-pause></i> Pause":"<i class=ix-play></i> Auto";clearInterval(STV.timer);if(playing){if(i>=n-1)i=0;STV.timer=setInterval(()=>{if(i>=n-1){tog();return;}go(1);},+$("#stSp").value);}};
   st.querySelector(".st-ctl").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;const a=b.dataset.st;if(a==="play")return tog();if(playing)tog();if(a==="first"){i=0;draw();}if(a==="prev")go(-1);if(a==="next")go(1);};

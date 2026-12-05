@@ -52,5 +52,5 @@
   try{if(typeof LIB!=="undefined")LIB.forEach(g=>{const L=g[1];for(let i=L.length-1;i>=0;i--)if(/jeafx/i.test(L[i].join(" ")))L.splice(i,1);});}catch(e){}
   if(typeof VIEWS!=="undefined"&&VIEWS.markets){const _m=VIEWS.markets;VIEWS.markets=function(){let h=_m.apply(this,arguments);
     return h.replace(/<span class="eyebrow">ASX today<\/span><h3>[^<]*<\/h3><p class="small muted">[^<]*<\/p>/,
-      '<span class="eyebrow">CME futures today</span><h3>Sunday to Friday, nearly 24 hours</h3><p class="small muted">NQ, ES and GC trade from about 9–10am Sydney time on Monday to Saturday morning, with a one-hour break each day. The US cash open is around 12:30–1:30am Sydney time, depending on daylight saving.</p>');};}
+      '<span class="eyebrow">CME futures today</span><h3>Sunday to Friday, nearly 24 hours</h3><p class="small muted">NQ, ES and GC trade from about 8–10am Sydney time on Monday to Saturday morning, with a one-hour break each day. The US cash open (9:30am New York) is between 11:30pm and 1:30am Sydney time, depending on daylight saving in both cities.</p>');};}
 })();
