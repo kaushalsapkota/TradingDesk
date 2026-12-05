@@ -165,7 +165,9 @@
       r0.meta = Object.assign({}, r0.meta, { regularMarketPrice: x.last, regularMarketTime: x.t, dataSource: "CNBC" });
       const qd = r0.indicators && r0.indicators.quote && r0.indicators.quote[0];
       const ts = r0.timestamp || [], li = ts.length - 1, qt = x.t > 1e12 ? x.t / 1000 : x.t;
-      const span = li > 0 ? ts[li] - ts[li - 1] : 86400, mine = li >= 0 && qt && qt >= ts[li] && qt < ts[li] + span;
+      // the candle length comes from the interval asked for, not the gap between candles (gaps span closed hours)
+      const IV = { "1m": 60, "2m": 120, "5m": 300, "15m": 900, "30m": 1800, "60m": 3600, "1h": 3600, "90m": 5400, "1d": 86400 };
+      const span = IV[u.searchParams.get("interval") || "1d"], mine = !!span && li >= 0 && qt && qt >= ts[li] && qt < ts[li] + span;
       if (mine && qd && qd.close && qd.close.length) { const i = qd.close.length - 1; qd.close[i] = x.last; if (qd.high) qd.high[i] = Math.max(qd.high[i] ?? x.last, x.last); if (qd.low) qd.low[i] = Math.min(qd.low[i] ?? x.last, x.last); }
       return JSON.stringify(base);
     }
@@ -280,6 +282,13 @@
       idb = await Promise.race([idbOpen(), new Promise((_, rej) => setTimeout(() => rej(new Error("idb timeout")), 3000))]);
       const all = await idbAll(idb);
       all.forEach((v, k) => mem.set(k, v));
+      // if an earlier save fell back to local storage (the store aborted), those copies can be newer:
+      // keep whichever record changed last and write the newer ones back to the store
+      const fb = getJ("tdl_db");
+      if (fb && typeof fb === "object") Object.entries(fb).forEach(([k, v]) => {
+        const cur = mem.get(k);
+        if (v && typeof v === "object" && (!cur || (v.u || 0) > (cur.u || 0))) { mem.set(k, v); persist(k); }
+      });
     } catch (e) {
       idb = null;
       const all = getJ("tdl_db") || {};
@@ -508,7 +517,7 @@
     const res = await TDL.api("/api/sync", { method, headers: { "content-type": "application/json", "x-sync-token": s.token }, body: body ? JSON.stringify(body) : undefined });
     const j = await res.json().catch(() => null);
     if (!res.ok) {
-      if (res.status === 401 && j && j.error && j.error.code === "not_signed") { LS.del("tdl_sync"); }
+      if (res.status === 401 && j && j.error && j.error.code === "not_signed") { const now = TDL.syncInfo(); if (now && now.token === s.token) LS.del("tdl_sync"); }
       throw E((j && j.error && j.error.code) || "unavailable", (j && j.error && j.error.message) || "Sync failed (" + res.status + ")");
     }
     return j;
@@ -518,10 +527,13 @@
     syncBusy = true; setSyncState("syncing");
     try {
       await ready;
+      const gen = syncGen, tok = (TDL.syncInfo() || {}).token;
       const paths = [...dirty];
       const docs = {};
       paths.forEach((p) => { const r = mem.get(p); if (r) docs[p] = r; });
       const res = paths.length ? await syncCall("POST", { action: "push", docs }) : await syncCall("GET");
+      // an answer for a space this device has since left (sign-out, another sign-in) is dropped
+      if (gen !== syncGen || (TDL.syncInfo() || {}).token !== tok) { setSyncState(TDL.syncInfo() ? "ok" : "off"); if (TDL.syncInfo()) setTimeout(syncNow, 0); return; }
       paths.forEach((p) => { const r = mem.get(p), sent = docs[p]; if (!r || !sent || r.u <= sent.u) dirty.delete(p); });
       saveDirty();
       applyRemote(res.docs);
@@ -567,7 +579,10 @@
       const from = TDL.syncInfo() ? TDL.syncInfo().account : anonId();
       LS.set("tdl_sync", JSON.stringify({ token: j.token, account: j.account, exp: j.exp, member: !!j.member }));
       // Pull the space first, then copy this device's progress across and push it.
-      try { const r = await syncCall("GET"); applyRemote(r.docs); } catch (e) {}
+      let pulled = null;
+      try { pulled = await syncCall("GET"); } catch (e) {}
+      if (gen !== syncGen) throw E("superseded", "Another sign-in took over.");
+      if (pulled) applyRemote(pulled.docs);
       moveUserDocs(from, j.account);
       mem.forEach((r, p) => { if (!p.startsWith("data/users/") || p.startsWith("data/users/" + j.account + "/")) dirty.add(p); });
       saveDirty();

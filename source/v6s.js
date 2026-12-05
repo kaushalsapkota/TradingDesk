@@ -380,7 +380,8 @@ searchIndex=function(){if(SIDX)return SIDX;const o=[],seen=new Set();
   return SIDX=o;};
 SIDX=null;
 {const _sr=searchRun;searchRun=function(q){const r=_sr(q);syQList=r;return r;};}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#qRes a[data-i]");if(!a)return;const x=syQList[+a.dataset.i];if(x&&x.un){const u=syByN(x.un);if(u)syPrep(u);}},true);
+/* prepare the unit for both a click and Enter in the search box */
+document.addEventListener("tdl:searchpick",e=>{const x=e.detail;if(x&&x.un){const u=syByN(x.un);if(u)syPrep(u);}});
 
 /* ---------- 13. wire it up ---------- */
 {const _r=render;render=function(){try{sySync();}catch(e){}const r=_r.apply(this,arguments);try{syDecorate();}catch(e){console.error(e);}return r;};}

@@ -5079,7 +5079,10 @@ function stReplay(st,note){const sc=stFit(STV.sc),cs=sc.candles,n=cs.length;
   let i=0,playing=false;
   const draw=()=>{const r=stRead(cs,i),j=stStepOf(sc,i);drawChart($("#stA"),sc,i,null,stOvUp(sc,j));$("#stR").value=i;$("#stTag").textContent=`Candle ${i+1} of ${n}`;
     $("#stK").innerHTML=kpi("Direction",r.dir,r.dir==="Bullish"?"up":r.dir==="Bearish"?"down":"")+kpi("Body",Math.round(r.bp*100)+"% of range")+kpi("Upper wick",Math.round(r.uw*100)+"%")+kpi("Lower wick",Math.round(r.lw*100)+"%")+kpi("Vs last candle",r.rel);
-    $("#stSay").innerHTML=r.text;$("#stCh").innerHTML=stCapOf(sc,i);};
+    $("#stSay").innerHTML=r.text;
+    /* a chapter's note shows only once the replay has reached its end, so it never gives away the next candles */
+    let dn=-1;sc.steps.forEach((s,q)=>{if(s.to<=i)dn=q;});
+    $("#stCh").innerHTML=dn<0?`<span class="tiny mono muted">Chapter notes</span><p class="small" style="margin:4px 0 0">Each chapter's summary appears here once the replay reaches the end of that chapter.</p>`:stCapOf(sc,sc.steps[dn].to);};
   const go=d=>{i=Math.max(0,Math.min(n-1,i+d));draw();};
   const tog=()=>{playing=!playing;st.querySelector('[data-st="play"]').innerHTML=playing?"<i class=ix-pause></i> Pause":"<i class=ix-play></i> Auto";clearInterval(STV.timer);if(playing){if(i>=n-1)i=0;STV.timer=setInterval(()=>{if(i>=n-1){tog();return;}go(1);},+$("#stSp").value);}};
   st.querySelector(".st-ctl").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;const a=b.dataset.st;if(a==="play")return tog();if(playing)tog();if(a==="first"){i=0;draw();}if(a==="prev")go(-1);if(a==="next")go(1);};
@@ -5535,7 +5538,9 @@ const ix=(k,s)=>ixSvg(IXP[k]||"",s);
 
 /* ---------- 2. lesson progress (synced) ---------- */
 S.prog=S.prog||{};
-{const _ms=mergeState;mergeState=function(r){const mine={...(S.prog||{})},last=S.last;_ms(r);const th=(r&&r.prog)||{},m={...th};Object.entries(mine).forEach(([k,v])=>{m[k]=Math.max(v||0,m[k]||0);});S.prog=m;if(last)S.last=last;};}
+{const _ms=mergeState;mergeState=function(r){const mine={...(S.prog||{})},myAt={...(S.progAt||{})},last=S.last;_ms(r);const th=(r&&r.prog)||{},thAt=(r&&r.progAt)||{},m={...th},at={...thAt};Object.entries(mine).forEach(([k,v])=>{const a=myAt[k]||0,b=thAt[k]||0;
+  /* an explicit mark (watched / not watched) wins over older progress; otherwise the furthest point wins */
+  if(a>b){m[k]=v;at[k]=a;}else if(b>a){m[k]=th[k]!=null?th[k]:v;}else m[k]=Math.max(v||0,m[k]||0);});S.prog=m;S.progAt=at;if(last)S.last=last;};}
 const lProg=id=>{const p=(S.prog||{})[id];if(p==null)return S.seen.includes(id)?1:0;return p;};
 const lDone=id=>lProg(id)>=.9;
 {const _mp=mountPlayer;mountPlayer=function(id,key,opt={}){const isL=LESSONS.some(l=>l.id===key);if(!isL)return _mp(id,key,opt);
@@ -5584,7 +5589,7 @@ function searchInit(){const inp=$("#qSearch"),res=$("#qRes"),tb=$(".topbar");let
   const paint=()=>{list=searchRun(inp.value);if(!inp.value.trim()){close();return;}res.hidden=false;inp.setAttribute("aria-expanded","true");
     res.innerHTML=list.length?list.map((x,i)=>`<a href="${x.h}" role="option" class="${i===sel?"sel":""}" data-i="${i}"><span class="sr-ic">${ix(x.ic==="play"?"play":x.ic==="book"?"book":x.ic==="page"?"chev":"trend",16)}</span><span class="sr-t">${esc(x.t)}</span><span class="sr-k">${esc(x.k)}</span></a>`).join("")
       :`<p class="sr-none">Nothing found for “${esc(inp.value)}”. Try a word like <b>retest</b>, <b>risk</b> or <b>VWAP</b>.</p>`;};
-  const go2=i=>{const x=list[i];if(!x)return;location.hash=x.h.slice(1);inp.value="";close();tb.classList.remove("searching");inp.blur();};
+  const go2=i=>{const x=list[i];if(!x)return;try{document.dispatchEvent(new CustomEvent("tdl:searchpick",{detail:x}));}catch{}location.hash=x.h.slice(1);inp.value="";close();tb.classList.remove("searching");inp.blur();};
   inp.addEventListener("input",()=>{sel=-1;paint();});inp.addEventListener("focus",()=>{if(inp.value)paint();});
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){sel=Math.min(list.length-1,sel+1);paint();e.preventDefault();}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);paint();e.preventDefault();}
     else if(e.key==="Enter"){go2(sel<0?0:sel);e.preventDefault();}else if(e.key==="Escape"){inp.value="";close();inp.blur();tb.classList.remove("searching");}});
@@ -5702,7 +5707,7 @@ function wMarkPaint(b,id){const d=lDone(id);b.setAttribute("aria-pressed",d);b.i
      <div class="un-m"><b>${esc(l.t)}</b><span>${esc(l.tag)}</span>${lDone(l.id)?`<span class="un-ok">${ix("check",12)}Watched</span>`:""}</div></a>`).join("")}</div>
    <a class="btn ghost un-all" href="#watch">${ix("list",16)}All lessons</a></aside></div>`;};
  const _wa=AFTER.watch;AFTER.watch=sub=>{if(!sub)return catalogueAfter();const r=_wa(sub);const cur=LESSONS.find(l=>l.id===sub||l.id==="w-"+sub)||LESSONS[0];
-  const b=$("[data-wmark]");if(b){wMarkPaint(b,cur.id);b.onclick=e=>{e.stopPropagation();S.prog=S.prog||{};S.prog[cur.id]=lDone(cur.id)?.5:1;save();wMarkPaint(b,cur.id);toast(lDone(cur.id)?"Marked as watched":"Marked as not watched");};}
+  const b=$("[data-wmark]");if(b){wMarkPaint(b,cur.id);b.onclick=e=>{e.stopPropagation();S.prog=S.prog||{};S.prog[cur.id]=lDone(cur.id)?.5:1;(S.progAt=S.progAt||{})[cur.id]=Date.now();save();wMarkPaint(b,cur.id);toast(lDone(cur.id)?"Marked as watched":"Marked as not watched");};}
   const T=$("#wTabs");if(T)T.onclick=e=>{const t=e.target.closest("[data-wt]");if(!t)return;const k=t.dataset.wt;try{localStorage.setItem("td_wtab",k);}catch{}
     $$("#wTabs [data-wt]").forEach(x=>x.setAttribute("aria-selected",x===t));$$(".wpanel").forEach(p=>p.hidden=p.dataset.wp!==k);if(k==="rx")window.dispatchEvent(new Event("resize"));};
   return r;};}
@@ -7221,7 +7226,8 @@ searchIndex=function(){if(SIDX)return SIDX;const o=[],seen=new Set();
   return SIDX=o;};
 SIDX=null;
 {const _sr=searchRun;searchRun=function(q){const r=_sr(q);syQList=r;return r;};}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#qRes a[data-i]");if(!a)return;const x=syQList[+a.dataset.i];if(x&&x.un){const u=syByN(x.un);if(u)syPrep(u);}},true);
+/* prepare the unit for both a click and Enter in the search box */
+document.addEventListener("tdl:searchpick",e=>{const x=e.detail;if(x&&x.un){const u=syByN(x.un);if(u)syPrep(u);}});
 
 /* ---------- 13. wire it up ---------- */
 {const _r=render;render=function(){try{sySync();}catch(e){}const r=_r.apply(this,arguments);try{syDecorate();}catch(e){console.error(e);}return r;};}
@@ -8091,7 +8097,7 @@ const vrAxis=(p,labels,h0,span,y=.86,at)=>[...labels.map(([h,t])=>({k:"vrtext",p
    ob:[...["Mon","Tue","Wed","Thu","Fri","Sat"].map((t,d)=>({k:"vrtext",p:"a",x:.04+.92*d/6,y:.16,w:.92/6,h:.07,t,size:.85,c:"mute",fam:"m",align:"center"})),
     ...[0,1,2,3,4].map(d=>({k:"vrbox",p:"a",x:.04+.92*(d*24+10)/144,y:.32,w:.92*23/144,h:.2,c:"vio",solid:true,at:"wk"})),
     ...[1,2,3,4].map(d=>({k:"vrdot",p:"a",x:.04+.92*(d*24+9.5)/144,y:.6,r:4,c:"coral",at:"br"})),
-    {k:"vrbox",p:"a",x:.2,y:.7,w:.6,h:.14,t:"Daily break: 9–10am Sydney",c:"coral",at:"br",ts:.85}]},
+    {k:"vrbox",p:"a",x:.2,y:.7,w:.6,h:.14,t:"Summer break: 9–10am Sydney",c:"coral",at:"br",ts:.85}]},
   vrEnd([["A tick is the smallest step","On NQ, 0.25 points = US$5"],["Know your dollars per point","NQ US$20 · ES US$50 · GC US$100 per US$1"],["Micros are one tenth","MNQ US$2 · MES US$5 · MGC US$10"],["Turn your stop into dollars first","Then pick how many contracts"]],
    "{t0}A tick is the smallest price step. {t1}Know the dollars per point for every contract you trade. {t2}Micros are one tenth the size, so start there. {t3}And always turn your stop into dollars before you pick a size.")
  ],quiz:[{q:"What is one point on NQ worth?",a:["US$2","US$20","US$50"],c:1,why:"One NQ tick is 0.25 points and worth US$5, so a full point is US$20. MNQ is US$2."},
@@ -8284,7 +8290,7 @@ vrMake({id:"w-u-orders",n:"8.4",t:"Order types, brackets and slippage",d:"Market
   vrT("Order types and <em>brackets</em>",[["Market, limit and stop orders","What each one guarantees"],["Slippage","Why a stop can fill worse than planned"],["Brackets","A stop and a target on every trade"]],
    "In this video: {t0}the three main order types, {t1}what slippage is, {t2}and how a bracket order puts a stop on every trade."),
   {lb:"Three order types",ti:"Three order <em>types</em>",pn:[{id:"a",label:"What each one guarantees"}],
-   cap:"{mk}A market order fills now, at the best price available. The fill is guaranteed, the price isn't. {lm}A limit order fills only at your price or better. The price is guaranteed, the fill isn't. {st}A stop order waits until your price trades, then becomes a market order.",
+   cap:"{mk}A market order seeks a fill now, at the best prices available. The price isn't guaranteed, and a large order can fill in parts. {lm}A limit order fills only at your price or better. The price is guaranteed, the fill isn't. {st}A stop order waits until your price trades, then becomes a market order.",
    ob:vrB3(["mk","lm","st"],[["Market","Fills now","Price not guaranteed","up"],["Limit","Your price or better","May never fill","blue"],["Stop","Triggers at your price","Then fills at market","coral"]])},
   {lb:"Slippage",ti:"What is <em>slippage</em>?",pn:[{id:"a",slots:8,lo:2634,hi:2652,label:"Gold (MGC) · CPI release · made-up prices"}],
    cap:"Slippage is the gap between the price you expected and the price you got. {st}You're long micro gold with a stop at 2,640. {cpi}Hot inflation data comes out and gold drops through your level in one second. {fill}The stop fills at 2,638.50. That's 1.5 points, or US$15 per contract, worse than planned.",
@@ -8305,7 +8311,7 @@ vrMake({id:"w-u-orders",n:"8.4",t:"Order types, brackets and slippage",d:"Market
    cap:"{r1}Always enter with a bracket, so the stop exists the moment you're in. {r2}Allow a few ticks of slippage in your risk maths, more around news. {r3}And never move a stop further away because price is getting close.",
    ob:vrB3(["r1","r2","r3"],[["Rule 1","Bracket every trade","Stop in from the start","up"],["Rule 2","Allow for slippage","A few ticks, more at news","gold"],["Rule 3","Never widen a stop","Accept the planned loss","coral"]])},
   vrEnd([["Market: fills fast, price not guaranteed","Limit: price guaranteed, fill not"],["A stop becomes a market order","So it can slip (a stop-limit may not fill)"],["Slippage is worst at news and gaps","Allow for it in your risk"],["Use a bracket on every trade","OCO: one exit cancels the other"]],
-   "{t0}Market orders fill now, limit orders fill at your price or better. {t1}A stop becomes a market order, so it can slip. {t2}Slippage is worst at news and gaps. {t3}Enter with a bracket every time.")
+   "{t0}Market orders seek a fill now, limit orders fill at your price or better. {t1}A stop becomes a market order, so it can slip. {t2}Slippage is worst at news and gaps. {t3}Enter with a bracket every time.")
  ],quiz:[{q:"Which order can fill worse than your price?",a:["A limit order","A stop order","Neither"],c:1,why:"Once triggered, a plain stop becomes a market order and fills at the next available prices, so it can slip. A stop-limit becomes a limit order instead, which may not fill at all."},
   {q:"Your MGC stop is at 2,640 and fills at 2,638.50. MGC is US$10 per dollar. What's the slippage?",a:["US$1.50","US$15","US$150"],c:1,why:"1.5 × US$10 = US$15 per contract."},
   {q:"What does OCO mean in a bracket?",a:["One cancels the other","Open, close, open","Only close once"],c:0,why:"When the stop or target fills, the other order is cancelled automatically."}]});
@@ -9829,7 +9835,7 @@ window.TD_AUDIO={"f":{"w-buyers":{"ch":[[0.0,6.131],[6.131,11.123],[17.255,7.71]
   const url=(key,id)=>"audio/"+(key==="f"?"":key+"/")+id+".mp3";
   const ctx=()=>{if(!XA.ctx&&AC){try{XA.ctx=new AC();
       /* one volume for the recording: the full-screen volume keys set XA.gain (v7v), saved as td_vvol */
-      try{XA.gain=XA.ctx.createGain();let v=parseFloat(localStorage.getItem("td_vvol"));XA.gain.gain.value=v>=0&&v<=1?v:1;XA.gain.connect(XA.ctx.destination);}catch(e){XA.gain=null;}
+      try{XA.gain=XA.ctx.createGain();XA.gain.connect(XA.ctx.destination);let v=NaN;try{v=parseFloat(localStorage.getItem("td_vvol"));}catch(e){}XA.gain.gain.value=v>=0&&v<=1?v:1;}catch(e){XA.gain=null;}
     }catch(e){XA.ok=false;}}return XA.ctx;};
   const words=t=>String(t||"").replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
   /* chapter length: never shorter than its narration */
@@ -10130,9 +10136,9 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)VIS_AT=Date.now();});
   function guard(){document.querySelectorAll(".player").forEach(el=>{const api=el._v6,sc=el.__sc;
     if(!api||!sc||!sc.__audio||api.dead){if(el.__vw||el.__vs){el.__vw=el.__vs=0;badge(el,null);}return;}
-    const key=vwKey(sc),ready=!!XA.buf[key],gaveUp=(XA.tries[key]||0)>=4||el.__vgu===key,voiceOn=typeof VOICE==="undefined"||VOICE.on!==false;
+    const key=vwKey(sc),ready=!!XA.buf[key],exhausted=(XA.tries[key]||0)>=4,gaveUp=exhausted||el.__vgu===key,voiceOn=typeof VOICE==="undefined"||VOICE.on!==false;
     /* 1. waiting for the recording to download */
-    if(el.__vw){if(ready||gaveUp||Date.now()-el.__vw>3000||!voiceOn){if(!ready&&voiceOn){el.__vgu=key;try{if(gaveUp&&!el.__vgt){el.__vgt=1;toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}}catch(e){}}
+    if(el.__vw){if(ready||gaveUp||Date.now()-el.__vw>3000||!voiceOn){if(!ready&&voiceOn){el.__vgu=key;try{if(exhausted&&!el.__vgt){el.__vgt=1;toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}}catch(e){}}
         el.__vw=0;badge(el,null);if(!api.ended)api.resume();}return;}
     /* 2. paused in the background because the device cut the sound: carry on when sound is back */
     if(el.__vs){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn){el.__vs=0;badge(el,null);if(!api.ended)api.resume();}
@@ -10142,7 +10148,8 @@ window.tdRunAgents=(sym,skill,q)=>{if(sym)AG.sym=sym;if(skill)AG.skill=skill;AG.
         if(Date.now()-VIS_AT>900){el.__vs=0;if(!api.ended)api.resume();el.__vp=1;badge(el,"pill");}}return;}
     /* 3. sound is off while you watch: keep the video going and offer a small "Tap for sound" pill (like YouTube's unmute) */
     if(el.__vp){const st=XA.ctx&&XA.ctx.state;if(st==="running"||!voiceOn||!api.playing){el.__vp=0;badge(el,null);}}
-    if(gaveUp&&voiceOn&&!el.__vgt&&api.playing){el.__vgt=1;el.__vgu=key;try{toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}catch(e){}}
+    /* the "couldn't load" note only after four real failed downloads, never after a slow wait or once it has loaded */
+    if(exhausted&&!ready&&voiceOn&&!el.__vgt&&api.playing){el.__vgt=1;el.__vgu=key;try{toast("The voice couldn't load on this connection, so the lesson carries on with captions. Tap the speaker to try again.");}catch(e){}}
     if(!api.playing||api.ended||!voiceOn)return;
     if(!ready&&!gaveUp){if(!el.__vw0||el.__vw0.k!==key)el.__vw0={k:key,t:Date.now()};
       /* a short wait at most (the download starts as soon as the player appears); after that the voice joins in when it arrives */
@@ -11027,11 +11034,13 @@ let sgBase=false;
   if(!sgBase){const want=location.href;let h="#home";try{h=sessionStorage.getItem("td_back")||"#home";}catch{}if(/^#(settings|profile)\b/.test(h))h="#home";
     history.replaceState(history.state,"",h);try{_r.apply(this,arguments);}finally{history.replaceState(history.state,"",want);}sgBase=true;}
   route=r;try{markNav();}catch(e){}
-  const old=document.getElementById("sgLayer"),first=!old;if(old)old.remove();
+  const old=document.getElementById("sgLayer"),first=!old,ae=document.activeElement,wasIn=!!(old&&ae&&old.contains(ae)),wasHref=wasIn&&ae.getAttribute?ae.getAttribute("href"):null;if(old)old.remove();
   app.insertAdjacentHTML("beforeend",`<div id="sgLayer"><div class="sg-scrim" id="sgScrim" aria-hidden="true"></div>${VIEWS.settings(r.sub)}</div>`);
   try{AFTER.settings(r.sub);}catch(e){console.error(e);}{const L=document.getElementById("sgLayer");if(L&&L.parentNode!==document.body)document.body.appendChild(L);if(L&&typeof TSLK!=="undefined"&&TSLK.locked){L.setAttribute("inert","");L.setAttribute("aria-hidden","true");}}try{stChip();tsAcctBtn();}catch(e){}
   /* a real dialog: the page behind can't be reached with Tab or a screen reader while Settings is open */
-  sgInert(true);if(first){const t=document.getElementById("stTitle");if(t)try{t.focus({preventScroll:true});}catch(e){}}};}
+  sgInert(true);
+  /* focus never falls back to the page: on first open the title, on a section change the same menu link (or the title) */
+  if(first||wasIn){const L2=document.getElementById("sgLayer");let t=null;if(wasHref&&L2)t=[...L2.querySelectorAll("a[href]")].find(a=>a.getAttribute("href")===wasHref)||null;t=t||document.getElementById("stTitle");if(t)try{t.focus({preventScroll:true});}catch(e){}}};}
 function sgInert(on){document.querySelectorAll(".topbar,.shell,#tabbar").forEach(e=>{
   if(on){if(!e.hasAttribute("inert")){e.setAttribute("inert","");e.dataset.sgInert="1";}}
   else if(e.dataset.sgInert){delete e.dataset.sgInert;if(!(typeof TSLK!=="undefined"&&TSLK.locked))e.removeAttribute("inert");}});}
@@ -11180,7 +11189,7 @@ if(typeof lkUnlock==="function"){const _u=lkUnlock;lkUnlock=function(){const r=_
   try{if(typeof LIB!=="undefined")LIB.forEach(g=>{const L=g[1];for(let i=L.length-1;i>=0;i--)if(/jeafx/i.test(L[i].join(" ")))L.splice(i,1);});}catch(e){}
   if(typeof VIEWS!=="undefined"&&VIEWS.markets){const _m=VIEWS.markets;VIEWS.markets=function(){let h=_m.apply(this,arguments);
     return h.replace(/<span class="eyebrow">ASX today<\/span><h3>[^<]*<\/h3><p class="small muted">[^<]*<\/p>/,
-      '<span class="eyebrow">CME futures today</span><h3>Sunday to Friday, nearly 24 hours</h3><p class="small muted">NQ, ES and GC trade from about 9–10am Sydney time on Monday to Saturday morning, with a one-hour break each day. The US cash open is around 12:30–1:30am Sydney time, depending on daylight saving.</p>');};}
+      '<span class="eyebrow">CME futures today</span><h3>Sunday to Friday, nearly 24 hours</h3><p class="small muted">NQ, ES and GC trade from about 8–10am Sydney time on Monday to Saturday morning, with a one-hour break each day. The US cash open (9:30am New York) is between 11:30pm and 1:30am Sydney time, depending on daylight saving in both cities.</p>');};}
 })();
 
 /* =====================================================================

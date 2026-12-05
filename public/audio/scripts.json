@@ -646,12 +646,12 @@
 "t": "Order types, brackets and slippage",
 "ch": [
 "In this video: the three main order types, what slippage is, and how a bracket order puts a stop on every trade.",
-"A market order fills now, at the best price available. The fill is guaranteed, the price isn't. A limit order fills only at your price or better. The price is guaranteed, the fill isn't. A stop order waits until your price trades, then becomes a market order.",
+"A market order seeks a fill now, at the best prices available. The price isn't guaranteed, and a large order can fill in parts. A limit order fills only at your price or better. The price is guaranteed, the fill isn't. A stop order waits until your price trades, then becomes a market order.",
 "Slippage is the gap between the price you expected and the price you got. You're long micro gold with a stop at 2,640. Hot inflation data comes out and gold drops through your level in one second. The stop fills at 2,638.50. That's 1.5 points, or US$15 per contract, worse than planned.",
 "Slippage is worst around big news like CPI, jobs data and Fed decisions, in thin hours, and after gaps when the market reopens. A limit order can't slip past your price, but in a fast move it may never fill.",
 "A bracket is an entry with a stop and a target attached. You buy at 21,050. The stop at 21,030 and the target at 21,090 go in at the same moment. They're linked: when one fills, the other is cancelled. That's called one-cancels-other, or OCO.",
 "Always enter with a bracket, so the stop exists the moment you're in. Allow a few ticks of slippage in your risk maths, more around news. And never move a stop further away because price is getting close.",
-"Market orders fill now, limit orders fill at your price or better. A stop becomes a market order, so it can slip. Slippage is worst at news and gaps. Enter with a bracket every time."
+"Market orders seek a fill now, limit orders fill at your price or better. A stop becomes a market order, so it can slip. Slippage is worst at news and gaps. Enter with a bracket every time."
 ]
 },
 {

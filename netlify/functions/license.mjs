@@ -11,8 +11,8 @@ async function lemonSqueezy(key) {
     headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ license_key: key }),
   });
-  if (res.status >= 500 || res.status === 429) throw new Error("licence service " + res.status);
-  const d = await res.json().catch(() => ({}));
+  if (res.status >= 500 || res.status === 429) { try { await res.body?.cancel(); } catch {} throw new Error("licence service " + res.status); }
+  const d = await res.json().catch((e) => { if (e && e.name === "AbortError") throw e; return {}; });
   if (!d || !d.valid) return { ok: false, reason: (d && d.error) || "This licence key isn't valid." };
   const meta = d.meta || {};
   const want = env("LICENSE_PRODUCT_ID");
@@ -33,8 +33,8 @@ async function gumroad(key) {
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ product_id: product, license_key: key, increment_uses_count: "false" }),
   });
-  if (res.status >= 500 || res.status === 429) throw new Error("licence service " + res.status);
-  const d = await res.json().catch(() => ({}));
+  if (res.status >= 500 || res.status === 429) { try { await res.body?.cancel(); } catch {} throw new Error("licence service " + res.status); }
+  const d = await res.json().catch((e) => { if (e && e.name === "AbortError") throw e; return {}; });
   if (!d || !d.success) return { ok: false, reason: (d && d.message) || "This licence key isn't valid." };
   const p = d.purchase || {};
   if (p.refunded || p.chargebacked || p.disputed) return { ok: false, reason: "This purchase was refunded or disputed." };

@@ -20,7 +20,7 @@
   const url=(key,id)=>"audio/"+(key==="f"?"":key+"/")+id+".mp3";
   const ctx=()=>{if(!XA.ctx&&AC){try{XA.ctx=new AC();
       /* one volume for the recording: the full-screen volume keys set XA.gain (v7v), saved as td_vvol */
-      try{XA.gain=XA.ctx.createGain();let v=parseFloat(localStorage.getItem("td_vvol"));XA.gain.gain.value=v>=0&&v<=1?v:1;XA.gain.connect(XA.ctx.destination);}catch(e){XA.gain=null;}
+      try{XA.gain=XA.ctx.createGain();XA.gain.connect(XA.ctx.destination);let v=NaN;try{v=parseFloat(localStorage.getItem("td_vvol"));}catch(e){}XA.gain.gain.value=v>=0&&v<=1?v:1;}catch(e){XA.gain=null;}
     }catch(e){XA.ok=false;}}return XA.ctx;};
   const words=t=>String(t||"").replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
   /* chapter length: never shorter than its narration */
