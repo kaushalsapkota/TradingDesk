@@ -54,7 +54,11 @@ const stWb=()=>{const t=TT2();t.wb=t.wb||{brk:0,cap:0,loss:0,quiet:[],pm:false};
 {const _h=VIEWS.home;VIEWS.home=function(){let h=_h.apply(this,arguments);const n=(stMe().call||"").trim();if(n)h=h.replace(/(<h1>Good (?:morning|afternoon|evening)),? ?[^<]*(<\/h1>)/,(m,a,b)=>`${a}, ${esc(n)}${b}`);return h;};}
 
 /* ---------- 1. Account ---------- */
-function stAccountHTML(){const w=stWho(),u=window.TDL&&TDL.clerkUser,me=stMe(),full=stName();
+/* inside Claude the profile also lives in the private profile doc (v7s pfLoad/pfSave), so it comes back after this device is cleared */
+const stPD=()=>(typeof TSPF!=="undefined"&&TSPF.data)||{};
+/* this device's answers once saved here; otherwise (a new or cleared device) the private profile's */
+const stPv=k=>stMe().at?stMe()[k]:(stPD()[k]!==undefined?stPD()[k]:stMe()[k]);
+function stAccountHTML(){const w=stWho(),u=window.TDL&&TDL.clerkUser,full=stName(),me={...stMe(),level:stPv("level")||"",focus:stPv("focus")||[],firm:stPv("firm")||"",goal:stPv("goal")||""};
   const photo=u?`<label class="btn sm" for="stPhoto">${ix("camera",16)} Upload</label><input type="file" id="stPhoto" accept="image/png,image/jpeg,image/webp" hidden>`:"";
   const prof=`${stH("Profile")}
    <div class="sg-row sg-photo"><div class="sg-rt"><b>Profile photo</b><span>${u?"PNG, JPEG or WebP, up to 10 MB.":"Your initials show here until you sign in."}</span></div><div class="sg-rc">${stAvatar("lg")}${photo}</div></div>
@@ -200,9 +204,14 @@ function stBind(sec){const app=$("#sgLayer")||$("#app");if(!app)return;
     me.call=$("#stCallIn").value.trim().slice(0,30);me.level=$("#stLvl").value;me.firm=$("#stFirm").value.trim().slice(0,40);me.goal=$("#stGoal").value.trim().slice(0,200);me.focus=[...app.querySelectorAll('[name=stFocus]:checked')].map(i=>i.value);me.at=Date.now();
     save();try{if(me.call)localStorage.setItem("td_pname",me.call);}catch{}
     const full=$("#stFull").value.trim().replace(/\s+/g," ").slice(0,60);let err="";
-    if(full&&full!==stName()){const p=full.split(" ");if(window.TDL&&TDL.updateName&&TDL.clerkUser){try{await TDL.updateName(p[0],p.slice(1).join(" "));}catch(er){err=(er&&er.errors&&er.errors[0]&&er.errors[0].longMessage)||(er&&er.message)||"Couldn't update your name";}}
-      else{try{if(typeof TSPF!=="undefined"){TSPF.data=TSPF.data||{...PF_DEF};TSPF.data.name=full;}localStorage.setItem("td_pname",me.call||p[0]);}catch{}}}
-    btn.disabled=false;try{tsAcctBtn();stChip();}catch{}stSaveMsg(err||"Saved",!!err);if(!err)toast("Profile saved");};
+    const clerk=!!(window.TDL&&TDL.updateName&&TDL.clerkUser),priv=!clerk&&typeof TSPF!=="undefined"&&!!TSPF.id&&typeof pfSave==="function";let ok="Saved";
+    if(full&&full!==stName()&&clerk){const p=full.split(" ");try{await TDL.updateName(p[0],p.slice(1).join(" "));}catch(er){err=(er&&er.errors&&er.errors[0]&&er.errors[0].longMessage)||(er&&er.message)||"Couldn't update your name";}}
+    else if(priv){/* signed in to Claude: the private profile doc, keeping fields this form doesn't show (country, phone, time zone) */
+      try{await pfSave({...PF_DEF,...(TSPF.data||{}),name:full,focus:me.focus,level:me.level,firm:me.firm,goal:me.goal});ok="Saved to your private profile";}
+      catch(er){err=er&&er.code==="timeout"?"Saving timed out. Check your connection and try again.":(er&&er.message)||"Couldn't save. Try again.";}}
+    else if(full&&full!==stName()){const p=full.split(" ");try{if(typeof TSPF!=="undefined"){TSPF.data=TSPF.data||{...PF_DEF};TSPF.data.name=full;}localStorage.setItem("td_pname",me.call||p[0]);}catch{}}
+    if(!clerk&&!priv&&!err)ok="Saved on this device";
+    btn.disabled=false;try{tsAcctBtn();stChip();}catch{}stSaveMsg(err||ok,!!err);if(!err)toast("Profile saved");};
   const ph=$("#stPhoto");if(ph)ph.onchange=async()=>{const f=ph.files&&ph.files[0];if(!f)return;if(f.size>10*1024*1024){toast("Pick a photo under 10 MB");return;}if(!/^image\/(png|jpeg|webp)$/.test(f.type)){toast("Use a PNG, JPEG or WebP photo");return;}
     toast("Uploading your photo…");try{await TDL.setPhoto(f);toast("Photo updated");render();}catch(e){toast("Couldn't upload: "+((e&&e.message)||"try again"));}};
   if($("#stSess"))stLoadSessions();
